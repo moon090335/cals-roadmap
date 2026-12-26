@@ -1,4 +1,4 @@
-@font-face{font-family:"Roadmap Title";src:url(fonts/dohyeon.woff2?v=1707ba73) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Roadmap Sans KR";src:url(fonts/sans-400.woff2?v=1707ba73) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Roadmap Sans KR";src:url(fonts/sans-600.woff2?v=1707ba73) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Roadmap Title";src:url(fonts/dohyeon.woff2?v=4f401a48) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Roadmap Sans KR";src:url(fonts/sans-400.woff2?v=4f401a48) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Roadmap Sans KR";src:url(fonts/sans-600.woff2?v=4f401a48) format("woff2");font-weight:600;font-display:swap}
 :root{color-scheme:light;--major:#2c5150;--ink:#1c2b2a;--mute:#5a6664;--line:#d5dcda;--wash:#f2f5f4;--green:#2c5150;
 --req:#c23f38;--sel:#3f66cf;--sel-t:#cddbfa;--sel-i:#1f3f9e;--gen:#fff3a6;--gen-l:#dcc64a;--gen-i:#4a3f00;--pad:clamp(16px,3vw,40px)}
 *{box-sizing:border-box;min-width:0}
