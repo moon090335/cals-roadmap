@@ -183,7 +183,7 @@ window.FOLD = (() => {
   const set = z => { const X = CX6, F6 = X.F6; F6.fold[z] = !F6.fold[z]; X.setF(); if (F6.tz) X.G7.u = -1; X.layF(); };
   const end = () => {
     const X = CX6, q = Q; Q = null; if (!q) return; MV.stop(q); for (const e of q.add) e.remove(); for (const [e, k, v] of q.st) e.style[k] = v;
-    if (q.back && X.G7 === q.g) { set(q.z); scrollTo({ top: q.y0, behavior: 'instant' }); PADB(Math.max(0, Math.ceil(scrollY + innerHeight - document.documentElement.scrollHeight + PADB()))); } X.lgF(); X.headF();
+    if (q.back && X.G7 === q.g) { set(q.z); scrollTo({ top: q.y0, behavior: 'instant' }); if (!document.body.classList.contains('open')) PADB(Math.max(0, Math.ceil(scrollY + innerHeight - document.documentElement.scrollHeight + PADB()))); } X.lgF(); X.headF();
     if (q.next) { const b = [...X.G7.box.querySelectorAll(`[data-fold="${q.next}"]`)].find(e => !e.closest('.bz').hidden); if (b) FOLD(q.next, b); }
   };
   return (z, b) => {
@@ -192,8 +192,8 @@ window.FOLD = (() => {
     if (F6.id) { cancelAnimationFrame(F6.id); X.endF(); F6.ty = null; X.layF(); }
     const box = X.G7.box, svg = () => box.querySelector(n ? '.s1' : '.s0'), vis = e => !e.hidden && e.style.visibility !== 'hidden', y0 = scrollY, lab = MV.top(b);
     const El = [...box.querySelectorAll('.fc,.bz,.duo,.fr7,.fy')].map(e => ({ e, on: vis(e), r: e.getBoundingClientRect() })), bl = MV.blocks('#top,#mh,#lgd,.tip6,#rmn,#foot'), tb = document.getElementById('tabs'), ty = MV.top(tb), f0 = read(svg()); for (const q of f0.values()) q.c = q.e.cloneNode(true); const top0 = MV.top(box);
-    const pb = PADB() + 900; PADB(pb); set(z); const d0 = MV.top(b) - lab; if (Math.abs(d0) > .5) scrollBy({ top: d0, behavior: 'instant' });
-    PADB(Math.max(0, Math.ceil(scrollY + innerHeight - document.documentElement.scrollHeight + pb)));
+    const op = document.body.classList.contains('open'), pb = op ? 0 : PADB() + 900; if (!op) PADB(pb); set(z); const d0 = MV.top(b) - lab; if (Math.abs(d0) > .5) scrollBy({ top: d0, behavior: 'instant' });
+    if (!op) PADB(Math.max(0, Math.ceil(scrollY + innerHeight - document.documentElement.scrollHeight + pb)));   // 과목 창이 열려 있으면 이미 넉넉한 여백이 있다
     if (X.calm()) { X.lgF(); X.headF(); return; }
     const q = Q = { z, g: X.G7, A: [], add: [], st: [], y0, back: false, next: 0 }, A = q.A, s = svg(), t0 = read(s), top1 = MV.top(box), S = (e, k, v) => { q.st.push([e, k, e.style[k]]); e.style[k] = v; }, put = (e, zi) => { e.style.zIndex = zi; box.append(e); q.add.push(e); return e; };
     S(box, 'overflow', 'clip visible'); const page = getComputedStyle(document.body).backgroundColor;

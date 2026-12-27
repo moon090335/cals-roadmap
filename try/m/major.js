@@ -530,7 +530,7 @@ const keyPos=()=>{$('key').hidden=ph();$('trk').hidden=$('trk').hidden||!!R.both
 const trk6=()=>{if(D.cohorts[st.ci]?.roadmaps.length>1&&!!R.both!==ph()){const y=st.q;draw();st.q=y}};
 const kb6=()=>`<button id="kb6" aria-controls="kp6" aria-expanded="${!$('kp6').hidden}">기호 설명</button>`;
 const kpF=on=>{const p=$('kp6');if(!p||p.hidden===!on)return;if(on)p.innerHTML=`<ul class="key">${key6(f=>C.some(f))}</ul>`;p.hidden=!on;const b=$('kb6');if(b)b.setAttribute('aria-expanded',on)};
-const headF=()=>{const h=$('seg').querySelector('.fh');if(!h||!G7||!ph())return;if(document.body.dataset.v!=='map'||!G7.box.offsetWidth){h.hidden=true;return}FULL6();const n=F6.tz,st=nav.offsetHeight,H=Math.ceil(G7.hs[0].e.getBoundingClientRect().height),R=G7.box.getBoundingClientRect(),rows=n||!G7.T1?[G7.hs]:[G7.hs.filter(q=>q.c<4),G7.hs.filter(q=>q.c>=4)],top=rows.map(l=>l[0].e.getBoundingClientRect().top);
+const headF=()=>{const h=$('seg').querySelector('.fh');if(!h||!G7||!ph())return;if(document.body.dataset.v!=='map'||!G7.box.offsetWidth){h.hidden=true;return}window.FULL6&&window.FULL6();const n=F6.tz,st=nav.offsetHeight,H=Math.ceil(G7.hs[0].e.getBoundingClientRect().height),R=G7.box.getBoundingClientRect(),rows=n||!G7.T1?[G7.hs]:[G7.hs.filter(q=>q.c<4),G7.hs.filter(q=>q.c>=4)],top=rows.map(l=>l[0].e.getBoundingClientRect().top);
  let i=rows.length-1;while(i>=0&&top[i]>=st)i--;const dy=i<0?0:Math.min(0,(i+1<rows.length?top[i+1]:R.bottom-60)-st-H),on=i>=0&&Math.abs(F6.z-n)<.02&&dy>-H;h.hidden=!on;if(!on)return;
  const w=h.firstChild,k=[n,i,G7.VW,G7.s0,G7.nc].join(),key=rows[i].map(q=>q.e.innerHTML).join();if(h.dataset.k!==k||h.cl6!==key||w.firstChild?.dataset.c!=='1'){h.dataset.k=k;h.cl6=key;w.replaceChildren(...rows[i].map(({e})=>{const c=e.cloneNode(true);c.removeAttribute('role');c.removeAttribute('tabindex');c.removeAttribute('data-s');c.dataset.c='1';return c}))}
  w.style.transform='';h.style.height=H+dy+'px';h.classList.toggle('nr',G7.box.classList.contains('nr'));const x0=h.getBoundingClientRect().left;
@@ -546,7 +546,7 @@ const endF=()=>{F6.z=F6.tz;F6.p=F6.tp;if(F6.ty!=null)F6.y=F6.ty;F6.vz=F6.vp=F6.v
 function runF(){if(calm()){endF();layF();if(F6.ty!=null)scrollTo({top:F6.y,behavior:'instant'});F6.ty=null;FULL6();if(st.sel)seeF();return}if(!F6.id){F6.a=null;F6.id=requestAnimationFrame(stepF)}}
 function goF(n,p,m,keep){if((st.sel||st.term)&&!keep){st.sel=null;st.term=0;render()}if(m)m=G7.by.get(m);const L=G7.L,from=F6.tz,yy=k=>[m.Y0,m.Y1,m.Y2][k],top=G7.box.getBoundingClientRect().top+scrollY,s=top-stickF()-4,end=top+L[n].H+30-innerHeight;F6.tz=n;document.body.dataset.z=n;F6.tp=cl(p,0,maxF(n));if(!from)F6.p=F6.tp;
  F6.y=scrollY;if(from!==n){let t=scrollY;const hk=[st.ci,st.ti,innerWidth].join();if(!from&&!ZOOM.on())F6.home={y:scrollY,k:hk};F6.hit=m?{x:m.x,t:performance.now()}:null;if(!n)t=F6.home&&F6.home.k===hk?F6.home.y:Math.min(t,Math.max(0,s));else if(m){const a=top+yy(n),b=a+[0,m.H1,m.H2][n];t=Math.min(Math.max(t,b+12-innerHeight),a-stickF()-G7.L[n].HD-12)}F6.ty=Math.max(0,t)}sayF();if(ZOOM(from,n,m))return;runF()}
-const FULL6=()=>{if(!F6.tz&&!F6.z&&window.AV6&&AV6.w){setF();layF();headF()}};
+const FULL6=window.FULL6=()=>{if(!(window.ZOOM&&ZOOM.on&&ZOOM.on())&&!F6.tz&&!F6.z&&window.AV6&&AV6.w){setF();layF();headF()}};
 const seeF=()=>{const e=$('cards').querySelector(`[data-i="${C.indexOf(st.sel)}"]`),r=e?.getBoundingClientRect();if(!r||!r.height)return;/* 과목정보에서 열었으면 로드맵은 숨어 있어 자리가 0이다: 그 값으로 옮기면 목록이 누를 때마다 밀린다 (2026-12-28) */const b=$('d').hidden?innerHeight:$('d').getBoundingClientRect().top,t=stickF()+30;if(r.bottom>b-10)MT(scrollY+r.bottom-b+20);else if(r.top<t)MT(scrollY+r.top-t)};
 const snapF=()=>({m:G7.M.map(m=>[m.Y0,m.H0,m.Y1,m.H1,m.Y2,m.H2,m.hid]),z:[G7.z0,G7.z1,G7.z2],H:G7.L.map(l=>l.H),T1:G7.T1});
 function putF(a,b,e){G7.M.forEach((m,i)=>{const p=a.m[i],q=b.m[i];['Y0','H0','Y1','H1','Y2','H2'].forEach((k,j)=>m[k]=mix(p[j],q[j],e));const s=m.e.style;if(p[6]||q[6]){s.visibility=e===1&&q[6]?'hidden':'';s.opacity=e===1?'':p[6]===q[6]?0:q[6]?1-cl(e*2.2):cl(e*2-1)}});b.z.forEach((z,k)=>{G7['z'+k]=Object.fromEntries(Object.entries(z).map(([i,q])=>{const p=a.z[k][i]||q;return[i,[mix(p[0],q[0],e),mix(p[1],q[1],e)]]}))});G7.L.forEach((l,k)=>l.H=mix(a.H[k],b.H[k],e));G7.T1=mix(a.T1,b.T1,e)}
@@ -624,16 +624,18 @@ const copy=async b=>{const t=b.dataset.cp;let ok=false;try{await navigator.clipb
 const hb=()=>{const e=$('cards').querySelector('.hbar');return nav.offsetHeight+(e?e.offsetHeight:0)};
 let dup=0,own=0,leave=0,atc=(()=>{try{return!!(history.state&&history.state.c)}catch{return false}})();const hs=()=>{try{return!!(history.state&&history.state.d)}catch{return false}};
 function hist(on){if(H.classList.contains('pr'))return;try{if(on){if(!hs()){window.PEND=()=>{window.PEND=0;if(hs())return;history.scrollRestoration='manual';if(atc){history.replaceState({d:1},'');atc=false}else history.pushState({d:1},'')};queueMicrotask(()=>window.PEND&&PEND())}}else if(hs()){if(leave){history.replaceState({x:1},'')}else{history.replaceState({c:1,z:zc},'');atc=true}}}catch{}}
-addEventListener('popstate',()=>{const wc=atc;atc=!!(history.state&&history.state.c);if(location.hash===lh&&wc!==atc){zc=(history.state&&history.state.z)||0;if(wc)history.back();return}const zf=zc,hc=location.hash!==lh;lh=location.hash;zc=(history.state&&history.state.z)||0;const open=ph()&&!!(st.sel||st.term);
+addEventListener('popstate',()=>{const wc=atc,zw0=zw;atc=!!(history.state&&history.state.c);zw=history.state&&history.state.w?1:0;if(location.hash===lh&&wc!==atc){zc=(history.state&&history.state.z)||0;if(wc)history.back();return}const zf=zc,hc=location.hash!==lh;lh=location.hash;zc=(history.state&&history.state.z)||0;const open=ph()&&!!(st.sel||st.term);
  if(own){own=0;keep();if(open)hist(true);return}
  if(hs()){try{history.replaceState(null,'')}catch{}dup++;return}
  if(history.state&&history.state.x){try{history.replaceState(null,'');history.back()}catch{}return}
  if(open){window.KEEPY&&KEEPY();if(st.sel&&st.term){st.sel=null;render()}else shut();keep();return}
  if(dup>0){if(hc){dup=0;return}dup--;try{history.back()}catch{}return}
+ if(zw0&&!hc&&!zc&&ph()){try{history.back()}catch{}return}   // 「전체」로 되돌려 둔 칸(w)에서 더 뒤로: 앞 칸도 똑같은 「전체」이므로 한 칸 더 간다 (2026-12-28)
  if(hc||!zf||!ph())return;if(zc<F6.tz)goF(zc,zc===1?F6.tp:0);else history.back()});
 let zc=(history.state&&history.state.z)||0,lh=location.hash;
-window.HRESET=()=>{const q=(()=>{try{return history.state||{}}catch{return{}}})();if(q.d)try{history.replaceState(null,'')}catch{}atc=!!q.c;zc=q.z||0;lh=location.hash;dup=own=0;window.PEND=0};   // 전공을 갈아 끼운 뒤: 앞 전공에서 적어 둔 방문 기록 사정을 버린다
-function zin(n,b){try{zc=n;history.scrollRestoration='manual';if(b!=null&&((history.state||{}).z||0)!==b&&(!atc||b)){history.replaceState(atc?{z:b}:{...history.state,z:b},'');atc=false}   // 「2년씩」 단추로 보다가 과목을 눌러 커졌으면, 뒤로 갈 때 「전체」가 아니라 「2년씩」으로 (2026-12-28)
+let zw=(()=>{try{return history.state&&history.state.w?1:0}catch{return 0}})();
+window.HRESET=()=>{const q=(()=>{try{return history.state||{}}catch{return{}}})();if(q.d)try{history.replaceState(null,'')}catch{}atc=!!q.c;zc=q.z||0;zw=q.w?1:0;lh=location.hash;dup=own=0;window.PEND=0};   // 전공을 갈아 끼운 뒤: 앞 전공에서 적어 둔 방문 기록 사정을 버린다
+function zin(n,b){try{zc=n;zw=0;history.scrollRestoration='manual';if(b!=null&&((history.state||{}).z||0)!==b&&(!atc||b)){history.replaceState(b?{z:b}:{z:0,w:1},'');atc=false}   // 「2년씩」 단추로 보다가 과목을 눌러 커졌으면, 뒤로 갈 때 「전체」가 아니라 「2년씩」으로 (2026-12-28)
  if(atc){history.replaceState({z:n},'');atc=false}else history.pushState({z:n},'')}catch{}}
 function detail(){if(!window.PCP)detail0();else{$('d').hidden=true}window.SEL&&SEL()}
 function detail0(){

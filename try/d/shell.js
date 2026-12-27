@@ -9,9 +9,10 @@
   const away = () => { const i = location.pathname.split('/').pop().replace('.html', ''); return !home && i !== B.dataset.page && CM.live.includes(i) ? i : ''; };   // 뒤로 가서 주소는 다른 전공인데 자료는 아직 앞 전공인 동안
   const parse = () => { const h = location.hash.slice(1); if (/^rules/.test(h)) return ['rules', h.slice(6)]; if (h === 'about') return ['about']; if (!home && MV.includes(h)) return [h]; return [home ? 'home' : 'map']; };
   const ORD = ['home', 'about', 'rules', 'map', 'req', 'crs'];
+  let offY = null;   // 떠나는 화면의 높이. 그리는 것은 한 박자 뒤(View Transition)라, 그사이 브라우저가 갈 화면의 높이로 옮겨 놓은 값을 떠나는 화면의 것으로 적지 않게 먼저 잡아 둔다 (2026-12-28)
   let goal = '';   // 마지막으로 보이라고 한 화면
   const show = () => {
-    goal = parse().join(); const v = parse()[0], old = B.dataset.v; bar();
+    goal = parse().join(); offY = lastY; const v = parse()[0], old = B.dataset.v; bar();
     if (!old || old === v || !document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { draw(); return bar(); }
     const H = document.documentElement, c = ORD.indexOf(v) > ORD.indexOf(old) ? 'vt-r' : 'vt-l', L = MV.includes(v) && MV.includes(old) ? PC ? ['top', 'tabs'] : ['top', 'mh', 'tabs'] : ['top'], name = on => ['top', 'mh', 'tabs'].forEach(k => { const e = $(k); if (!e) return; const r = e.getBoundingClientRect(); e.style.viewTransitionName = on && L.includes(k) && r.width && r.bottom > 0 ? k + 0 : ''; });
     H.classList.remove('vt-r', 'vt-l'); H.classList.add(c); name(1); const t = VT = document.startViewTransition(() => { name(0); draw(); bar(); name(1); });
@@ -27,9 +28,9 @@
   };
   const draw = () => {
     let [v, k] = parse(); if (k && !C.ruleOf(k)) { k = ''; try { history.replaceState(history.state, '', '#rules'); } catch {} }   // 없는 규정 주소면 규정 목록이나 첫 규정
-    const old = B.dataset.v, k0 = B.dataset.k || '', inM = MV.includes(v), top = fresh === location.hash; fresh = '';
-    if (old === v && k0 === (k || '')) return scrollTo({ top: lastY, behavior: 'instant' });   // 주소 끝만 바뀌고 보던 화면이 그대로면 보던 높이 그대로 (#map은 그림의 이름이기도 해서 브라우저가 그리로 옮긴다)
-    if (old) { pos[old + k0] = lastY; if (old === 'rules') op[k0] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open); }
+    const old = B.dataset.v, k0 = B.dataset.k || '', inM = MV.includes(v), top = fresh === location.hash, y9 = offY ?? lastY; fresh = ''; offY = null;
+    if (old === v && k0 === (k || '')) return scrollTo({ top: y9, behavior: 'instant' });   // 주소 끝만 바뀌고 보던 화면이 그대로면 보던 높이 그대로 (#map은 그림의 이름이기도 해서 브라우저가 그리로 옮긴다)
+    if (old) { pos[old + k0] = y9; if (old === 'rules') op[k0] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open); }
     if (api && (api.st.sel || api.st.term) && (!PC || MV.includes(old) && old !== v)) api.shut();   // 다른 탭으로 가면 과목 칸을 닫는다
     B.dataset.v = v; B.dataset.k = k || '';
     if (inM || v === 'home') last = v;
@@ -47,7 +48,7 @@
     if (y && inM && !wide() && scrollY < y - 1) { const stop = () => { go = 0; }; let go = 1, n = 0; const pg = B.dataset.page; addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('wheel', stop, { once: true, passive: true }); const f = () => { if (!go || B.dataset.v !== v || B.dataset.page !== pg) return; scrollTo({ top: y, behavior: 'instant' }); if (scrollY < y - 1 && ++n < 20) requestAnimationFrame(f); }; requestAnimationFrame(f); }
     lastY = scrollY;
   };
-  addEventListener('scroll', () => { lastY = scrollY; }, { passive: true });
+  addEventListener('scroll', () => { const [v, k] = parse(); if (B.dataset.v && (v !== B.dataset.v || (k || '') !== (B.dataset.k || '') || away())) return; lastY = scrollY; }, { passive: true });
 
   let T0 = null, ANC = null;   // ANC: 내려 볼 때 맨 위에 보이던 과목 (창 크기가 바뀌면 그 자리에 둔다)
   const title = (v, k) => { if (T0 === null) T0 = document.title; const n = v === 'rules' ? (k && C && C.ruleOf(k) || {}).t || '공통이수규정' : { req: '졸업요건', crs: '과목정보', about: '소개' }[v]; document.title = n ? `${n} · ${T0}` : T0; };
@@ -154,7 +155,7 @@
     if (!one) crsAt = null;
     else {
       if (!crsAt || crsAt[0] !== opener || crsAt[1] !== innerWidth) { q.style.paddingLeft = ''; const r = row && row.getBoundingClientRect(), left = !!r && r.right > innerWidth - 400; crsAt = [opener, innerWidth, left, left && r.left < 408 && innerWidth > 800 ? 416 - r.left : 0]; }
-      B.classList.toggle('lft', crsAt[2]); if (i >= 0 && row) row.setAttribute('data-on', '');
+      B.classList.toggle('lft', crsAt[2]); if (i >= 0 && row && row.dataset.pick === '' + i) row.setAttribute('data-on', '');   // 창의 과목이 지금 목록(검색 결과)에 없으면 아무 줄도 표시하지 않는다
     }
     if (q) q.style.paddingLeft = crsAt && crsAt[3] ? crsAt[3] + 'px' : '';
     if (row && row.isConnected) scrollBy({ top: row.getBoundingClientRect().top - y0, behavior: 'instant' });
@@ -287,7 +288,7 @@
     for (const s of document.querySelectorAll('style')) if (/^\s*html\{--mjl:/.test(s.textContent)) s.textContent = o.css;
     FL.forEach(a => a.cancel()); FL = []; rk = ''; low = {}; crsAt = null; opener = null; pos = Object.fromEntries(Object.entries(pos).filter(([k]) => /^rules/.test(k))); mem = {}; seen = null; qC = ''; kept = null; window.CRT = 0; B.dataset.page = id; scrollTo({ top: 0, behavior: 'instant' });
     window.NOLK = 1; try { api.swap(o); window.HRESET?.(); ANC = null; T0 = null; C = CONTENT(CM, api); heads(); legend(); api.render(); } finally { window.NOLK = 0; } api.keep(); was = hp(); hs = location.hash; qs = location.search;
-    const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { v === 'rules' ? rules(k) : v === 'about' ? about() : major(v); title(v, k); } bar(1); if (v === 'map') again6(); if (!url && v === 'map' && ZS[id]) { foldTo(ZS[id]); if (ZS[id].z) zoomTo(ZS[id]); }
+    goal = parse().join(); const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { v === 'rules' ? rules(k) : v === 'about' ? about() : major(v); title(v, k); } bar(1); if (v === 'map') again6(); if (!url && ZS[id]) { foldTo(ZS[id]); if (v === 'map' && ZS[id].z) zoomTo(ZS[id]); }
     if (y) scrollTo({ top: y, behavior: 'instant' });
     if (y0 !== null && v === 'map' && !calm.matches) { const d = Math.round(y0 - m.getBoundingClientRect().top); if (Math.abs(d) > 2 && Math.abs(d) < 160) { const O = { duration: DUR.y, easing: EZ }; m.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], O); if (d < 0) $('lgd').animate([{ clipPath: `inset(0 0 ${-d}px 0)` }, { clipPath: 'inset(0 0 0 0)' }], O); } }
     return true;
@@ -316,11 +317,11 @@
     return { pc: PC, page: B.dataset.page, t: Date.now(), q: qC, i: api.st.sel ? api.C().indexOf(api.st.sel) : -1, z: PC ? kept?.z || 0 : +B.dataset.z || 0, p: PC ? kept?.p || 0 : F ? F.tp : 0, home: PC ? kept?.home ?? null : F ? F.home : null, fold: F ? { ...F.fold } : null, h: location.hash, op, y: scrollY, on: [...document.querySelectorAll('#pane button[aria-pressed]')].map(b => b.getAttribute('aria-pressed') === 'true') }; };
   const again = () => { try { const k = JSON.parse(sessionStorage.getItem('keep')); return performance.getEntriesByType('navigation')[0]?.type === 'reload' && k && k.pc === PC && k.page === B.dataset.page && k.h === location.hash && Date.now() - k.t < 20000 ? k : null; } catch { return null; } };
   const zoomTo = k => { if (!window.CX6 || !CX6.G7) return; const Z = window.ZOOM, F = CX6.F6; window.ZOOM = Object.assign(() => true, { on: () => true }); try { CX6.goF(k.z, k.p); } finally { window.ZOOM = Z; } F.ty = null; F.home = k.home; CX6.endF(); CX6.layF(); CX6.headF(); };
-  const foldTo = k => { if (PC || !k.fold || !(k.fold[1] || k.fold[2]) || !window.CX6 || !CX6.G7) return; CX6.F6.fold = { ...k.fold }; CX6.setF(); CX6.layF(); };   // 접어 둔 트랙
+  const foldTo = k => { if (PC || !k.fold || !(k.fold[1] || k.fold[2]) || !window.CX6) return; Object.assign(CX6.F6, { fold: { ...k.fold }, ci: api.st.ci }); if (B.dataset.v === 'map' && CX6.G7) { CX6.setF(); CX6.layF(); } };   // 접어 둔 트랙
   const redo = (a, k) => {
     try { sessionStorage.removeItem('keep'); } catch {}
     const L = () => document.querySelectorAll('#pane button[aria-pressed]'); (k.on || []).forEach((v, i) => { const b = L()[i]; if (v && b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
-    if (B.dataset.v === 'map') foldTo(k); if (!PC && k.z) zoomTo(k);
+    foldTo(k); if (!PC && k.z) zoomTo(k);
     const at = () => { if (Math.abs(scrollY - k.y) > 1) scrollTo({ top: k.y, behavior: 'instant' }); }; at(); requestAnimationFrame(at);
     if (k.i >= 0 && !a.st.sel) requestAnimationFrame(() => requestAnimationFrame(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); if (PC) { at(); requestAnimationFrame(at); } }));
   };
@@ -342,7 +343,7 @@
     if (a && /^#rules-/.test(a.getAttribute('href') || '')) fresh = a.hash;
     const jp = key && t.closest('[data-jp]'); if (jp) { const h = (document.querySelector(`.cr1 [data-sec="${jp.dataset.jp}"]`) || document.querySelectorAll('.cr1 .rq')[+jp.dataset.jp])?.querySelector('h3'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } }   // 바로 가기를 자판으로 누르면 자판 위치도 그리로 간다
     if (PC && p) { const i = +p.dataset.pick, inS = p.closest('#side'); if (!inS) opener = p; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (api.st.sel !== api.C()[i]) api.pick(i); if (key || inS) $('side').querySelector('[data-shut]')?.focus({ preventScroll: true }); return; }
-    if (p) { const i = +p.dataset.pick, x = api.C()[i]; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (!PC && B.dataset.v !== 'map') { const d = $('d'), inD = d.contains(p); if (key && !inD) opener = p; if (api.st.sel !== x) api.pick(i); if (key) d.querySelector('.x')?.focus({ preventScroll: true }); return; } if (api.st.sel !== x) api.pick(i); return; }
+    if (p) { const i = +p.dataset.pick, x = api.C()[i]; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (!PC && B.dataset.v !== 'map') { const d = $('d'), inD = d.contains(p); if (!inD) opener = key ? p : null; if (api.st.sel !== x) api.pick(i); if (key) d.querySelector('.x')?.focus({ preventScroll: true }); return; } if (api.st.sel !== x) api.pick(i); return; }
     if (t.closest('[data-soon]')) return SAY('이 전공은 디자인을 확정한 뒤 추가합니다.');
     if (t.closest('[data-shut]')) return api.shut();
     if (t.closest('[data-side]')) { side = last = t.closest('[data-side]').dataset.side; try { history.replaceState(history.state, '', '#' + side); } catch {} B.dataset.v = side; title(side); sideV(); return $('side').querySelector(`[data-side=${side}]`).focus({ preventScroll: true }); }
@@ -351,7 +352,7 @@
     if (a && !home && api && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && CM.live.includes(m[1]) && m[1] !== B.dataset.page) { e.preventDefault(); return void swap(m[1], a.href); } }
     if (a) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && m[1] !== 'home' && !CM.live.includes(m[1])) { e.preventDefault(); SAY('이 전공은 디자인을 확정한 뒤 추가합니다.'); } }
   });
-  if (!PC && !home) document.addEventListener('click', e => { const h = !e.detail && !e.clientX && e.target.closest?.('#cards .fy'); if (!h) return; const s = +h.dataset.s; setTimeout(() => { const G = window.CX6 && CX6.G7, m = G && CX6.F6.tz && G.M.filter(m => !m.hid && m.c === s - G.s0).sort((a, b) => a.q1.r - b.q1.r)[0]; if (m) { const b = m.e.matches('button,[tabindex]') ? m.e : m.e.querySelector('button') || m.e; b.focus({ preventScroll: true }); } }, 420); }, true);
+  if (!PC && !home) document.addEventListener('click', e => { const h = !e.detail && !e.clientX && e.target.closest?.('#cards .fy'); if (!h) return; const s = +h.dataset.s; setTimeout(() => { const x = document.activeElement; if (x && x !== B && !x.closest('.fy')) return; const G = window.CX6 && CX6.G7, m = G && CX6.F6.tz && G.M.filter(m => !m.hid && m.c === s - G.s0).sort((a, b) => a.q1.r - b.q1.r)[0]; if (m) { const b = m.e.matches('button,[tabindex]') ? m.e : m.e.querySelector('button') || m.e; b.focus({ preventScroll: true }); } }, 420); }, true);
   if (home) { C = CONTENT(CM, null); start(); }
 
   let mt = 0; const halt = () => { cancelAnimationFrame(mt); mt = 0; }; ['touchstart', 'wheel'].forEach(k => addEventListener(k, halt, { passive: true }));

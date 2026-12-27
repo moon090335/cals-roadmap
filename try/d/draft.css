@@ -393,7 +393,7 @@ html body .ysw .bar1 i{transition-duration:var(--dt)!important;transition-timing
 html.ptr :is(.pkb,#tabs button,#menu a,.x,[data-shut],[data-pkx],.dps a,.idx a,.pkr a,.pky button,h2,h3):focus-visible{outline:none!important}   
 body.pc .legend .k-tz span{white-space:normal}   
 
-@media(forced-colors:active){html body :is(#tabs>button,#menu .mi>a){border-color:Canvas!important}html body #menu .mi>a[data-on]{border-bottom-color:Highlight!important}#tabs .ln{background:Highlight!important;forced-color-adjust:none}:is(.dc,.fc,.bz,.tgs,.legend .bx,.cl .bx,.pick .bx,.legend .tg){forced-color-adjust:none}:is(.dc,.fc):not(.off,.eg){outline:1px solid ButtonBorder}}
+@media(forced-colors:active){html body :is(#tabs>button,#menu .mi>a){border-color:Canvas!important}html body #menu .mi>a[data-on]{border-bottom-color:Highlight!important}#tabs .ln{background:Highlight!important;forced-color-adjust:none}:is(.dc,.fc,.bz,.tgs,.legend .bx,.cl .bx,.pick .bx,.legend .tg){forced-color-adjust:none}:is(.dc,.fc):not(.off,.eg){outline:1px solid ButtonBorder}:is(.bar1,.bar1 i,.kl i,.trp .bx,.trk .bx){forced-color-adjust:none}:is(#tabs .seg button,.tg2 button,[data-rq],[data-mul],[data-jp])[aria-pressed=true],.pkr [aria-current],.idx a[aria-current]{outline:3px solid Highlight;outline-offset:-3px}}
 
 
 :root{--fw:max(1440px,min(1840px,100vw - 64px))}
