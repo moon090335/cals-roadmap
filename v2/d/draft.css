@@ -398,7 +398,7 @@ html:not(.pr) body.pc #cards :is(.dc,.dc .in){min-height:0!important}
 html:not(.pr) body.pc #cards .dc .nm{padding-block:calc(3px + var(--fitp,1.5px)) calc(2px + var(--fitp,1.5px));line-height:1.22}
 html:not(.pr) body.pc #cards .dc .q{font-size:12.5px;padding-block:calc(1px + var(--fitp,1.5px)) calc(3px + var(--fitp,1.5px));line-height:16px}
 html:not(.pr) body.pc #cards .dc:has(.tgs) .nm{padding-top:calc(5px + var(--fitp,1.5px))}html:not(.pr) body.pc #cards .tgs{transform:translateY(-90%)}
-html:not(.pr) body.pc #cards .bzt{line-height:1.1;margin-bottom:-12px}
+html:not(.pr) body.pc #cards .bzt{line-height:1.1;align-self:start;padding-top:9px;padding-left:3px;margin-bottom:-11px}
 html:not(.pr) body.pc #cards .c.bx ul{grid-auto-rows:minmax(27px,auto)!important;gap:4px!important;align-content:start}
 html:not(.pr) body.pc #cards .c.bx li{min-height:0!important;font-size:13.5px;line-height:1.2;padding:3px 6px 3px 8px}
 html:not(.pr) body.pc #cards .bx[style*="span 2"] ul{grid-template-columns:1fr 1fr}html:not(.pr) body.pc #cards .bx[style*="span 2"] li:last-child:nth-child(odd){grid-column:1/-1}
