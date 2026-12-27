@@ -116,7 +116,7 @@ window.MF = 0;
     raf = requestAnimationFrame(f);
   };
   addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { y = scrollY; }, 90); }, { passive: true });
-  window.KEEPY = () => { clearTimeout(t); const k = y; window.KEEPING = 1; const f = () => { if (Math.abs(scrollY - k) > 2) to(k); }; queueMicrotask(f); requestAnimationFrame(f); setTimeout(f, 60); setTimeout(() => { f(); window.KEEPING = 0; }, 220); };
+  window.KEEPY = () => { clearTimeout(t); const k = y, pg = document.body.dataset.page; window.KEEPING = 1; const f = () => { if (document.body.dataset.page === pg && Math.abs(scrollY - k) > 2) to(k); }; queueMicrotask(f); requestAnimationFrame(f); setTimeout(f, 60); setTimeout(() => { f(); window.KEEPING = 0; }, 220); };
 })();
 (() => {
   for (const n of ['click', 'input', 'change']) addEventListener(n, e => { if (e.target.matches?.('.tap > input')) e.stopImmediatePropagation(); }, true);

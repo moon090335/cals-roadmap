@@ -17,10 +17,10 @@
     t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (VT === t) { name(0); H.classList.remove(c); } });
   };
   let VT = null;
-  const bar = () => {
+  const bar = now => {   // now: 탭 이름이 통째로 옮겨 갔으면 밑줄도 미끄러지지 않고 함께 옮긴다
     const T = $('tabs'), b = T && T.querySelector(':scope > [data-t][aria-pressed=true]'); if (!b || !b.offsetWidth) return; let l = T.querySelector(':scope > .ln'); const first = !l;
     if (first) { l = document.createElement('i'); l.className = 'ln'; l.setAttribute('aria-hidden', 'true'); l.style.transition = 'none'; T.append(l); new ResizeObserver(() => { l.style.transition = 'none'; bar(); l.offsetWidth; l.style.transition = ''; }).observe(T); }
-    l.style.left = b.offsetLeft + 'px'; l.style.width = b.offsetWidth + 'px'; l.style.top = b.offsetTop + b.offsetHeight - l.offsetHeight + 'px'; if (first) { l.offsetWidth; l.style.transition = ''; }
+    if (now === 1) l.style.transition = 'none'; l.style.left = b.offsetLeft + 'px'; l.style.width = b.offsetWidth + 'px'; l.style.top = b.offsetTop + b.offsetHeight - l.offsetHeight + 'px'; if (first || now === 1) { l.offsetWidth; l.style.transition = ''; }
   };
   const draw = () => {
     let [v, k] = parse(); if (k && !C.ruleOf(k)) { k = ''; try { history.replaceState(history.state, '', '#rules'); } catch {} }   // 없는 규정 주소면 규정 목록이나 첫 규정
@@ -41,12 +41,12 @@
     const y = top ? 0 : pos[v + (k || '')]; if (v === 'rules' && !top && op[k || '']) document.querySelectorAll('#pane .ru details').forEach((d, i) => { d.open = !!op[k || ''][i]; });   // 규정에서 뒤로 오면 읽던 자리로
     scrollTo({ top: MV.includes(old) && inM && wide() ? scrollY : y || 0, behavior: 'instant' });
     if (!PC && v === 'map') window.CX6?.headF?.();   // 떠 있는 학기 이름 줄을 지금 자리에 맞춘다 (숨어 있던 동안에는 자리를 잴 수 없다)
-    if (y && inM && !wide() && scrollY < y - 1) { const stop = () => { go = 0; }; let go = 1, n = 0; addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('wheel', stop, { once: true, passive: true }); const f = () => { if (!go || B.dataset.v !== v) return; scrollTo({ top: y, behavior: 'instant' }); if (scrollY < y - 1 && ++n < 20) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    if (y && inM && !wide() && scrollY < y - 1) { const stop = () => { go = 0; }; let go = 1, n = 0; const pg = B.dataset.page; addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('wheel', stop, { once: true, passive: true }); const f = () => { if (!go || B.dataset.v !== v || B.dataset.page !== pg) return; scrollTo({ top: y, behavior: 'instant' }); if (scrollY < y - 1 && ++n < 20) requestAnimationFrame(f); }; requestAnimationFrame(f); }
     lastY = scrollY;
   };
   addEventListener('scroll', () => { lastY = scrollY; }, { passive: true });
 
-  let T0 = null;
+  let T0 = null, ANC = null;   // ANC: 내려 볼 때 맨 위에 보이던 과목 (창 크기가 바뀌면 그 자리에 둔다)
   const title = (v, k) => { if (T0 === null) T0 = document.title; const n = v === 'rules' ? (k && C && C.ruleOf(k) || {}).t || '공통이수규정' : { req: '졸업요건', crs: '과목정보', about: '소개' }[v]; document.title = n ? `${n} · ${T0}` : T0; };
   const openSide = v => { if (wide() && (v === 'req' || v === 'crs')) { side = v; B.classList.remove('full'); lab(); } };
   const lab = () => { const f = $('fullb'); if (f) f.textContent = B.classList.contains('full') ? '졸업요건·과목정보 함께 보기' : '로드맵만 보기'; };
@@ -173,15 +173,16 @@
     try { if (on && p !== 'o') { if (p === 'c') history.replaceState({ p: 'o' }, ''); else { history.scrollRestoration = 'manual'; history.pushState({ p: 'o' }, ''); } } else if (!on && p === 'o') history.replaceState({ p: 'c' }, ''); } catch {}
     was = hp(); hs = location.hash;
   };
+  const url6 = () => { if (location.search !== qs) try { history.replaceState(history.state, '', (qs || location.pathname) + location.hash); } catch {} };   // 그사이 고른 학번을 주소에도 맞춘다
   const wire = () => {
     if (hp() === 'o') try { history.replaceState({ p: 'c' }, ''); } catch {}   // 칸을 연 채 새로고침하면 닫힌 채로 시작한다
     was = hp(); qs = location.search;
     addEventListener('popstate', () => {
       const w = was, same = hs === location.hash, on = !!(api.st.sel || api.st.term); was = hp(); hs = location.hash;
       if (!same) { if (was === 'o') { try { history.replaceState({ p: 'c' }, ''); } catch {} was = 'c'; } return; }
-      if (on && was !== 'o') api.shut(); else if (!on && was === 'o') mark(false); else if (w === 'c' && !was) return history.back();
+      if (on && was !== 'o') api.shut(); else if (!on && was === 'o') mark(false); else if (w === 'c' && !was) { url6(); return history.back(); }
       if (!was) try { history.scrollRestoration = 'auto'; } catch {}
-      if (location.search !== qs) try { history.replaceState(history.state, '', (qs || location.pathname) + location.hash); } catch {}   // 그사이 고른 학번을 주소에도 맞춘다
+      url6();
     });
   };
   let hit = null;
@@ -209,14 +210,15 @@
         m.onmouseenter = () => { if (!off()) t = setTimeout(() => d.classList.add('open'), 60); }; m.onmouseleave = () => { clearTimeout(t); d.classList.remove('open'); }; const a0 = m.firstElementChild, vis = () => a0.setAttribute('aria-expanded', d.classList.contains('open')); vis(); new MutationObserver(vis).observe(d, { attributes: true, attributeFilter: ['class'] });
         m.addEventListener('click', () => { clearTimeout(t); d.classList.remove('open'); }); m.onfocusout = e => { if (!m.contains(e.relatedTarget)) d.classList.remove('open'); }; m.onkeydown = e => { if (e.key === 'Escape') d.classList.remove('open'); if (e.key === 'ArrowDown' && e.target === m.firstElementChild && !off()) { e.preventDefault(); d.classList.add('open'); d.querySelector('a').focus(); } }; });
     }
-    addEventListener('hashchange', () => { if (!away()) show(); }); show(); if (PC && api) wire();
+    addEventListener('hashchange', () => { if (away()) return; turnN++; show(); }); show(); if (PC && api) wire();
     let n0 = innerWidth > 900; if (PC) addEventListener('resize', () => { if (n0 !== innerWidth > 900) { n0 = !n0; if (B.dataset.v === 'rules') rules(B.dataset.k); } });
   };
   let pkSync = null;
   const picker = () => {
     if (!window.HTMLDialogElement?.prototype.showModal) return;
     let P = null, by = null, D = null; const btn = [];
-    const close = () => { if (!P) return; const p = P, b = by; P = by = null; D?.remove(); D = null; p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
+    const close = () => { if (!P) return; const p = P, b = by; P = by = null; document.querySelectorAll('.pkd').forEach(x => x.remove()); D = null; p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
+    const quit = () => { turnN++; close(); };   // 고르고 기다리는 동안 그만두면 전공도 바꾸지 않는다
     const suffix = () => B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '');
     const open = (k, b, key) => {
       close(); if (api.st.sel || api.st.term) api.shut();   // 창은 하나만: 과목 창이 열려 있으면 닫는다
@@ -226,21 +228,22 @@
       d.tabIndex = -1; B.append(d); d.showModal(); P = d; by = b; b.setAttribute('aria-expanded', 'true');
       if (PC) { const a = b.getBoundingClientRect(), t = $('tabs').getBoundingClientRect().bottom + 6; if (!y) d.style.width = Math.min(640, innerWidth - 32) + 'px'; d.style.top = t + 'px'; d.style.maxHeight = innerHeight - t - 12 + 'px'; d.style.left = Math.max(16, Math.min(a.left - (y ? 0 : 14), innerWidth - d.offsetWidth - 16)) + 'px'; }
       const c = d.querySelector('[aria-current]'); (key ? c : d).focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });   // 자판으로 열었을 때만 고른 줄에 테두리를 보인다
-      d.addEventListener('close', close); d.addEventListener('cancel', e => { e.preventDefault(); close(); });
+      d.addEventListener('close', close); d.addEventListener('cancel', e => { e.preventDefault(); quit(); });
       let tp = null; d.addEventListener('touchstart', e => { const t = e.touches[0]; tp = e.touches.length === 1 && e.target.closest('.pkg a') ? [t.clientX, t.clientY] : null; }, { passive: true });
       d.addEventListener('touchend', e => { const t = e.changedTouches[0], a = e.target.closest('.pkg a'); if (tp && a && Math.hypot(t.clientX - tp[0], t.clientY - tp[1]) < 10 && e.cancelable) { e.preventDefault(); a.click(); } tp = null; });
       d.addEventListener('touchmove', e => { if (e.target === d || d.scrollHeight <= d.clientHeight + 1) e.preventDefault(); }, { passive: false });
       d.addEventListener('click', e => {
-        if (e.target.closest('[data-pkx]')) return close(); const q = e.target.closest('a, .pky button');
-        if (!q) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); return; }   // 창 바깥
+        if (d.dataset.out) return e.preventDefault();   // 이미 걷히는 중
+        if (e.target.closest('[data-pkx]')) return quit(); const q = e.target.closest('a, .pky button');
+        if (!q) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) quit(); return; }   // 창 바깥
         const on = q.hasAttribute('aria-current');
         const mark = () => { d.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); q.setAttribute('aria-current', 'true'); };
-        const leave = () => { if (P !== d) return; if (calm.matches) return close(); requestAnimationFrame(() => requestAnimationFrame(() => { if (P !== d) return;
+        const leave = ok => { if (P !== d || !ok || d.dataset.out) return; d.dataset.out = 1; if (calm.matches) return close(); requestAnimationFrame(() => requestAnimationFrame(() => { if (P !== d) return;
           if (PC) return d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.u, fill: 'forwards' }).finished.then(close, close);
           D = document.createElement('div'); D.className = 'pkd'; B.append(D); d.classList.add('go'); D.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' });
           d.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 340, easing: 'cubic-bezier(.3,.3,.2,1)', fill: 'forwards' }).finished.then(close, close); })); };
-        if (q.dataset.y != null) { const s = $('yr'); if (on) return close(); if (PC) close(); else mark(); s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); if (!PC) leave(); return; }
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (on) return close(); mark(); swap(q.getAttribute('href').split('.')[0], q.href).then(leave); });
+        if (q.dataset.y != null) { const s = $('yr'); if (on) return close(); if (PC) close(); else mark(); s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); if (!PC) leave(1); return; }
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (on) return quit(); mark(); swap(q.getAttribute('href').split('.')[0], q.href).then(leave); });
       d.addEventListener('keydown', e => { const L = [...d.querySelectorAll('a, .pky button')], j = L.indexOf(document.activeElement), i = j < 0 ? L.findIndex(x => x.hasAttribute('aria-current')) : j, n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n != null) { e.preventDefault(); L[(n + L.length) % L.length].focus(); } });
     };
     for (const [k, t] of [['mj', '전공'], ['yr', '학번']]) {
@@ -252,7 +255,7 @@
     pkSync = () => btn.forEach(([b, s, name]) => { b.hidden = s.disabled || s.options.length < 2; name(); if (b.hidden) { s.removeAttribute('aria-hidden'); s.removeAttribute('tabindex'); } else { s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); } }); pkSync();
     addEventListener('resize', () => { if (PC) close(); }); addEventListener('hashchange', close); addEventListener('pageshow', close); window.PKX = close; window.PKO = () => !!P;
   };
-  const PGS = new Map(), YS = {}; let turnN = 0;
+  const PGS = new Map(), YS = {}, yk = () => [B.dataset.page, B.dataset.v, B.dataset.k || '']; let turnN = 0;   // YS: 전공과 화면마다 보던 높이
   const text = i => { if (!PGS.has(i)) PGS.set(i, fetch(i + '.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).catch(e => { PGS.delete(i); throw e; })); return PGS.get(i); };
   const again6 = () => { if (PC) settle(); else if (window.CX6) { const t = document.querySelector('.tp6'); if (t) t.hidden = false; window.NUM?.(); CX6.setF(); CX6.layF(); CX6.headF(); } };
   matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change', () => requestAnimationFrame(() => { if (!api) return; rk = ''; if (B.dataset.v === 'map') { api.render(); again6(); } }));
@@ -262,25 +265,26 @@
       const t = await Promise.race([text(id), new Promise((_, no) => setTimeout(no, 2500))]), g = k => { const m = t.match(new RegExp(`<script type="application/json" id="${k}">([\\s\\S]*?)</script>`)); return m && JSON.parse(m[1]); };
       o = { data: g('data'), offer: g('offer'), ord: g('ord'), tune: g('tune') || {}, css: t.match(/html\{--mjl:[^}]*\}/)[0] }; if (o.data.id !== id) throw 0;
     } catch { if (me === turnN) url ? location.href = url : location.reload(); return new Promise(() => {}); }
-    if (me !== turnN) return;
+    if (me !== turnN) return false;
     if (api.st.sel || api.st.term) api.shut();
-    const m = $('map'), y0 = B.dataset.v === 'map' && PC && scrollY < 120 ? m.getBoundingClientRect().top : null; YS[B.dataset.page] = scrollY; if (url) history.pushState(null, '', url);
+    const m = $('map'), y0 = B.dataset.v === 'map' && PC && scrollY < 120 ? m.getBoundingClientRect().top : null; if (url) YS[yk()] = scrollY; if (url) history.pushState(null, '', url);
     for (const s of document.querySelectorAll('style')) if (/^\s*html\{--mjl:/.test(s.textContent)) s.textContent = o.css;
     FL.forEach(a => a.cancel()); FL = []; rk = ''; low = {}; crsAt = null; opener = null; pos = {}; op = {}; mem = {}; seen = null; qC = ''; kept = null; window.CRT = 0; B.dataset.page = id; scrollTo({ top: 0, behavior: 'instant' });
-    api.swap(o); T0 = null; C = CONTENT(CM, api); heads(); legend(); api.render(); api.keep(); was = hp(); hs = location.hash; qs = location.search;
-    const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { major(v); title(v, k); } bar(); if (v === 'map') again6();
+    api.swap(o); window.HRESET?.(); ANC = null; T0 = null; C = CONTENT(CM, api); heads(); legend(); api.render(); api.keep(); was = hp(); hs = location.hash; qs = location.search;
+    const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { v === 'rules' ? rules(k) : v === 'about' ? about() : major(v); title(v, k); } bar(1); if (v === 'map') again6();
     if (y) scrollTo({ top: y, behavior: 'instant' });
     if (y0 !== null && v === 'map' && !calm.matches) { const d = Math.round(y0 - m.getBoundingClientRect().top); if (Math.abs(d) > 2 && Math.abs(d) < 160) { const O = { duration: DUR.y, easing: EZ }; m.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], O); if (d < 0) $('lgd').animate([{ clipPath: `inset(0 0 ${-d}px 0)` }, { clipPath: 'inset(0 0 0 0)' }], O); } }
+    return true;
   };
-  if (!home) addEventListener('popstate', e => { const i = away(); if (api && i) { e.stopImmediatePropagation(); window.PKX?.(); swap(i, '', YS[i] || 0); } }, true);
+  if (!home) addEventListener('popstate', e => { const i = away(); turnN++; if (!api) return; window.PKX?.(); if (!i) return; e.stopImmediatePropagation(); YS[yk()] = lastY; if (history.state?.x) { try { history.replaceState(null, ''); } catch {} return history.back(); } const [v, k] = parse(); swap(i, '', YS[[i, v, k || '']] || 0); }, true);   // x: 앞 칸과 똑같아 보이는 칸 (mobile_patch.json)
   window.READY = a => {
     api = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
     $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
-    $('yr').onchange = e => { mem = {}; seen = null; const n = +e.target.value; flip(() => { api.setC('ci', n); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); }); try { localStorage.setItem('roadmap:pick', api.D.cohorts[n].label); } catch {} };
+    $('yr').onchange = e => { ANC = null; mem = {}; seen = null; const n = +e.target.value; flip(() => { api.setC('ci', n); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); }); try { localStorage.setItem('roadmap:pick', api.D.cohorts[n].label); } catch {} };
     if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0;
-      let anc = null, hold = 0; addEventListener('scroll', () => { if (B.dataset.v !== 'map' || performance.now() < hold) return; anc = null; if (scrollY < 40) return; for (const e of $('cards').querySelectorAll('.dc')) { const y = e.getBoundingClientRect().top; if (y > 150 && (!anc || y < anc.y)) anc = { i: e.dataset.i, y }; } }, { passive: true });
-      const back = () => { if (B.dataset.v !== 'map') return; hold = performance.now() + 400; const s = api.st.sel, e = $('cards').querySelector(s ? `[data-i="${api.C().indexOf(s)}"]` : anc ? `[data-i="${anc.i}"]` : 'none'), r = e && e.getBoundingClientRect(); if (!r) return;
-        if (s ? r.top < 150 || r.bottom > innerHeight - 8 : Math.abs(r.top - anc.y) > 2) scrollTo({ top: scrollY + r.top - (s ? innerHeight / 2 : anc.y), behavior: 'instant' }); };
+      let hold = 0; addEventListener('scroll', () => { if (B.dataset.v !== 'map' || performance.now() < hold) return; ANC = null; if (scrollY < 40) return; for (const e of $('cards').querySelectorAll('.dc')) { const y = e.getBoundingClientRect().top; if (y > 150 && (!ANC || y < ANC.y)) ANC = { i: e.dataset.i, y }; } }, { passive: true });
+      const back = () => { if (B.dataset.v !== 'map') return; hold = performance.now() + 400; const s = api.st.sel, e = $('cards').querySelector(s ? `[data-i="${api.C().indexOf(s)}"]` : ANC ? `[data-i="${ANC.i}"]` : 'none'), r = e && e.getBoundingClientRect(); if (!r) return;
+        if (s ? r.top < 150 || r.bottom > innerHeight - 8 : Math.abs(r.top - ANC.y) > 2) scrollTo({ top: scrollY + r.top - (s ? innerHeight / 2 : ANC.y), behavior: 'instant' }); };
       const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') { settle(); back(); } } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
       addEventListener('resize', () => { hold = performance.now() + 1500; if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); back(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
     start();
@@ -355,7 +359,7 @@
   let warmT = 0;
   const warm = () => {
     if (navigator.connection?.saveData || !/^http/.test(location.protocol) || warmT && Date.now() - warmT < 54e4) return; warmT = Date.now();
-    if (!home) return CM.live.forEach(i => { if (i !== B.dataset.page) text(i).catch(() => {}); });   // 갈아 끼울 자료
+    if (!home) return CM.live.forEach(i => { text(i).catch(() => {}); });   // 갈아 끼울 자료
     const get = u => fetch(u, { priority: 'low' }).then(r => r.ok ? r.text() : '').catch(() => ''), frame = u => new Promise(ok => { const f = document.createElement('iframe'), end = () => { f.remove(); ok(); }; f.hidden = true; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('sandbox', ''); f.onload = f.onerror = end; setTimeout(end, 8000); f.src = u; B.append(f); }), own = t => [...t.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css)\?v=\w+)"/g)].map(m => m[1]);
     const l = CM.live.filter(i => i !== B.dataset.page).map(i => i + '.html');
     if (window.GestureEvent) { const q = [...l], run = () => q.length && frame(q.shift()).then(run); if (home) get(l[0]).then(t => own(t).forEach(get)); run(); run(); run(); }

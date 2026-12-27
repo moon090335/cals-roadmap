@@ -620,14 +620,16 @@ const shut=()=>{const q=st.term,x=st.sel;st.sel=null;st.term=0;render();if(x)ret
 const copy=async b=>{const t=b.dataset.cp;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove();b.focus({preventScroll:true})}b.textContent=ok?'복사됨':'직접 복사';b.classList.toggle('ok',ok);setTimeout(()=>{if(b.isConnected){b.textContent='복사';b.classList.remove('ok')}},1600)};
 const hb=()=>{const e=$('cards').querySelector('.hbar');return nav.offsetHeight+(e?e.offsetHeight:0)};
 let dup=0,own=0,leave=0,atc=(()=>{try{return!!(history.state&&history.state.c)}catch{return false}})();const hs=()=>{try{return!!(history.state&&history.state.d)}catch{return false}};
-function hist(on){if(H.classList.contains('pr'))return;try{if(on){if(!hs()){window.PEND=()=>{window.PEND=0;if(hs())return;history.scrollRestoration='manual';if(atc){history.replaceState({d:1},'');atc=false}else history.pushState({d:1},'')};queueMicrotask(()=>window.PEND&&PEND())}}else if(hs()){if(leave){history.replaceState(null,'');dup++}else{history.replaceState({c:1,z:zc},'');atc=true}}}catch{}}
+function hist(on){if(H.classList.contains('pr'))return;try{if(on){if(!hs()){window.PEND=()=>{window.PEND=0;if(hs())return;history.scrollRestoration='manual';if(atc){history.replaceState({d:1},'');atc=false}else history.pushState({d:1},'')};queueMicrotask(()=>window.PEND&&PEND())}}else if(hs()){if(leave){history.replaceState({x:1},'')}else{history.replaceState({c:1,z:zc},'');atc=true}}}catch{}}
 addEventListener('popstate',()=>{const wc=atc;atc=!!(history.state&&history.state.c);if(location.hash===lh&&wc!==atc){zc=(history.state&&history.state.z)||0;if(wc)history.back();return}const zf=zc,hc=location.hash!==lh;lh=location.hash;zc=(history.state&&history.state.z)||0;const open=ph()&&!!(st.sel||st.term);
  if(own){own=0;keep();if(open)hist(true);return}
  if(hs()){try{history.replaceState(null,'')}catch{}dup++;return}
+ if(history.state&&history.state.x){try{history.replaceState(null,'');history.back()}catch{}return}
  if(open){window.KEEPY&&KEEPY();if(st.sel&&st.term){st.sel=null;render()}else shut();keep();return}
- if(dup>0){dup--;try{history.back()}catch{}return}
+ if(dup>0){if(hc){dup=0;return}dup--;try{history.back()}catch{}return}
  if(hc||!zf||!ph())return;if(zc<F6.tz)goF(zc,zc===1?F6.tp:0);else history.back()});
 let zc=(history.state&&history.state.z)||0,lh=location.hash;
+window.HRESET=()=>{const q=(()=>{try{return history.state||{}}catch{return{}}})();if(q.d)try{history.replaceState(null,'')}catch{}atc=!!q.c;zc=q.z||0;lh=location.hash;dup=own=0;window.PEND=0};   // 전공을 갈아 끼운 뒤: 앞 전공에서 적어 둔 방문 기록 사정을 버린다
 function zin(n){try{zc=n;history.scrollRestoration='manual';if(atc){history.replaceState({z:n},'');atc=false}else history.pushState({z:n},'')}catch{}}
 function detail(){if(!window.PCP)detail0();else{$('d').hidden=true}window.SEL&&SEL()}
 function detail0(){
