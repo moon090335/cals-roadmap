@@ -1,3 +1,4 @@
+window.DUR ??= { m: 220, y: 200, t: 160, u: 120, c: [.3, .1, .3, 1] };
 window.CONTENT = (CM, api) => {
   const K = CM.common, LAW = CM.law, live = i => CM.live.includes(i);
   const esc = t => String(t ?? '').replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
@@ -58,5 +59,5 @@ window.SAY = t => { let e = document.getElementById('say'); if (!e) { e = docume
 addEventListener('DOMContentLoaded', () => {
   const m = document.getElementById('map'); if (!m) return; let q = 0;
   const f = () => { q = 0; document.body.classList.toggle('hn', !!m.querySelector('.nb text, .nb circle')); };
-  new MutationObserver(() => { if (!q) q = requestAnimationFrame(f); }).observe(m, { childList: true, subtree: true }); f();
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(f); }).observe(m, { childList: true, subtree: true }); f(); window.NUM = f;   // 전공을 갈아 끼울 때는 기다리지 않고 바로 맞춘다
 });
