@@ -336,6 +336,9 @@ body[data-page=hrd] .bz.z1{background:var(--tzf);box-shadow:inset 0 0 0 1px var(
 html body .legend .bx.tz{background:var(--tzf)!important;box-shadow:inset 0 0 0 1px var(--tzl)!important;border:0}
 body.mo[data-page=hrd] .legend :is(.k-te,.k-tz){grid-column:1/-1}
 
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
+
 
 html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - 1440px)/2 + var(--side)));padding-right:max(var(--side),calc((100% - 1440px)/2 + var(--side)))}
 

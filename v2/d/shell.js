@@ -211,4 +211,15 @@
     if (a) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && m[1] !== 'home' && !CM.live.includes(m[1])) { e.preventDefault(); SAY('이 전공은 디자인을 확정한 뒤 추가합니다.'); } }
   });
   if (home) { C = CONTENT(CM, null); start(); }
+
+  let warmT = 0;
+  const warm = () => {
+    if (navigator.connection?.saveData || !/^http/.test(location.protocol) || warmT && Date.now() - warmT < 54e4) return; warmT = Date.now();
+    const get = u => fetch(u, { priority: 'low' }).then(r => r.ok ? r.text() : '').catch(() => ''), frame = u => new Promise(ok => { const f = document.createElement('iframe'), end = () => { f.remove(); ok(); }; f.hidden = true; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('sandbox', ''); f.onload = f.onerror = end; setTimeout(end, 8000); f.src = u; B.append(f); }), own = t => [...t.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css)\?v=\w+)"/g)].map(m => m[1]);
+    const l = CM.live.filter(i => i !== B.dataset.page).map(i => i + '.html');
+    if (window.GestureEvent) { const q = [...l], run = () => q.length && frame(q.shift()).then(run); if (home) get(l[0]).then(t => own(t).forEach(get)); run(); run(); run(); }
+    else { get(l[0]).then(t => own(t).forEach(get)); l.slice(1).forEach(get); }
+  };
+  if (home) { const go = () => setTimeout(warm, 300); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); }
+  else { const w = e => { if (e.target.closest?.('.mjl, #mj, #menu .mi:last-child')) warm(); }; ['pointerdown', 'focusin', 'mouseover'].forEach(k => document.addEventListener(k, w, { passive: true })); }
 })();

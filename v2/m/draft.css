@@ -406,3 +406,6 @@ html:is([data-font="5"],[data-font="6"],[data-font="8"]){--tt:"Roadmap Pro","Roa
 html[data-font="8"] :is(.dc .nm,.fc :is(.s,.m,.nm),.c.bx li,.fc.eg li,.fc.eg em){-webkit-text-stroke:.35px currentColor;paint-order:stroke fill}html[data-font="8"] .fc .s{-webkit-text-stroke-width:.3px}html[data-font="8"] :is(.dc,.fc) :is(.e,.en,.te){-webkit-text-stroke:0}
 html:is([data-font="5"],[data-font="8"]) :is(.dc .nm,.fc :is(.s,.m,.nm),.c.bx li,.fc.eg li,.fc.eg em){font-family:"Roadmap Air","Roadmap Body",sans-serif!important;font-weight:400!important;letter-spacing:0!important}
 html:is([data-font="2"],[data-font="3"]) :is(#mh h1,.brand,.big b,.yr){letter-spacing:-.03em}
+
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
