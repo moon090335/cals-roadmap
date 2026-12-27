@@ -314,11 +314,10 @@ body.pc #pane .cr1 .rcw:not(.rcd){max-width:760px}
 html body .pkr :is(a,.pky button)[aria-current]{background:var(--ink)!important;color:var(--hffffff,var(--hffffff))!important;font-weight:600!important}.pkr :is(a,.pky button):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}.pkr :is(a,.pky button)[aria-current]:focus-visible{outline-offset:1px}
 @media(hover:hover){.pkr :is(a,.pky button):not([aria-current]):hover{background:var(--wash)}}
 dialog.pkr{inset:auto;margin:0;max-width:none;max-height:none;width:auto}dialog.pkr:not([open]){display:none}.pkr::backdrop{background:none}body.mo .pkr::backdrop{background:rgba(0,0,0,.4)}
-body.pc .pkr{position:fixed;padding:14px 12px 4px;border-radius:10px;box-shadow:0 16px 36px -12px rgba(0,0,0,.45)}body.pc .pkr .pkg{columns:3;column-gap:8px}body.pc .pkr.y{padding:8px;min-width:180px}
-@media(max-width:760px){body.pc .pkr .pkg{columns:2}}
+body.pc .pkr{position:fixed;padding:14px 12px 4px;border-radius:10px;box-shadow:0 16px 36px -12px rgba(0,0,0,.45)}body.pc .pkr .pkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}body.pc .pkr.y{padding:8px;min-width:180px}
 body.mo .pkr{position:fixed;left:0;right:0;bottom:0;width:100%;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);padding:14px 10px calc(16px + env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:16px 16px 0 0}
 body.mo .pkr .pkt{display:flex;align-items:center;justify-content:space-between;padding:0 8px 8px;font:600 17px/1.3 var(--tx)}body.mo .pkr .pkt button{min-height:36px;margin:-4px -8px -4px 0;padding:0 8px;border:0;background:none;color:var(--mute);font:500 15px/1.3 var(--tx)}
-body.mo .pkr .pkg{columns:2;column-gap:4px}body.mo .pkr section{margin-bottom:8px}body.mo .pkr :is(a,.pky button){min-height:42px;padding:0 8px;font-size:15px;letter-spacing:-.03em}body.mo .pkr h3{padding:0 8px}
+body.mo .pkr .pkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px}body.mo .pkr section{margin-bottom:8px}body.mo .pkr :is(a,.pky button){min-height:42px;padding:0 8px;font-size:15px;letter-spacing:-.03em}body.mo .pkr h3{padding:0 8px}
 
 @media(max-height:600px){body.mo .pkr :is(a,.pky button){min-height:38px}}
 @media(prefers-reduced-motion:no-preference){.pkr,.pkr::backdrop{animation:pkf var(--du) linear}body.mo .pkr{animation:pku var(--dy) var(--de)}@keyframes pkf{from{opacity:0}}@keyframes pku{from{opacity:0;transform:translateY(24px)}}}
@@ -366,9 +365,7 @@ html:not(.pr) body.mo #cards .fc:is(.off,.new,.eg):focus-visible{outline:3px sol
 :root{--dm:.22s;--dy:.2s;--dt:.16s;--du:.12s;--de:cubic-bezier(.3,.1,.3,1)}
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:var(--dm);animation-timing-function:var(--de)}html.vty::view-transition-group(*),html.vty::view-transition-old(*),html.vty::view-transition-new(*){animation-duration:var(--dy)}
 
-@keyframes vto{40%,to{opacity:0}}@keyframes vti{from,35%{opacity:0}}
-::view-transition-old(mh0),::view-transition-old(lgd0),::view-transition-old(map0){animation-name:vto;animation-timing-function:linear}::view-transition-new(mh0),::view-transition-new(lgd0),::view-transition-new(map0){animation-name:vti;animation-timing-function:linear}
-::view-transition-old(top0),::view-transition-old(tabs0){animation:none;opacity:0}::view-transition-new(top0),::view-transition-new(tabs0){animation:none}
+::view-transition-old(*){animation:none;opacity:0}::view-transition-new(*){animation:none;opacity:1}::view-transition-group(lgd0){overflow:clip}
 html body :is(.c,.p,.b,.dc,.sm button svg,#say),html body.mo.mo{transition-duration:var(--du)!important}
 html body.pc :is(#side,.drop.open){animation-duration:var(--du)!important}
 html body :is(.segG,#sm6,.bz svg){transition-duration:var(--dy)!important;transition-timing-function:var(--de)!important}

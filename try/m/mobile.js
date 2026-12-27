@@ -280,7 +280,7 @@ window.ZOOM = (() => {
       MV.go(A, a, `${s} scale(1,1)`, `${t} scale(${W1 / w},${H1 / H})`, T, E); MV.go(A, b, `${s} scale(${w / W1},${H / H1})`, `${t} scale(1,1)`, T, E);
       MV.fade(A, a, [[0, 1], [.2, 1], [.36, 0], [1, 0]], T); MV.fade(A, b, eg ? [[0, 0], [.2, 0], [.36, 1], [1, 1]] : [[0, 0], [.17, 0], [.2, 1], [1, 1]], T); m.e.style.visibility = 'hidden';
     });
-    MV.fade(A, old, [[0, 1], [.27, 0], [1, 0]], T); MV.fade(A, box, [[0, 0], [.73, 0], [1, 1]], T); MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);
+    MV.fade(A, old, DUR.f ? [[0, 1], [.27, 0], [1, 0]] : [[0, 1], [.6, 0], [1, 0]], T); MV.fade(A, box, DUR.f ? [[0, 0], [.73, 0], [1, 1]] : [[0, 0], [.4, 1], [1, 1]], T); MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);
     if (h) { MV.go(A, h, ht[0], h.style.transform, T, E); MV.go(A, h.firstChild, ht[1], h.firstChild.style.transform, T, E); }
     Z = { g, V, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
   };
