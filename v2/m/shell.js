@@ -35,13 +35,16 @@
   const openSide = v => { if (wide() && (v === 'req' || v === 'crs')) { side = v; B.classList.remove('full'); lab(); } };
   const lab = () => { const f = $('fullb'); if (f) f.textContent = B.classList.contains('full') ? '졸업요건·과목정보 함께 보기' : '로드맵만 보기'; };
   const EZ = 'cubic-bezier(.2,.7,.2,1)', calm = matchMedia('(prefers-reduced-motion:reduce)'); let FL = [];
+  const settle = () => { let a = ''; for (let i = 0; i < 5; i++) { const b = $('g').innerHTML + [...$('cards').querySelectorAll('.bx,.pk')].map(e => e.style.cssText).join() + $('cards').offsetHeight; if (a === b) break; a = b; api.links(); } };
   const flip = (fn, T = 160) => {
-    if (!PC || calm.matches || B.dataset.v !== 'map' || document.hidden) return fn();
+    if (!PC || B.dataset.v !== 'map') return fn();
+    if (calm.matches || document.hidden) { fn(); return settle(); }
     const at = () => new Map([...$('cards').querySelectorAll('[data-i]')].map(e => { const x = api.C()[e.dataset.i]; return [x.n + '|' + x.s, [e, e.getBoundingClientRect()]]; })), old = at(), seen = r => r.bottom > -80 && r.top < innerHeight + 80, go = (e, k, o) => FL.push(e.animate(k, { duration: T, easing: EZ, ...o }));
-    FL.forEach(a => a.cancel()); FL = []; fn(); window.FL6 = performance.now() + T + 20;
+    FL.forEach(a => a.cancel()); FL = []; fn(); settle(); window.FL6 = performance.now() + T + 120;
     for (const [k, [e, r]] of at()) { const o = old.get(k)?.[1]; if (!o || Math.hypot(o.left - r.left, o.top - r.top) > 240) go(e, [{ opacity: 0 }, { opacity: 1 }]); else if ((seen(r) || seen(o)) && Math.abs(o.left - r.left) + Math.abs(o.top - r.top) > 2) go(e, [{ transform: `translate(${o.left - r.left}px,${o.top - r.top}px)` }, { transform: 'none' }]); }
     $('cards').querySelectorAll('.pk,.tw,.bz,.bzt').forEach(e => go(e, [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { easing: 'linear' }));
     go($('svg'), [{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { easing: 'linear' });
+    const me = FL; Promise.allSettled(me.map(a => a.finished)).then(() => { if (me === FL) { window.FL6 = 0; if (B.dataset.v === 'map') settle(); } });   // 자리를 다 잡은 뒤 한 번 더 맞춘다
   };
   const fit = () => { const m = $('s-map'); if (PC && m) m.classList.toggle('tight', m.clientWidth >= 940 && m.clientWidth < 1200); };
   const homeV = () => {
@@ -153,7 +156,7 @@
     api = a; C = CONTENT(CM, a); heads(); legend();
     $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
     $('yr').onchange = e => { mem = {}; seen = null; flip(() => api.setC('ci', +e.target.value)); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); try { localStorage.setItem('roadmap:pick', api.D.cohorts[+e.target.value].label); } catch {} };
-    if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0; const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v) && w1 !== innerWidth) { w1 = innerWidth; fit(); api.render(); } };   // 방금 같은 폭으로 그렸으면 다시 그리지 않는다
+    if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0; const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth) { w1 = innerWidth; fit(); api.render(); } if (B.dataset.v === 'map') settle(); } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
       addEventListener('resize', () => { if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth; flip(() => { fit(); api.render(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
     start();
     carry(a);

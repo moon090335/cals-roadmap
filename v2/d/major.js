@@ -751,7 +751,7 @@ document.documentElement.classList.add('ok');draw();render();keep();
 {const up=$('up'),see=()=>{up.hidden=scrollY<120};addEventListener('scroll',see,{passive:true});see();up.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});tabs[T7.indexOf(H.dataset.tab)].focus({preventScroll:true})};
  new ResizeObserver(()=>H.style.setProperty('--dh',$('d').offsetHeight+'px')).observe($('d'));
  document.addEventListener('click',e=>{const a=e.target.closest('a[href="index.html"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey)try{sessionStorage.setItem('roadmap:back','1')}catch{}})}
-READY({D,st,C:()=>C,R:()=>R,ti,sum,opened,sugang,pick,render,shut,setC});
+READY({D,st,links:()=>{links();tline()},C:()=>C,R:()=>R,ti,sum,opened,sugang,pick,render,shut,setC});
 })().catch(e=>{console.error(e);document.documentElement.classList.add('ok');document.getElementById('cards').innerHTML=location.protocol==='file:'?'이 파일은 작업용이라 바로 열면 과목이 나오지 않습니다. 같은 폴더의 <a href="바소공_전공로드맵.html">바소공_전공로드맵.html</a>을 여세요.':'화면을 불러오지 못했습니다. 새로고침해도 같으면 농생대 학생회에 알려 주세요.'});
 
 function BIGH(p,c,on){p.classList.toggle(c,on);const k=p.classList.contains('hv')||p.classList.contains('tv');for(const a of['marker-end','marker-start']){const v=p.getAttribute(a);if(!v)continue;const i=v.slice(5,-1).replace(/h$/,''),j=k&&document.getElementById(i+'h')?i+'h':i;if(v!==`url(#${j})`)p.setAttribute(a,`url(#${j})`)}}

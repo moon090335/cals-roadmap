@@ -155,29 +155,34 @@ window.PAIRH = (a, b, k) => {
     if (x.offsetHeight !== y.offsetHeight) { const h = Math.max(x.offsetHeight, y.offsetHeight) + 'px'; x.style.minHeight = y.style.minHeight = h; x.style.boxSizing = y.style.boxSizing = 'border-box'; } });
 };
 const MV = {
+  L: CSS.supports('-webkit-touch-callout', 'none') ? 32 : 0, w: (T, o) => (MV.L + o * T) / (MV.L + T),
   top: e => e.getBoundingClientRect().top,
-  fade: (A, e, k, T) => A.push(e.animate(k.map(([offset, opacity]) => ({ offset, opacity })), { duration: T, fill: 'both' })),
-  go: (A, e, a, b, T, easing) => A.push(e.animate([{ transform: a }, { transform: b }], { duration: T, fill: 'both', easing })),
+  fade: (A, e, k, T) => A.push(e.animate([{ offset: 0, opacity: k[0][1] }, ...k.map(([o, opacity]) => ({ offset: MV.w(T, o), opacity }))], { duration: T + MV.L, fill: 'both' })),
+  go: (A, e, a, b, T, easing) => A.push(e.animate([{ offset: 0, transform: a }, { offset: MV.w(T, 0), transform: a, easing }, { offset: 1, transform: b }], { duration: T + MV.L, fill: 'both' })),
+  start: (q, end) => { for (const a of q.A) { a.pause(); if (a !== q.m) a.effect.target.style.willChange = 'transform,opacity'; }
+    requestAnimationFrame(() => setTimeout(() => { if (q.off) return; q.on = true; if (q.back) end(); else for (const a of q.A) a.play(); }, 0)); },
+  stop: q => { q.off = true; for (const a of q.A) { if (a !== q.m) a.effect.target.style.willChange = ''; a.cancel(); } },
+  turn: q => { q.back = !q.back; if (q.on) for (const a of q.A) a.reverse(); },
   div: css => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = css; return d; },
   blocks: s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => ({ e, y: MV.top(e) })),
   slide: (A, L, T, easing) => { for (const { e, y } of L) { const d = y - MV.top(e); if (Math.abs(d) > .4) MV.go(A, e, `translateY(${d}px)`, 'translateY(0px)', T, easing); } },
   tabs: (A, e, y, all, T, [x1, y1, x2, y2]) => { const d = y - MV.top(e); if (Math.abs(d) < .4) return; const B = (t, a, b) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t, K = [], up = d > 0;
-    for (let i = 0; i <= 24; i++) { const t = i / 24, p = B(t, y1, y2) * Math.abs(all), m = Math.abs(d), v = up ? Math.max(0, m - p) : -Math.min(m, Math.max(0, Math.abs(all) - p)); K.push({ offset: B(t, x1, x2), transform: `translateY(${v}px)` }); }
-    A.push(e.animate(K, { duration: T, fill: 'both' })); }
+    for (let i = 0; i <= 24; i++) { const t = i / 24, p = B(t, y1, y2) * Math.abs(all), m = Math.abs(d), v = up ? Math.max(0, m - p) : -Math.min(m, Math.max(0, Math.abs(all) - p)); K.push({ offset: MV.w(T, B(t, x1, x2)), transform: `translateY(${v}px)` }); }
+    A.push(e.animate([{ offset: 0, transform: K[0].transform }, ...K], { duration: T + MV.L, fill: 'both' })); }
 };
 window.FOLD = (() => {
-  let Q = null; const T = 180, C4 = [.2, .7, .2, 1], E = `cubic-bezier(${C4})`, OUT = [[0, 1], [.45, 0], [1, 0]], IN = [[0, 0], [.5, 0], [1, 1]];
+  let Q = null; const T = 180, C4 = [.25, .3, .2, 1], E = `cubic-bezier(${C4})`, OUT = [[0, 1], [.45, 0], [1, 0]], IN = [[0, 0], [.5, 0], [1, 1]];
   const pts = d => { const t = d.match(/[MLHQ][^MLHQ]+/g), o = []; t.forEach((q, i) => { const v = q.slice(1).trim().split(/[ ,]+/).map(Number); if (q[0] === 'H') o.push([v[0], o[o.length - 1][1]]); else if (q[0] !== 'L' || !t[i + 1] || t[i + 1][0] !== 'Q') o.push([v[0], v[1]]); }); return o; };
   const read = s => new Map([...s.querySelectorAll('[data-l]')].map(e => [e.dataset.l, { e, p: e.tagName === 'path' ? pts(e.getAttribute('d')) : [e.getAttribute('transform').match(/-?[\d.]+/g).map(Number)] }]));
   const set = z => { const X = CX6, F6 = X.F6; F6.fold[z] = !F6.fold[z]; X.setF(); if (F6.tz) X.G7.u = -1; X.layF(); };
   const end = () => {
-    const X = CX6, q = Q; Q = null; if (!q) return; for (const a of q.A) a.cancel(); for (const e of q.add) e.remove(); for (const [e, k, v] of q.st) e.style[k] = v;
+    const X = CX6, q = Q; Q = null; if (!q) return; MV.stop(q); for (const e of q.add) e.remove(); for (const [e, k, v] of q.st) e.style[k] = v;
     if (q.back && X.G7 === q.g) { set(q.z); scrollTo({ top: q.y0, behavior: 'instant' }); } X.lgF(); X.headF();
     if (q.next) { const b = [...X.G7.box.querySelectorAll(`[data-fold="${q.next}"]`)].find(e => !e.closest('.bz').hidden); if (b) FOLD(q.next, b); }
   };
   return (z, b) => {
     const X = CX6, F6 = X.F6, n = F6.tz;
-    if (Q) { if (Q.g !== X.G7) end(); else { if (Q.z === z) { Q.back = !Q.back; for (const a of Q.A) a.reverse(); } else Q.next = z; return; } }
+    if (Q) { if (Q.g !== X.G7) end(); else { if (Q.z === z) MV.turn(Q); else Q.next = z; return; } }
     if (F6.id) { cancelAnimationFrame(F6.id); X.endF(); F6.ty = null; X.layF(); }
     const box = X.G7.box, svg = () => box.querySelector(n ? '.s1' : '.s0'), vis = e => !e.hidden && e.style.visibility !== 'hidden', y0 = scrollY, lab = MV.top(b);
     const El = [...box.querySelectorAll('.fc,.bz,.duo,.fy')].map(e => ({ e, on: vis(e), r: e.getBoundingClientRect() })), bl = MV.blocks('#top,#mh,#lgd,.tip6,#rmn,#foot'), tb = document.getElementById('tabs'), ty = MV.top(tb), f0 = read(svg()); for (const q of f0.values()) q.c = q.e.cloneNode(true); const top0 = MV.top(box);
@@ -188,7 +193,7 @@ window.FOLD = (() => {
     for (const { e, on, r } of El) {
       const now = vis(e); if (!on && !now) continue; const t = e.style.transform;
       if (e.matches('.fc') && on !== now) {
-        if (on) { S(e, 'visibility', 'visible'); const d = r.top - MV.top(e); A.push(e.animate([{ transform: `translateY(${d}px) ${t}` }, { transform: `translateY(${d}px) ${t}` }], { duration: T, fill: 'both' })); } S(e, 'zIndex', 1); MV.fade(A, e, on ? OUT : IN, T); continue; }
+        if (on) { S(e, 'visibility', 'visible'); const d = r.top - MV.top(e); A.push(e.animate([{ transform: `translateY(${d}px) ${t}` }, { transform: `translateY(${d}px) ${t}` }], { duration: T + MV.L, fill: 'both' })); } S(e, 'zIndex', 1); MV.fade(A, e, on ? OUT : IN, T); continue; }
       if (on !== now) { MV.fade(A, e, now ? IN : OUT, T); continue; }
       const p = e.getBoundingClientRect(), d = r.top - p.top;
       if (Math.abs(d) > .3) { S(e, 'zIndex', 3); MV.go(A, e, `translateY(${d}px) ${t}`, `translateY(0px) ${t}`, T, E); }
@@ -224,17 +229,17 @@ window.FOLD = (() => {
       }
       chunk(cur, D[D.length - 1], 1);
     }
-    const m = box.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T); A.push(m); m.onfinish = end;
+    const m = q.m = box.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(q, end);
   };
 })();
 window.ZOOM = (() => {
-  let Z = null; const T = 220, C4 = [.2, .7, .2, 1], E = `cubic-bezier(${C4})`;
+  let Z = null; const T = 220, C4 = [.25, .3, .2, 1], E = `cubic-bezier(${C4})`;
   document.addEventListener('click', e => { if (Z && e.target.closest?.('#cards')) { e.stopPropagation(); e.preventDefault(); } }, true);   // 움직이는 동안 로드맵은 눌리지 않는다
   const end = () => {
     const X = CX6, F6 = X.F6, q = Z; Z = null; if (!q) return; const same = X.G7 === q.g, to = q.back ? q.from : q.to; let nx = q.next;
     if (F6.tz !== to && !nx) nx = [F6.tz, F6.tp]; F6.tz = to;
     if (q.back) { F6.z = to; F6.p = q.pf; X.layF(); scrollTo({ top: q.y0, behavior: 'instant' }); }
-    F6.p = q.back ? q.pf : q.pt; for (const a of q.A) a.cancel(); q.ov.remove(); for (const m of q.V) m.e.style.visibility = m.hid ? 'hidden' : ''; F6.id = 0;
+    F6.p = q.back ? q.pf : q.pt; MV.stop(q); q.ov.remove(); for (const m of q.V) m.e.style.visibility = m.hid ? 'hidden' : ''; F6.id = 0;
     if (nx) X.goF(...nx); else { if (Math.abs(F6.p - F6.tp) > .01) X.runF(); else X.headF(); if (X.st.sel && same) X.seeF(); }
   };
   return (from, n, hit) => {   // hit = 누른 과목
@@ -242,7 +247,7 @@ window.ZOOM = (() => {
     if (Z) {
       if (Z.g !== g) end(); else {
         F6.ty = null; const to = Z.back ? Z.from : Z.to, at = (k, p) => n === k && (n === 0 || F6.tp === p); if (at(to, Z.back ? Z.pf : Z.pt)) { Z.next = null; return true; }
-        if (at(Z.back ? Z.to : Z.from, Z.back ? Z.pt : Z.pf)) { Z.next = null; Z.back = !Z.back; for (const a of Z.A) a.reverse(); return true; }
+        if (at(Z.back ? Z.to : Z.from, Z.back ? Z.pt : Z.pf)) { Z.next = null; MV.turn(Z); return true; }
         Z.next = [n, F6.tp]; return true;
       }
     }
@@ -263,10 +268,10 @@ window.ZOOM = (() => {
       const face = (sh, c, W, h) => { const d = MV.div(`width:${W}px;height:${h}px;transform-origin:0 0`); c.style.transform = 'none'; c.style.position = 'absolute'; c.style.left = c.style.top = 0; d.append(c); sh.append(d); return d; };
       const b = face(sh1, clean(m.e.cloneNode(true)), W1, H1), a = face(sh0, k0[i], w, H), s = `translate(${x}px,${y}px)`, t = `translate(${X1}px,${Y1}px)`;
       MV.go(A, a, `${s} scale(1,1)`, `${t} scale(${W1 / w},${H1 / H})`, T, E); MV.go(A, b, `${s} scale(${w / W1},${H / H1})`, `${t} scale(1,1)`, T, E);
-      MV.fade(A, a, [[0, 1], [.2, 1], [.36, 0], [1, 0]], T); if (eg) MV.fade(A, b, [[0, 0], [.2, 0], [.36, 1], [1, 1]], T); m.e.style.visibility = 'hidden';
+      MV.fade(A, a, [[0, 1], [.2, 1], [.36, 0], [1, 0]], T); MV.fade(A, b, eg ? [[0, 0], [.2, 0], [.36, 1], [1, 1]] : [[0, 0], [.17, 0], [.2, 1], [1, 1]], T); m.e.style.visibility = 'hidden';
     });
     MV.fade(A, old, [[0, 1], [.27, 0], [1, 0]], T); MV.fade(A, box, [[0, 0], [.73, 0], [1, 1]], T); MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);
     if (h) { MV.go(A, h, ht[0], h.style.transform, T, E); MV.go(A, h.firstChild, ht[1], h.firstChild.style.transform, T, E); }
-    Z = { g, V, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T); A.push(m); m.onfinish = end; return true;
+    Z = { g, V, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
   };
 })();
