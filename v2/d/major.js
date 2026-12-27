@@ -14,7 +14,7 @@ function adapt(D,ci,ti){
    from:x.note&&x.note.replace(/로? ?적용$/,'').replace(/ 전필으?$/,''),note:x.note,full:d.desc,pre:d.pre,br:br[x.code]||br[n],band:x.band,tags:[]};
   if(x.trackReq)c.tags.push('트랙 필수');
   
-  if(/^[12AB]$/.test(x.band||'')&&!tr)c.tags.push(zT(x.band));
+  if(/^[12AB]$/.test(x.band||'')&&!tr)c.tags.push('트랙 '+x.band);
   id[x.id]=c;out.push(c)}
  for(const g of rm.groups){if(g.label&&g.type==='take')continue;const l=[...new Set(g.items.map(i=>id[i]))],nm=[...new Set(l.map(c=>c.n))];
   for(const c of l){
@@ -101,7 +101,7 @@ const li=a=>(a||[]).map(t=>`<li>${esc(t)}</li>`).join('');
 const pg=document.createElement('style'),mb="font:9px 'Roadmap Sans KR',sans-serif;color:var(--h5a6664)";document.head.append(pg);
 
 const prev=x=>R.links.filter(l=>l.b===x).map(l=>l.a),next=x=>R.links.filter(l=>l.a===x).map(l=>l.b),lt=(p,x)=>(R.links.find(l=>l.a===p&&l.b===x)||{}).t;
-function chain(x){const s=new Set([x]);for(const go of[prev,next]){const w=[x];while(w.length)for(const y of go(w.pop()))if(!s.has(y)){s.add(y);w.push(y)}}return s}
+function chain(x){const s=new Set([x]);for(const go of[prev,next]){const w=[x];while(w.length)for(const y of go(w.pop()))if(!s.has(y)){s.add(y);w.push(y)}}if((x.tags||[]).includes('동시 수강'))for(const y of C)if(y!==x&&sem(y)===sem(x)&&(y.more||[]).some(t=>/동시 수강/.test(t)&&(x.more||[]).includes(t)))s.add(y);return s}
 
 const nsp=t=>t.toLowerCase().replace(/\s/g,'');
 const hit=x=>!st.q||[x.n,x.c,...(x.opts||[]),{req:'전필 전공필수',sel:'전선 전공선택',gen:'교양',teach:'교직'}[x.k],x.en&&'영어강의 영강',x.core&&'중심 교과목',x.off&&'미개설',x.isNew&&'신규',x.by,...(x.tags||[])].filter(Boolean).some(t=>nsp(t).includes(st.q));
