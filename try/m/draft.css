@@ -470,7 +470,7 @@ html:not(.pr) body.pc #pane .p-req .sdw{max-width:1136px}
 @media(min-width:1600px){html:not(.pr) body.pc .dps{columns:4;column-gap:var(--s6)}}
 
 @media(max-width:900px){html:not(.pr) body.pc:not([data-v=map]) #tabs{margin-bottom:0}html:not(.pr) body.pc #stage #pane :is(.p-req,.p-crs,.rules,.about){padding-top:var(--s4)}
- html:not(.pr) body.pc #pane .page.rules .idx{margin-top:var(--s4);columns:2;column-gap:var(--s7)}html:not(.pr) body.pc #pane .page.rules .idx section{break-inside:avoid}html:not(.pr) body.pc #pane .page.rules .idx section:first-child :is(h2,h3){margin-top:0}}
+ html:not(.pr) body.pc #pane .page.rules .idx{margin-top:var(--s4);columns:2;column-gap:var(--s7)}html:not(.pr) body.pc #pane .page.rules .idx section{break-inside:avoid;padding-bottom:var(--s5)}html:not(.pr) body.pc #pane .page.rules .idx section :is(h2,h3){margin-top:0}body.pc #pane .cr1 .sx{padding-bottom:var(--s4)}body.pc #pane .cr1 .sx h4{margin-top:0}html:not(.pr) body.pc #pane .page.rules .idx section:first-child :is(h2,h3){margin-top:0}}
 
 @media(max-height:700px){html:not(.pr) body.pc #stage #lgd .rmn{margin:2px 0;max-width:none;text-align:left}}
 

@@ -95,7 +95,7 @@ body.float #side{position:fixed;right:0;top:56px;bottom:0;z-index:30;display:fle
 
 html:not(.pr) .tight{--nf:13px;--bf:12px;--tz:11px}html:not(.pr) .tight .dc .q .cr{display:block;margin:0}html:not(.pr) .tight .dc .q .num{letter-spacing:-.03em}html:not(.pr) .tight .dc .nm{padding-inline:8px 4px}html:not(.pr) .tight .dc .q{padding-inline:8px 4px}
 
-.page{max-width:var(--fw);margin:0 auto;padding:var(--s6) var(--side) var(--s7)}.dps{columns:2;column-gap:var(--s7);margin-top:var(--s6)}.dp{break-inside:avoid;margin:0 0 var(--s6)}@media(min-width:1400px){.dps{columns:3}}@media(max-width:800px){.dps{columns:1}#top{gap:var(--s4)}#menu{gap:var(--s4)}}
+.page{max-width:var(--fw);margin:0 auto;padding:var(--s6) var(--side) var(--s7)}.dps{columns:2;column-gap:var(--s7);margin-top:var(--s6)}.dp{break-inside:avoid;margin:0}body.pc .dps .dp{padding:0 0 var(--s6)}@media(min-width:1400px){.dps{columns:3}}@media(max-width:800px){.dps{columns:1}#top{gap:var(--s4)}#menu{gap:var(--s4)}}
 .r2{display:grid;grid-template-columns:304px minmax(0,1fr);gap:0 var(--s7);align-items:start;margin-top:var(--s4)}.r2>nav{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto}.r2 .idx h2{font-size:16px;margin-top:var(--s4)}.r2 .idx section:first-child h2{margin-top:0}.r2 .idx a{min-height:36px;padding:var(--s1) var(--s2);border-bottom:0;border-radius:var(--rad);font-size:var(--fsb)}.r2 .idx a[aria-current]{background:var(--wash);color:var(--major);font-weight:600}
 @media(max-width:900px){.r2{grid-template-columns:1fr}.r2>nav{position:static;max-height:none}}
 html:not(.pr) .tight{--row:48px}
@@ -483,7 +483,7 @@ html:not(.pr) body.pc #pane .p-req .sdw{max-width:1136px}
 @media(min-width:1600px){html:not(.pr) body.pc .dps{columns:4;column-gap:var(--s6)}}
 
 @media(max-width:900px){html:not(.pr) body.pc:not([data-v=map]) #tabs{margin-bottom:0}html:not(.pr) body.pc #stage #pane :is(.p-req,.p-crs,.rules,.about){padding-top:var(--s4)}
- html:not(.pr) body.pc #pane .page.rules .idx{margin-top:var(--s4);columns:2;column-gap:var(--s7)}html:not(.pr) body.pc #pane .page.rules .idx section{break-inside:avoid}html:not(.pr) body.pc #pane .page.rules .idx section:first-child :is(h2,h3){margin-top:0}}
+ html:not(.pr) body.pc #pane .page.rules .idx{margin-top:var(--s4);columns:2;column-gap:var(--s7)}html:not(.pr) body.pc #pane .page.rules .idx section{break-inside:avoid;padding-bottom:var(--s5)}html:not(.pr) body.pc #pane .page.rules .idx section :is(h2,h3){margin-top:0}body.pc #pane .cr1 .sx{padding-bottom:var(--s4)}body.pc #pane .cr1 .sx h4{margin-top:0}html:not(.pr) body.pc #pane .page.rules .idx section:first-child :is(h2,h3){margin-top:0}}
 
 @media(max-height:700px){html:not(.pr) body.pc #stage #lgd .rmn{margin:2px 0;max-width:none;text-align:left}}
 

@@ -630,7 +630,7 @@ addEventListener('popstate',()=>{const wc=atc,zw0=zw;atc=!!(history.state&&histo
  if(history.state&&history.state.x){try{history.replaceState(null,'');history.back()}catch{}return}
  if(open){window.KEEPY&&KEEPY();if(st.sel&&st.term){st.sel=null;render()}else shut();keep();return}
  if(dup>0){if(hc){dup=0;return}dup--;try{history.back()}catch{}return}
- if(zw0&&!hc&&!zc&&ph()){try{history.back()}catch{}return}   // 「전체」로 되돌려 둔 칸(w)에서 더 뒤로: 앞 칸도 똑같은 「전체」이므로 한 칸 더 간다 (2026-12-28)
+ if(zw0&&!hc&&ph()&&zc<2){if(zc)goF(1,F6.tp);else try{history.back()}catch{}return}   // 「전체」로 되돌려 둔 칸(w)에서 더 뒤로: 앞 칸도 똑같은 「전체」이므로 한 칸 더 간다 (2026-12-28)
  if(hc||!zf||!ph())return;if(zc<F6.tz)goF(zc,zc===1?F6.tp:0);else history.back()});
 let zc=(history.state&&history.state.z)||0,lh=location.hash;
 let zw=(()=>{try{return history.state&&history.state.w?1:0}catch{return 0}})();
