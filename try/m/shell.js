@@ -1,0 +1,293 @@
+(() => {
+  const B = document.body, $ = i => document.getElementById(i), PC = B.classList.contains('pc'), home = B.dataset.page === 'home';
+  const MV = ['map', 'req', 'crs'];            // 전공이수규정 안의 세 칸
+  let lastY = 0, fresh = '', op = {}, opener = null;   // 보던 높이, 방금 누른 규정 주소, 펼쳐 둔 조문, 과목 칸을 연 줄
+  let api = null, C = null, last = home ? 'home' : 'map', side = 'req', seen = null, qC = '', pos = {}, mem = {};
+  const wide = () => false;                     // 로드맵 옆에 늘 띄우는 칸은 없앴다 (2026-12-27 사용자). 과목을 누를 때만 옆에 뜬다
+  const inside = v => MV.includes(v);   // 전공 이름과 탭이 보이는 화면
+
+  const parse = () => { const h = location.hash.slice(1); if (/^rules/.test(h)) return ['rules', h.slice(6)]; if (h === 'about') return ['about']; if (!home && MV.includes(h)) return [h]; return [home ? 'home' : 'map']; };
+  const show = () => {
+    let [v, k] = parse(); if (k && !C.ruleOf(k)) { k = ''; try { history.replaceState(history.state, '', '#rules'); } catch {} }   // 없는 규정 주소면 규정 목록이나 첫 규정
+    const old = B.dataset.v, k0 = B.dataset.k || '', inM = MV.includes(v), top = fresh === location.hash; fresh = '';
+    if (old === v && k0 === (k || '')) return scrollTo({ top: lastY, behavior: 'instant' });   // 주소 끝만 바뀌고 보던 화면이 그대로면 보던 높이 그대로 (#map은 그림의 이름이기도 해서 브라우저가 그리로 옮긴다)
+    if (old) { pos[old + k0] = lastY; if (old === 'rules') op[k0] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open); }
+    if (api && (api.st.sel || api.st.term) && (!PC || MV.includes(old) && old !== v)) api.shut();   // 다른 탭으로 가면 과목 칸을 닫는다
+    B.dataset.v = v; B.dataset.k = k || ''; if (old) fadeIn();
+    if (inM || v === 'home') last = v;
+    document.querySelectorAll('#menu [data-m]').forEach(a => a.toggleAttribute('data-on', a.dataset.m === (inside(v) || v === 'home' ? 'major' : v)));
+    document.querySelectorAll('#menu .drop').forEach(d => d.classList.remove('open'));
+    if (!home) { $('mh').hidden = $('tabs').hidden = !inside(v); }
+    document.querySelectorAll('#tabs [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === v));
+    document.querySelectorAll('#menu [data-m]').forEach(a => a.hasAttribute('data-on') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    openSide(v); title(v, k);
+    if (v === 'rules') rules(k); else if (v === 'about') about(); else if (v === 'home') homeV(); else major(v);
+    fit(); if (api && inM && (PC ? v === 'map' && old !== 'map' : !MV.includes(old))) api.render();   // 가려져 있던 동안 창 크기나 전공이 바뀌었을 수 있다
+    const y = top ? 0 : pos[v + (k || '')]; if (v === 'rules' && !top && op[k || '']) document.querySelectorAll('#pane .ru details').forEach((d, i) => { d.open = !!op[k || ''][i]; });   // 규정에서 뒤로 오면 읽던 자리로
+    scrollTo({ top: MV.includes(old) && inM && wide() ? scrollY : y || 0, behavior: 'instant' });
+    if (y && inM && !wide() && scrollY < y - 1) { const stop = () => { go = 0; }; let go = 1, n = 0; addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('wheel', stop, { once: true, passive: true }); const f = () => { if (!go || B.dataset.v !== v) return; scrollTo({ top: y, behavior: 'instant' }); if (scrollY < y - 1 && ++n < 20) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    lastY = scrollY;
+  };
+  addEventListener('scroll', () => { lastY = scrollY; }, { passive: true });
+
+  let T0 = null;
+  const title = (v, k) => { if (T0 === null) T0 = document.title; const n = v === 'rules' ? (k && C && C.ruleOf(k) || {}).t || '공통이수규정' : { req: '졸업요건', crs: '과목정보', about: '소개' }[v]; document.title = n ? `${n} · ${T0}` : T0; };
+  const openSide = v => { if (wide() && (v === 'req' || v === 'crs')) { side = v; B.classList.remove('full'); lab(); } };
+  const lab = () => { const f = $('fullb'); if (f) f.textContent = B.classList.contains('full') ? '졸업요건·과목정보 함께 보기' : '로드맵만 보기'; };
+  const EZ = `cubic-bezier(${DUR.c})`, calm = matchMedia('(prefers-reduced-motion:reduce)'); let FL = [];
+  let rk = '', low = {};
+  const row = e => e.closest('.dc,.tw').style.gridRowStart, sink = L => { for (const g of $('cards').querySelectorAll('.grid')) for (const e of g.querySelectorAll('.dc,.tw')) { const v = L[[...g.parentElement.querySelectorAll('.grid')].indexOf(g) + '/' + row(e)]; e.style.marginTop = ''; if (v) e.style.marginTop = parseFloat(getComputedStyle(e).marginTop) + v + 'px'; } $('cards').firstElementChild.dataset.low = 1; };
+  const tight = () => { const L = {}; [...$('cards').querySelectorAll('.grid')].forEach((g, n) => {
+    const T = [...g.querySelectorAll('.tgs,.tw>i')].map(e => { const k = [...(e.matches('i') ? [e] : e.children)].map(x => x.getBoundingClientRect()).filter(r => r.width); return k.length && { r: row(e), t: Math.min(...k.map(x => x.top)), l: Math.min(...k.map(x => x.left)), x: Math.max(...k.map(x => x.right)) }; }).filter(Boolean);
+    const B = [...g.querySelectorAll('.dc,.sm')].map(e => [e.getBoundingClientRect(), e.matches('.sm') ? 0 : +e.style.gridRowStart]);
+    for (const t of T) for (const [b, r] of B) if (r < +t.r && b.left < t.x && b.right > t.l) { const d = Math.ceil(b.bottom + 6 - t.t); if (d > (L[n + '/' + t.r] || 0)) L[n + '/' + t.r] = Math.min(d, 24); } }); return L; };
+  if (PC) window.ROOM6 = () => {
+    const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').querySelector('ul')?.offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
+    if (k === rk) { if (!box.firstElementChild.dataset.low) sink(low); return; } rk = k;
+    const put = (g, p) => { R.style.setProperty('--fitg', g + 'px'); R.style.setProperty('--fitp', p + 'px'); sink({}); low = tight(); sink(low); }; box.querySelectorAll('.dc,.bx').forEach(e => { e.style.top = ''; }); box.querySelectorAll('.tw,.pk').forEach(e => { e.style.height = ''; }); if (!one) return put(16, 1.5);   // 앞서 화살표를 맞추며 옮긴 자리를 지우고 재야 늘 같은 값이 나온다
+    FL.forEach(a => a.cancel()); const x1 = box.getBoundingClientRect().left + box.clientWidth / 4 - 5, A = [...box.querySelectorAll('.dc,.bx,.bz')], end = () => {
+      let m = 0; const Y = [], G = parseFloat(getComputedStyle(box.querySelector('.grid')).rowGap);
+      for (const e of A) { const r = e.getBoundingClientRect(); if (r.left > x1 || e.matches('.bz')) { m = Math.max(m, r.bottom); continue; } const l = e.matches('.bx') ? [...e.querySelectorAll('li')].map(q => q.getBoundingClientRect()) : null; Y.push(l ? [Math.min(...l.map(q => q.top)) - 12, Math.max(...l.map(q => q.bottom)) + 6, 1] : [r.top, r.bottom, 0]); }
+      Y.sort((a, b) => a[0] - b[0]); const S = []; for (const q of Y) { const z = S.at(-1); if (z && q[0] < z[1] - 1) { z[1] = Math.max(z[1], q[1]); z[2] ||= q[2]; } else S.push([...q]); }
+      let d = 0, on = 0; S.forEach((q, n) => { if (on) d += Math.max(0, q[0] - S[n - 1][1] - G); if (q[2]) on = 1; }); if (S.length) m = Math.max(m, S.at(-1)[1] - d); return m + scrollY; };
+    for (const [g, p] of [[22, 3], [20, 2.5], [18, 2], [16, 1.5], [14, 1], [13, .5], [12, 0], [11, 0]]) { if (g < 14 && box.querySelector('.bz')) break; put(g, p); if (end() <= innerHeight - 12) break; }   // 트랙이 있는 전공(바이오시스템)은 조금 넘치더라도 14px보다 좁히지 않는다 (2026-12-28 사용자)
+  };
+  const settle = () => { let a = ''; for (let i = 0; i < 5; i++) { const b = $('g').innerHTML + [...$('cards').querySelectorAll('.bx,.pk')].map(e => e.style.cssText).join() + $('cards').offsetHeight; if (a === b) break; a = b; api.links(); } };
+  const flip = (fn, T = DUR.y) => {
+    if (B.dataset.v !== 'map') return fn();
+    if (!PC) return turn(fn);
+    if (calm.matches || document.hidden) { fn(); return settle(); }
+    const at = () => new Map([...$('cards').querySelectorAll('[data-i]')].map(e => { const x = api.C()[e.dataset.i]; return [x.n + '|' + x.s, [e, e.getBoundingClientRect()]]; })), old = at(), seen = r => r.bottom > -80 && r.top < innerHeight + 80, go = (e, k, o) => FL.push(e.animate(k, { duration: T, easing: EZ, ...o }));
+    FL.forEach(a => a.cancel()); FL = []; fn(); settle(); window.FL6 = performance.now() + T + 120;
+    for (const [k, [e, r]] of at()) { const o = old.get(k)?.[1]; if (!o || Math.hypot(o.left - r.left, o.top - r.top) > 240) go(e, [{ opacity: 0 }, { opacity: 1 }]); else if ((seen(r) || seen(o)) && Math.abs(o.left - r.left) + Math.abs(o.top - r.top) > 2) go(e, [{ transform: `translate(${o.left - r.left}px,${o.top - r.top}px)` }, { transform: 'none' }]); }
+    $('cards').querySelectorAll('.pk,.tw,.bz,.bzt').forEach(e => go(e, [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { easing: 'linear' }));
+    go($('svg'), [{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { easing: 'linear' });
+    const me = FL; Promise.allSettled(me.map(a => a.finished)).then(() => { if (me === FL) { window.FL6 = 0; if (B.dataset.v === 'map') settle(); } });   // 자리를 다 잡은 뒤 한 번 더 맞춘다
+  };
+  const fit = () => { const m = $('s-map'); if (PC && m) m.classList.toggle('tight', m.clientWidth >= 940 && m.clientWidth < 1200); };
+  const homeV = () => {
+    $('pane').innerHTML = `<div class="page home"><h1 class="vh1">전공 고르기</h1><div class="dps">${C.majors()}</div></div>`;
+  };
+  const about = () => { $('pane').innerHTML = `<div class="page about"><h1${PC ? ' class="vh1"' : ''}>소개</h1><div class="abs">${C.about.map(([t, h], i) => `<section id="ab${i}"><h2>${C.esc(t)}</h2>${h}</section>`).join('')}</div></div>`; };
+  let kk = '';   // 바로 앞에 읽던 규정
+  const rules = k => {
+    const pane = $('pane'), f = pane.contains(document.activeElement) && document.activeElement, k0 = '#rules-' + kk, say = e => { if (!e) return; if (!e.matches('a')) { e.tabIndex = -1; e.style.outline = 'none'; } e.focus({ preventScroll: true }); };
+    const index = `<div class="idx">${C.G.map(([g, l]) => `<section><h2>${C.esc(g)}</h2>${l.map(x => `<a href="#rules-${x[0]}"${x[0] === k ? ' aria-current="true"' : ''}>${C.esc(x[1])}</a>`).join('')}</section>`).join('')}</div>`;
+    const two = PC && innerWidth > 900; if (two && !k) k = 'credit';
+    const r = k && C.ruleOf(k), body = r && `<article class="ru"><p class="mute">${C.esc(r.g)}</p><h2>${C.esc(r.t)}</h2>${r.h()}</article>`;
+    const lv = home ? '' : ' aria-level="2"';   // 전공 화면에는 전공 이름이 가장 큰 제목이다 (평가 143번)
+    if (two && pane.querySelector('.r2 .ru')) { pane.querySelector('.r2 .ru').outerHTML = body; pane.querySelectorAll('.idx a').forEach(a => a.removeAttribute('aria-current')); }   // 목록은 그대로 두고 글만 바꾼다 (고른 자리와 목록의 높이가 남는다)
+    else pane.innerHTML = two ? `<div class="page rules"><h1${lv} class="vh1">공통이수규정</h1><div class="r2"><nav aria-label="공통이수규정 목록">${index}</nav>${body || ''}</div></div>`
+      : r ? `<div class="page rules one"><h1${lv}><a class="hb" href="#rules"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>공통이수규정</a></h1>${body}</div>` : `<div class="page rules"><h1${lv}>공통이수규정</h1>${index}</div>`;
+    if (two) $('pane').querySelectorAll('.ru .fold').forEach(d => { d.open = true; });   // 컴퓨터는 자리가 넉넉하니 학칙 조문을 펼쳐 둔다
+    if (two && k) document.querySelectorAll('.idx a').forEach(a => a.hash === '#rules-' + k && a.setAttribute('aria-current', 'true'));
+    if (f && !f.isConnected) say(r ? pane.querySelector('.ru h2') : [...pane.querySelectorAll('.idx a')].find(a => a.hash === k0));   // 자판으로 골라도 처음으로 돌아가지 않게
+    kk = k || '';
+  };
+  const crsV = el => {
+    const find = `<input class="q1" type="search" placeholder="과목명 또는 과목번호로 검색" aria-label="과목 검색" value="${C.esc(qC)}">`, fill = () => { const c = el.querySelector('.cr1'), s = el.querySelector('.cs1'); c.innerHTML = C.crs(qC); if (s) { s.querySelector('.jp')?.remove(); const j = c.querySelector('.jp'); if (j) s.append(j); } };
+    el.innerHTML = PC ? `<div class="cs1">${find}</div><div class="cr1"></div>` : `${find}<div class="cr1"></div>`; fill();
+    el.querySelector('.q1').oninput = e => { qC = e.target.value; fill(); };
+  };
+  const major = v => {
+    const w = wide(), el = $('pane'); el.innerHTML = '';
+    if (!w && v !== 'map') { el.innerHTML = `<div class="page p-${v}"></div>`; v === 'req' ? el.firstChild.innerHTML = C.req() : crsV(el.firstChild); }
+    if (PC) sideV();
+  };
+
+  const sideV = () => {
+    const s = $('side'); if (!s.hasAttribute('aria-label')) s.setAttribute('aria-label', '과목 정보'); const sel = api.st.sel, t = api.st.term, one = sel || t; // 누른 상자의 실제 화면 위치를 재서 덜 가리는 쪽에 띄운다 (800 이하는 sizes.css가 아래에서 띄운다)
+    const box = () => (B.dataset.v === 'map' && hit && $('cards').querySelector(hit)) || (B.dataset.v === 'crs' && $('pane').querySelector('.cr1 button[data-on]')) || null;
+    let r = box()?.getBoundingClientRect(); B.classList.toggle('lft', !!r && Math.max(0, 400 - r.left) < Math.max(0, r.right - (innerWidth - 400)));
+    crsSide(one); mark(!!one);
+    B.classList.toggle('wide', wide()); B.classList.toggle('float', !!one && (!wide() || B.classList.contains('full')));
+    if (!wide() && !one || B.classList.contains('full') && !one) { if (!s.hidden && B.dataset.v === 'crs') back(); s.hidden = true; return; }
+    s.hidden = false; const key = one ? 'x' : side, ob = s.querySelector('.sb1');
+    if (ob && seen && seen !== 'x') mem[seen] = { top: ob.scrollTop, op: [...ob.querySelectorAll('details')].map(d => d.open) };   // 읽던 자리와 펼친 것을 기억
+    s.innerHTML = (one ? `<div class="sh1"><button data-shut>${wide() && !B.classList.contains('full') ? side === 'req' ? '졸업요건으로 돌아가기' : '과목정보로 돌아가기' : '닫기'}</button></div>` : `<div class="sh1 tabs2" role="group" aria-label="옆에 볼 내용"><button data-side="req" aria-pressed="${side === 'req'}">졸업요건</button><button data-side="crs" aria-pressed="${side === 'crs'}">과목정보</button></div>`) + '<div class="sb1"></div>';
+    const b = s.querySelector('.sb1'); if (one) b.innerHTML = sel ? C.course(sel) : C.semester(t); else side === 'req' ? b.innerHTML = C.req() : crsV(b);
+    const o = !one && mem[side]; if (o) { b.querySelectorAll('details').forEach((d, i) => { d.open = !!o.op[i]; }); b.scrollTop = o.top; } else b.scrollTop = 0;
+    seen = key;
+    if (one && innerWidth <= 800 && (r = box()?.getBoundingClientRect())) { const d = r.bottom - s.getBoundingClientRect().top + 16; if (d > 0) scrollBy({ top: d, behavior: 'instant' }); }   // 아래에서 뜬 칸에 누른 상자가 가리면 그만큼 올린다
+  };
+  let crsAt = null;   // [누른 줄, 창 폭, 왼쪽인가, 민 폭]. 칸 안에서 다른 과목으로 넘어갈 때는 띄운 쪽을 바꾸지 않는다
+  const crsSide = one => {
+    const l = B.dataset.v === 'crs' && $('pane').querySelector('.cr1'); if (!l) { crsAt = null; return; }
+    const i = one && api.st.sel ? api.C().indexOf(api.st.sel) : -1, q = l.querySelector('.rq'), row = l.querySelector(`[data-pick="${i}"]`) || l.querySelector('button[data-on]'), y0 = row && row.getBoundingClientRect().top;
+    l.querySelectorAll('button[data-on]').forEach(e => e.removeAttribute('data-on'));
+    if (!one) crsAt = null;
+    else {
+      if (!crsAt || crsAt[0] !== opener || crsAt[1] !== innerWidth) { q.style.paddingLeft = ''; const r = row && row.getBoundingClientRect(), left = !!r && r.right > innerWidth - 400; crsAt = [opener, innerWidth, left, left && r.left < 408 && innerWidth > 800 ? 416 - r.left : 0]; }
+      B.classList.toggle('lft', crsAt[2]); if (i >= 0 && row) row.setAttribute('data-on', '');
+    }
+    if (q) q.style.paddingLeft = crsAt && crsAt[3] ? crsAt[3] + 'px' : '';
+    if (row && row.isConnected) scrollBy({ top: row.getBoundingClientRect().top - y0, behavior: 'instant' });
+  };
+  let mouse = false, esc = 0; const COURSE = '#cards [data-i],[data-pick]', loose = () => { const x = document.activeElement; if (x && x.matches(COURSE)) x.blur(); };
+  addEventListener('pointerdown', () => { mouse = true; esc = 0; }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (mouse) { esc = performance.now() + 1500; setTimeout(loose, 0); } } else if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') { mouse = false; esc = 0; } }, true);
+  addEventListener('focusin', e => { if (performance.now() < esc && e.target.matches(COURSE)) e.target.blur(); }, true);
+  let tabY = null;
+  addEventListener('keydown', e => { tabY = e.key === 'Tab' ? scrollY : null; }, true); addEventListener('pointerdown', () => { tabY = null; }, true);
+  addEventListener('focusin', e => {
+    const y0 = tabY, t = e.target; if (y0 === null || !t.getBoundingClientRect) return; tabY = null;
+    requestAnimationFrame(() => {
+      let q = t, pin = false; for (; q && q !== B; q = q.parentElement) { const p = getComputedStyle(q).position; if (p === 'fixed' || p === 'sticky') { pin = true; break; } }
+      let y = y0; if (!pin) { const r = t.getBoundingClientRect(), d = scrollY - y0, a = r.top + d, b = r.bottom + d, top = Math.max(0, ...['#top', '#tabs'].map(i => { const x = document.querySelector(i); return x && getComputedStyle(x).position === 'sticky' ? (parseFloat(getComputedStyle(x).top) || 0) + x.offsetHeight : 0; })) + 12, end = innerHeight - 12;
+        if (a < top) y = y0 + a - top; else if (b > end) y = y0 + Math.min(b - end, a - top); }
+      if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' });
+    });
+  }, true);
+  const back = () => { const e = opener && (opener.isConnected ? opener : $('pane').querySelector(`[data-pick="${opener.dataset.pick}"]`)); opener = null; if (e) e.focus({ preventScroll: true }); };
+  const hp = () => { try { return history.state && history.state.p || ''; } catch { return ''; } };
+  let was = '', hs = location.hash, qs = location.search;
+  const mark = on => {
+    if (document.documentElement.classList.contains('pr')) return; const p = hp();
+    try { if (on && p !== 'o') { if (p === 'c') history.replaceState({ p: 'o' }, ''); else { history.scrollRestoration = 'manual'; history.pushState({ p: 'o' }, ''); } } else if (!on && p === 'o') history.replaceState({ p: 'c' }, ''); } catch {}
+    was = hp(); hs = location.hash;
+  };
+  const wire = () => {
+    if (hp() === 'o') try { history.replaceState({ p: 'c' }, ''); } catch {}   // 칸을 연 채 새로고침하면 닫힌 채로 시작한다
+    was = hp(); qs = location.search;
+    addEventListener('popstate', () => {
+      const w = was, same = hs === location.hash, on = !!(api.st.sel || api.st.term); was = hp(); hs = location.hash;
+      if (!same) { if (was === 'o') { try { history.replaceState({ p: 'c' }, ''); } catch {} was = 'c'; } return; }
+      if (on && was !== 'o') api.shut(); else if (!on && was === 'o') mark(false); else if (w === 'c' && !was) return history.back();
+      if (!was) try { history.scrollRestoration = 'auto'; } catch {}
+      if (location.search !== qs) try { history.replaceState(history.state, '', (qs || location.pathname) + location.hash); } catch {}   // 그사이 고른 학번을 주소에도 맞춘다
+    });
+  };
+  let hit = null;
+  addEventListener('click', e => { const b = e.target.closest?.('#cards [data-i], #cards [data-s]'); if (b) hit = b.dataset.i != null ? `[data-i="${b.dataset.i}"]` : `[data-s="${b.dataset.s}"]`; }, true);
+  window.SEL = () => {
+    if (!api) return;
+    if (PC) return sideV();
+    const d = $('d'), x = api.st.sel; if (!x) return;
+    d.innerHTML = `<div class="w1"><button class="x" aria-label="과목 정보 닫기">닫기</button>${C.course(x)}</div>`;
+  };
+
+  const heads = () => {
+    const st = api.st, l = api.D.cohorts;
+    $('mj').innerHTML = C.options(api.D.id); $('mn').textContent = api.D.name;
+    $('yr').innerHTML = l.map((c, i) => `<option value="${i}"${i === st.ci ? ' selected' : ''}>${C.esc(c.label)}</option>`).join('');
+    $('yr').disabled = l.length < 2; document.querySelector('.yrl').hidden = !l[0].label;   // 학번 구분이 없는 전공
+  };
+  const legend = () => { $('lgd').innerHTML = C.legend(); };
+  const start = () => {
+    if (PC) {
+      const dd = m => document.querySelector(`#menu .drop[data-d="${m}"]`);
+      if (dd('rules')) dd('rules').innerHTML = `<div class="in6">${C.G.map(([g, l]) => `<section><h3>${C.esc(g)}</h3>${l.map(x => `<a href="#rules-${x[0]}">${C.esc(x[1])}</a>`).join('')}</section>`).join('')}</div>`;
+      dd('major').innerHTML = `<div class="in6 mjd">${CM.common.depts.map(d => `<section><h3>${C.esc(d.name)}</h3>${d.majors.map(i => CM.live.includes(i) ? `<a href="${i}.html">${C.esc(C.by(i).name)}</a>` : `<span>${C.esc(C.by(i).name)}</span>`).join('')}</section>`).join('')}</div>`;
+      document.querySelectorAll('#menu .mi').forEach(m => { let t; const d = m.querySelector('.drop'); if (!d) return; const off = () => d.dataset.d === 'rules' ? B.dataset.v === 'rules' && innerWidth > 900 : !['rules', 'about'].includes(B.dataset.v);   // 왼쪽에 같은 목차가 있을 때, 전공 이름에서 고를 수 있을 때 (pick.css 끝)
+        m.onmouseenter = () => { if (!off()) t = setTimeout(() => d.classList.add('open'), 60); }; m.onmouseleave = () => { clearTimeout(t); d.classList.remove('open'); }; const a0 = m.firstElementChild, vis = () => a0.setAttribute('aria-expanded', d.classList.contains('open')); vis(); new MutationObserver(vis).observe(d, { attributes: true, attributeFilter: ['class'] });
+        m.addEventListener('click', () => { clearTimeout(t); d.classList.remove('open'); }); m.onfocusout = e => { if (!m.contains(e.relatedTarget)) d.classList.remove('open'); }; m.onkeydown = e => { if (e.key === 'Escape') d.classList.remove('open'); if (e.key === 'ArrowDown' && e.target === m.firstElementChild && !off()) { e.preventDefault(); d.classList.add('open'); d.querySelector('a').focus(); } }; });
+    }
+    addEventListener('hashchange', show); show(); if (PC && api) wire();
+    let n0 = innerWidth > 900; if (PC) addEventListener('resize', () => { if (n0 !== innerWidth > 900) { n0 = !n0; if (B.dataset.v === 'rules') rules(B.dataset.k); } });
+  };
+  const picker = () => {
+    if (!window.HTMLDialogElement?.prototype.showModal) return;
+    let P = null, by = null; const btn = [];
+    const close = () => { if (!P) return; const p = P, b = by; P = by = null; p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
+    const suffix = () => B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '');
+    const open = (k, b) => {
+      close(); if (api.st.sel || api.st.term) api.shut();   // 창은 하나만: 과목 창이 열려 있으면 닫는다
+      const y = k === 'yr', id = api.D.id, d = document.createElement('dialog'); d.className = 'pkr' + (y ? ' y' : ''); d.setAttribute('aria-label', y ? '학번 고르기' : '전공 고르기');
+      d.innerHTML = (PC ? '' : `<div class="pkt">${y ? '학번' : '전공'} 고르기<button type="button" data-pkx>닫기</button></div>`) + (y ? `<div class="pky">${[...$('yr').options].map(o => `<button type="button" data-y="${o.value}"${o.selected ? ' aria-current="true"' : ''}>${C.esc(o.textContent)}</button>`).join('')}</div>`
+        : `<div class="pkg">${CM.common.depts.map(q => `<section><h3>${C.esc(q.name)}</h3>${q.majors.map(i => `<a href="${i}.html${suffix()}"${i === id ? ' aria-current="page"' : ''}>${C.esc(C.by(i).name)}</a>`).join('')}</section>`).join('')}</div>`);
+      B.append(d); d.showModal(); P = d; by = b; b.setAttribute('aria-expanded', 'true');
+      if (PC) { const a = b.getBoundingClientRect(), t = $('tabs').getBoundingClientRect().bottom + 6; if (!y) d.style.width = Math.min(640, innerWidth - 32) + 'px'; d.style.top = t + 'px'; d.style.maxHeight = innerHeight - t - 12 + 'px'; d.style.left = Math.max(16, Math.min(a.left - (y ? 0 : 14), innerWidth - d.offsetWidth - 16)) + 'px'; }
+      const c = d.querySelector('[aria-current]'); c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });
+      d.addEventListener('close', close); d.addEventListener('cancel', e => { e.preventDefault(); close(); });
+      d.addEventListener('touchmove', e => { if (e.target === d || d.scrollHeight <= d.clientHeight + 1) e.preventDefault(); }, { passive: false });
+      d.addEventListener('click', e => {
+        if (e.target.closest('[data-pkx]')) return close(); const q = e.target.closest('a, .pky button');
+        if (!q) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); return; }   // 창 바깥
+        const on = q.hasAttribute('aria-current');
+        if (q.dataset.y != null) { const s = $('yr'); close(); if (!on) { s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); } return; }
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const h = q.href; close(); if (!on) location.href = h; });
+      d.addEventListener('keydown', e => { const L = [...d.querySelectorAll('a, .pky button')], i = L.indexOf(document.activeElement), n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n != null) { e.preventDefault(); L[(n + L.length) % L.length].focus(); } });
+    };
+    for (const [k, t] of [['mj', '전공'], ['yr', '학번']]) {
+      const s = $(k); if (s.disabled || s.options.length < 2) continue;
+      const b = document.createElement('button'), name = () => b.setAttribute('aria-label', `${t} 바꾸기, 지금 ${s.selectedOptions[0]?.textContent || ''}`); b.type = 'button'; b.className = 'pkb'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); name(); s.addEventListener('change', name);
+      s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.parentElement.append(b); btn.push([b, s]);
+      b.addEventListener('click', e => { e.preventDefault(); try { open(k, b); } catch (x) { console.error(x); document.querySelectorAll('.pkr').forEach(d => d.remove()); P = by = null; btn.forEach(([b, s]) => { b.remove(); s.removeAttribute('tabindex'); s.removeAttribute('aria-hidden'); }); } });
+    }
+    addEventListener('resize', () => { if (PC) close(); }); addEventListener('hashchange', close); addEventListener('pageshow', close);
+  };
+  window.READY = a => {
+    api = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
+    $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
+    $('yr').onchange = e => { mem = {}; seen = null; const n = +e.target.value; flip(() => { api.setC('ci', n); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); }); try { localStorage.setItem('roadmap:pick', api.D.cohorts[n].label); } catch {} };
+    if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0; const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') settle(); } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
+      addEventListener('resize', () => { if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
+    start();
+    if (rk) redo(a, rk); else carry(a);
+    if (location.hash === '#course') { const i = a.C().findIndex(x => x.k === 'req' && a.R().links.some(l => l.a === x) && a.R().links.some(l => l.b === x)); if (i >= 0) setTimeout(() => a.pick(i), 300); }
+  };
+  let kept = null;
+  let snap = null;
+  const now = () => { const F = !PC && window.CX6 && CX6.F6; if (B.dataset.v === 'rules') op[B.dataset.k || ''] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open);
+    return { pc: PC, page: B.dataset.page, t: Date.now(), q: qC, i: api.st.sel ? api.C().indexOf(api.st.sel) : -1, z: PC ? kept?.z || 0 : +B.dataset.z || 0, p: F ? F.tp : 0, home: F ? F.home : null, h: location.hash, op, y: scrollY, on: [...document.querySelectorAll('#pane button[aria-pressed]')].map(b => b.getAttribute('aria-pressed') === 'true') }; };
+  const again = () => { try { const k = JSON.parse(sessionStorage.getItem('keep')); return performance.getEntriesByType('navigation')[0]?.type === 'reload' && k && k.pc === PC && k.page === B.dataset.page && k.h === location.hash && Date.now() - k.t < 20000 ? k : null; } catch { return null; } };
+  const redo = (a, k) => {
+    try { sessionStorage.removeItem('keep'); } catch {}
+    const L = () => document.querySelectorAll('#pane button[aria-pressed]'); (k.on || []).forEach((v, i) => { const b = L()[i]; if (v && b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
+    if (!PC && k.z && window.CX6 && CX6.G7) { const Z = window.ZOOM, F = CX6.F6; window.ZOOM = Object.assign(() => true, { on: () => true }); try { CX6.goF(k.z, k.p); } finally { window.ZOOM = Z; } F.ty = null; F.home = k.home; CX6.endF(); CX6.layF(); CX6.headF(); }
+    const at = () => { if (Math.abs(scrollY - k.y) > 1) scrollTo({ top: k.y, behavior: 'instant' }); }; at(); requestAnimationFrame(at);
+    if (k.i >= 0 && !a.st.sel) requestAnimationFrame(() => requestAnimationFrame(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); }));
+  };
+  addEventListener('resize', () => { if (api && innerWidth > 700 !== PC) { if (!snap) snap = now(); } else snap = null; }, true);
+  addEventListener('pagehide', () => { if (!api) return; try { sessionStorage.setItem('keep', JSON.stringify(snap ? { ...snap, t: Date.now() } : now())); } catch {} });
+  const carry = a => {
+    let k; try { k = JSON.parse(sessionStorage.getItem('keep')); sessionStorage.removeItem('keep'); } catch {}
+    if (!k || k.pc === PC || k.page !== B.dataset.page || Date.now() - k.t > 8000) return;
+    kept = k; if (k.q) { qC = k.q; if (B.dataset.v === 'crs') major('crs'); }
+    setTimeout(() => {
+      if (!PC && k.z && B.dataset.v === 'map') document.querySelector(`#seg [data-z="${k.z}"]`)?.click();
+      if (k.i >= 0 && !a.st.sel) setTimeout(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); }, k.z && !PC ? 500 : 0);
+    }, 300);
+  };
+  document.addEventListener('click', e => {
+    const t = e.target, p = t.closest('[data-pick]'), a = t.closest('a'), key = !e.detail;   // key: 자판으로 눌렀다
+    if (a && /^#rules-/.test(a.getAttribute('href') || '')) fresh = a.hash;
+    const jp = key && t.closest('[data-jp]'); if (jp) { const h = document.querySelectorAll('.cr1 .rq')[+jp.dataset.jp]?.querySelector('h3'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } }   // 바로 가기를 자판으로 누르면 자판 위치도 그리로 간다
+    if (PC && p) { const i = +p.dataset.pick, inS = p.closest('#side'); if (!inS) opener = p; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (api.st.sel !== api.C()[i]) api.pick(i); if (key || inS) $('side').querySelector('[data-shut]')?.focus({ preventScroll: true }); return; }
+    if (p) { const i = +p.dataset.pick, x = api.C()[i]; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (!PC && B.dataset.v !== 'map') { const d = $('d'); if (api.st.sel !== x) api.pick(i); return; } if (api.st.sel !== x) api.pick(i); return; }
+    if (t.closest('[data-soon]')) return SAY('이 전공은 디자인을 확정한 뒤 추가합니다.');
+    if (t.closest('[data-shut]')) return api.shut();
+    if (t.closest('[data-side]')) { side = last = t.closest('[data-side]').dataset.side; try { history.replaceState(history.state, '', '#' + side); } catch {} B.dataset.v = side; title(side); sideV(); return $('side').querySelector(`[data-side=${side}]`).focus({ preventScroll: true }); }
+    if (t.closest('#tabs [data-t]')) { const g = t.closest('[data-t]').dataset.t; if (g !== B.dataset.v) location.hash = g; return; }   // 로드맵 구역에도 data-t가 있어서 탭 줄 안만 본다 (빈 곳을 누르면 화면이 내려가던 까닭, 평가 68번)
+    if (a && a.dataset.m === 'major') { e.preventDefault(); if (home) location.hash = 'home'; else if (MV.includes(B.dataset.v)) location.href = 'home.html'; else location.hash = last; return; }
+    if (a) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && m[1] !== 'home' && !CM.live.includes(m[1])) { e.preventDefault(); SAY('이 전공은 디자인을 확정한 뒤 추가합니다.'); } }
+  });
+  if (home) { C = CONTENT(CM, null); start(); }
+
+  let mt = 0; const halt = () => { cancelAnimationFrame(mt); mt = 0; }; ['touchstart', 'wheel'].forEach(k => addEventListener(k, halt, { passive: true }));
+  window.MT = y => { halt(); const a = scrollY, go = v => scrollTo({ top: v, behavior: 'instant' }); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return go(y); let t0 = 0; const f = t => { t0 = t0 || t - 16; const k = Math.min(1, (t - t0) / DUR.y); go(a + (y - a) * k * k * (3 - 2 * k)); mt = k < 1 ? requestAnimationFrame(f) : 0; }; mt = requestAnimationFrame(f); };
+
+  const morph = on => { const n = [['#top', 'top'], ['#tabs', 'tabs'], ['#mh', 'mh'], ['#lgd', 'lgd'], ['#map', 'map']];   // 학기 이름에 따로 이름을 붙이면 사파리에서 바뀌는 동안 일부가 사라진다. 로드맵과 한 덩어리로 옮긴다
+    for (const [q, k] of n) document.querySelectorAll(q).forEach((e, i) => { const r = on && e.getBoundingClientRect(); e.style.viewTransitionName = r && r.width && r.bottom > 0 && r.top < innerHeight ? k + i : ''; }); };
+  addEventListener('pageswap', e => { if (e.viewTransition && !home) morph(1); });
+  addEventListener('pagereveal', e => { if (e.viewTransition && !home) { morph(1); e.viewTransition.finished.finally(() => morph(0)); } });
+  addEventListener('pageshow', e => { if (e.persisted) morph(0); });
+
+  const turn = fn => {
+    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return fn();
+    let ran = 0; const run = () => { if (!ran) { ran = 1; fn(); } }; morph(1); document.documentElement.classList.add('vty');
+    const t = document.startViewTransition(() => { morph(0); run(); morph(1); }); t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { run(); morph(0); document.documentElement.classList.remove('vty'); });
+  };
+  const fadeIn = () => { if (!matchMedia('(prefers-reduced-motion:reduce)').matches) $('stage')?.animate([{ opacity: .25 }, { opacity: 1 }], { duration: DUR.t, easing: 'linear' }); };
+
+  let warmT = 0;
+  const warm = () => {
+    if (navigator.connection?.saveData || !/^http/.test(location.protocol) || warmT && Date.now() - warmT < 54e4) return; warmT = Date.now();
+    const get = u => fetch(u, { priority: 'low' }).then(r => r.ok ? r.text() : '').catch(() => ''), frame = u => new Promise(ok => { const f = document.createElement('iframe'), end = () => { f.remove(); ok(); }; f.hidden = true; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('sandbox', ''); f.onload = f.onerror = end; setTimeout(end, 8000); f.src = u; B.append(f); }), own = t => [...t.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css)\?v=\w+)"/g)].map(m => m[1]);
+    const l = CM.live.filter(i => i !== B.dataset.page).map(i => i + '.html');
+    if (window.GestureEvent) { const q = [...l], run = () => q.length && frame(q.shift()).then(run); if (home) get(l[0]).then(t => own(t).forEach(get)); run(); run(); run(); }
+    else { get(l[0]).then(t => own(t).forEach(get)); l.slice(1).forEach(get); }
+  };
+  if (home) { const go = () => setTimeout(warm, 300); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); }
+  else { const w = e => { if (e.target.closest?.('.mjl, #mj, #menu .mi:last-child')) warm(); }; ['pointerdown', 'focusin', 'mouseover'].forEach(k => document.addEventListener(k, w, { passive: true })); }
+})();
