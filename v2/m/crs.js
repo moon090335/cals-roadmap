@@ -45,7 +45,7 @@ window.PART_CRS = U => {
     ${row('통년 교과목', list(of(l => l.t === 'year').map(l => go(l.a === x ? l.b : l.a))))}${row('졸업논문', list(of(l => l.t === 'thesis').map(l => go(l.a === x ? l.b : l.a))))}
     ${row('개설 학과', esc(x.by || ''))}${row(`${R.semester} 학기`, x.off ? '미개설' : '')}${row('최근 열린 학기', api.opened(x))}${row('수강 제한', x.lim && (x.lim === 'block' ? `다른 과 학생은 들을 수 없음 (${esc(R.semester)} 수강편람)` : `수강신청 초반에는 정해진 전공만 신청할 수 있음 (${esc(R.semester)} 수강편람)`))}</dl>
     ${aud ? `<p><b>수강 대상</b>: ${esc(aud)}</p>` : x.pre ? `<p>${must ? '<b>먼저 들어야 함</b>' : '먼저 듣기 권장'}: ${esc(x.pre.t)}</p>` : ''}${flow}${[x.note, ...(x.more || [])].filter(t => t && !(teach.length && t.includes('교직이수자'))).map(t => `<p class="mute">※ ${esc(t)}</p>`).join('')}
-    ${x.full ? `<p class="desc">${esc(x.full)}</p>` : x.k !== 'gen' && !x.opts ? '<p class="mute">이 과목은 설명이 실려 있지 않습니다. 개설하는 학과에 확인하세요.</p>' : ''}<button class="cp2 lnk" data-link="${esc(x.n)}">이 과목 링크 복사</button>`;
+    ${x.full ? `<p class="desc">${esc(x.full)}</p>` : x.k !== 'gen' && !x.opts ? '<p class="mute">이 과목은 설명이 실려 있지 않습니다. 개설하는 학과에 확인하세요.</p>' : ''}`;
   };
   const semester = q => {
     const C = api.C(), l = C.filter(x => x.s === q || (x.span > 1 && x.s === q - 1)).sort((a, b) => (a.r || 0) - (b.r || 0));
@@ -77,9 +77,9 @@ window.PART_CRS = U => {
     const own = [1, 2, 3, 4, 5, 6, 7, 8].map(s => { const l = major.filter(x => x.s === s); return l.length ? `<div class="sx"><h4>${SEM(s)}</h4>${rows(l)}</div>` : ''; }).join('');
     const rec = r.rows.filter(x => hit(flat([x.name, x.code, x.oldCode, x.note, ST[x.st]].filter(Boolean).join(' '))));
     const found = n ? `<p class="cnt" role="status">${major.length + gen.length + rec.length ? `찾은 과목: 전공 ${major.length}개${gen.length ? `, 교양 ${gen.length}개` : ''}${r.rows.length ? `, 타 전공 인정 ${rec.length}개` : ''}` : '찾는 과목이 없습니다. 과목 이름의 일부나 과목번호로 다시 찾아보세요.'}</p>` : '';
-    const none = !r.rows.length && !(r.notes || []).length && !(r.tables || []).length;
-    return `<h2 class="vh1">과목정보</h2>${r.rows.length ? `<div class="jp tg2 crt${n ? ' q' : ''}" role="group" aria-label="볼 목록">${['전공 과목', '타 전공 인정교과목'].map((t, i) => `<button data-jp="${i}" aria-pressed="${(window.CRT || 0) === i}">${t}</button>`).join('')}</div>` : ''}<div class="crw"${r.rows.length && !n ? ` data-crs="${window.CRT || 0}"` : ''}>${found}<section class="rq" data-sec="0"><h3>전공 과목</h3>${own ? `<div class="sxs">${own}</div>` : '<p>찾는 전공 과목이 없습니다.</p>'}</section>
-    ${gen.length ? `<section class="rq" data-sec="0"><h3>교양 과목</h3><div class="sxs"><div class="sx">${rows(gen)}</div></div></section>` : ''}<section class="rq" data-sec="1"><h3>타 전공 전공선택 인정교과목</h3>${none ? '<p>아직 안내할 인정교과목이 없습니다. 학과 사무실에서 확인하세요.</p>' : ''}${limits(rec)}${rec.length ? window.PCP ? recPC(rec) : `<table class="tb1 rc"><tbody>${rec.map(x => `<tr class="${x.st || ''}"><td class="num">${esc(x.code)}${x.oldCode ? `<br>(${esc(x.oldCode)})` : ''}</td><td><b>${esc(x.name)}</b><small>${[x.credit ? `${esc(x.credit.split('-')[0])}학점` : '학점 정보 없음', x.note && esc(full(x.note))].filter(Boolean).join(', ')}</small></td><td class="n">${ST[x.st] || ''}</td></tr>`).join('')}</tbody></table>` : r.rows.length ? '<p>찾는 인정교과목이 없습니다.</p>' : ''}${n ? '' : (r.tables || []).map(recTable).join('')}${ul(r.notes || [])}</section></div>`;
+    const none = !r.rows.length && !(r.tables || []).length;   // 목록이 없는 전공(산림환경, 스마트시스템)도 메뉴는 같게 두고, 없다고 알려 준다 (2026-12-28 사용자)
+    return `<h2 class="vh1">과목정보</h2>${`<div class="jp tg2 crt${n ? ' q' : ''}" role="group" aria-label="볼 목록">${['전공 과목', '타 전공 인정교과목'].map((t, i) => `<button data-jp="${i}" aria-pressed="${(window.CRT || 0) === i}">${t}</button>`).join('')}</div>`}<div class="crw"${!n ? ` data-crs="${window.CRT || 0}"` : ''}>${found}<section class="rq" data-sec="0"><h3>전공 과목</h3>${own ? `<div class="sxs">${own}</div>` : '<p>찾는 전공 과목이 없습니다.</p>'}</section>
+    ${gen.length ? `<section class="rq" data-sec="0"><h3>교양 과목</h3><div class="sxs"><div class="sx">${rows(gen)}</div></div></section>` : ''}<section class="rq" data-sec="1"><h3>타 전공 전공선택 인정교과목</h3>${none ? '<p>이 전공은 안내된 인정교과목 목록이 없습니다. 학과 사무실에서 확인하세요.</p>' : ''}${limits(rec)}${rec.length ? window.PCP ? recPC(rec) : `<table class="tb1 rc"><tbody>${rec.map(x => `<tr class="${x.st || ''}"><td class="num">${esc(x.code)}${x.oldCode ? `<br>(${esc(x.oldCode)})` : ''}</td><td><b>${esc(x.name)}</b><small>${[x.credit ? `${esc(x.credit.split('-')[0])}학점` : '학점 정보 없음', x.note && esc(full(x.note))].filter(Boolean).join(', ')}</small></td><td class="n">${ST[x.st] || ''}</td></tr>`).join('')}</tbody></table>` : r.rows.length ? '<p>찾는 인정교과목이 없습니다.</p>' : ''}${n ? '' : (r.tables || []).map(recTable).join('')}${ul(r.notes || [])}</section></div>`;
   };
 
   if (!window.CRTL) { window.CRTL = 1; window.addEventListener('click', e => {
@@ -88,12 +88,5 @@ window.PART_CRS = U => {
     b.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
     const w = document.querySelector('.cr1 .crw'); if (w && w.dataset.crs !== undefined) w.dataset.crs = window.CRT;
   }, true); }
-  if (!window.LNK) { window.LNK = 1; document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-link]'); if (!b) return;
-    const u = new URL(location.href); u.hash = ''; u.search = ''; u.searchParams.set('k', b.dataset.link);
-    const here = new URL(location.href).searchParams; ['c', 't'].forEach(k => here.has(k) && u.searchParams.set(k, here.get(k)));
-    let ok = 1; try { await navigator.clipboard.writeText(u.href); } catch { ok = 0; }
-    b.textContent = ok ? '링크를 복사했습니다' : '복사하지 못했습니다'; setTimeout(() => b.textContent = '이 과목 링크 복사', 1800);
-  }); }
   return { course, semester, crs };
 };

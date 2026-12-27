@@ -42,10 +42,14 @@
     const B = [...g.querySelectorAll('.dc,.sm')].map(e => [e.getBoundingClientRect(), e.matches('.sm') ? 0 : +e.style.gridRowStart]);
     for (const t of T) for (const [b, r] of B) if (r < +t.r && b.left < t.x && b.right > t.l) { const d = Math.ceil(b.bottom + 6 - t.t); if (d > (L[n + '/' + t.r] || 0)) L[n + '/' + t.r] = Math.min(d, 24); } }); return L; };
   if (PC) window.ROOM6 = () => {
-    const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, document.fonts.status, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
+    const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').querySelector('ul')?.offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
     if (k === rk) { if (!box.firstElementChild.dataset.low) sink(low); return; } rk = k;
     const put = (g, p) => { R.style.setProperty('--fitg', g + 'px'); R.style.setProperty('--fitp', p + 'px'); sink({}); low = tight(); sink(low); }; box.querySelectorAll('.dc,.bx').forEach(e => { e.style.top = ''; }); box.querySelectorAll('.tw,.pk').forEach(e => { e.style.height = ''; }); if (!one) return put(16, 1.5);   // 앞서 화살표를 맞추며 옮긴 자리를 지우고 재야 늘 같은 값이 나온다
-    const A = box.querySelectorAll('.dc,.bx,.bz'), end = () => { let m = 0; for (const e of A) m = Math.max(m, e.getBoundingClientRect().bottom); return m + scrollY; };
+    FL.forEach(a => a.cancel()); const x1 = box.getBoundingClientRect().left + box.clientWidth / 4 - 5, A = [...box.querySelectorAll('.dc,.bx,.bz')], end = () => {
+      let m = 0; const Y = [], G = parseFloat(getComputedStyle(box.querySelector('.grid')).rowGap);
+      for (const e of A) { const r = e.getBoundingClientRect(); if (r.left > x1 || e.matches('.bz')) { m = Math.max(m, r.bottom); continue; } const l = e.matches('.bx') ? [...e.querySelectorAll('li')].map(q => q.getBoundingClientRect()) : null; Y.push(l ? [Math.min(...l.map(q => q.top)) - 12, Math.max(...l.map(q => q.bottom)) + 6, 1] : [r.top, r.bottom, 0]); }
+      Y.sort((a, b) => a[0] - b[0]); const S = []; for (const q of Y) { const z = S.at(-1); if (z && q[0] < z[1] - 1) { z[1] = Math.max(z[1], q[1]); z[2] ||= q[2]; } else S.push([...q]); }
+      let d = 0, on = 0; S.forEach((q, n) => { if (on) d += Math.max(0, q[0] - S[n - 1][1] - G); if (q[2]) on = 1; }); if (S.length) m = Math.max(m, S.at(-1)[1] - d); return m + scrollY; };
     for (const [g, p] of [[22, 3], [20, 2.5], [18, 2], [16, 1.5], [14, 1], [13, .5], [12, 0], [11, 0]]) { if (g < 14 && box.querySelector('.bz')) break; put(g, p); if (end() <= innerHeight - 12) break; }   // 트랙이 있는 전공(바이오시스템)은 조금 넘치더라도 14px보다 좁히지 않는다 (2026-12-28 사용자)
   };
   const settle = () => { let a = ''; for (let i = 0; i < 5; i++) { const b = $('g').innerHTML + [...$('cards').querySelectorAll('.bx,.pk')].map(e => e.style.cssText).join() + $('cards').offsetHeight; if (a === b) break; a = b; api.links(); } };
@@ -118,8 +122,10 @@
     if (q) q.style.paddingLeft = crsAt && crsAt[3] ? crsAt[3] + 'px' : '';
     if (row && row.isConnected) scrollBy({ top: row.getBoundingClientRect().top - y0, behavior: 'instant' });
   };
-  let mouse = false; addEventListener('pointerdown', () => { mouse = true; }, true);
-  addEventListener('keydown', e => { if (e.key !== 'Escape') { if (!e.metaKey && !e.ctrlKey && !e.altKey) mouse = false; return; } if (mouse) for (const t of [0, 60]) setTimeout(() => { const x = document.activeElement; if (x && x.matches('#cards [data-i],[data-pick]')) x.blur(); }, t); }, true);
+  let mouse = false, esc = 0; const COURSE = '#cards [data-i],[data-pick]', loose = () => { const x = document.activeElement; if (x && x.matches(COURSE)) x.blur(); };
+  addEventListener('pointerdown', () => { mouse = true; esc = 0; }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (mouse) { esc = performance.now() + 1500; setTimeout(loose, 0); } } else if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') { mouse = false; esc = 0; } }, true);
+  addEventListener('focusin', e => { if (performance.now() < esc && e.target.matches(COURSE)) e.target.blur(); }, true);
   const back = () => { const e = opener && (opener.isConnected ? opener : $('pane').querySelector(`[data-pick="${opener.dataset.pick}"]`)); opener = null; if (e) e.focus({ preventScroll: true }); };
   const hp = () => { try { return history.state && history.state.p || ''; } catch { return ''; } };
   let was = '', hs = location.hash, qs = location.search;
@@ -205,6 +211,7 @@
     if (a) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && m[1] !== 'home' && !CM.live.includes(m[1])) { e.preventDefault(); SAY('이 전공은 디자인을 확정한 뒤 추가합니다.'); } }
   });
   if (home) { C = CONTENT(CM, null); start(); }
+
   let warmT = 0;
   const warm = () => {
     if (navigator.connection?.saveData || !/^http/.test(location.protocol) || warmT && Date.now() - warmT < 54e4) return; warmT = Date.now();

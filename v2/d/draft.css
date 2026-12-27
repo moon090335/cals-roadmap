@@ -331,9 +331,9 @@ html[data-theme=dark]:not(.pr) body.pc #cards :is(.dc,.c,.pk,.tw).dim{opacity:.4
 html:not(.pr) body.pc #cards .dc:focus-visible:not(.new){outline:none!important}html:not(.pr) body.pc #cards .dc.new:focus-visible{outline:2.5px solid var(--N)!important;outline-offset:0!important}
 html:not(.pr) body.pc #cards .dc:focus-visible::after{content:"";position:absolute;inset:0;z-index:2;border:3.5px solid var(--ink);border-radius:7px;pointer-events:none}
 
-body[data-page=hrd]{--tzf:color-mix(in srgb,var(--hd9f3df) 80%,var(--hffffff));--tzl:color-mix(in srgb,var(--h3d8f5a) 45%,var(--hffffff))}
-body[data-page=hrd] .bz.z1{background:var(--tzf);box-shadow:inset 0 0 0 1px var(--tzl)}
-html body .legend .bx.tz{background:var(--tzf)!important;box-shadow:inset 0 0 0 1px var(--tzl)!important;border:0}
+body[data-page=hrd]{--tzf:color-mix(in srgb,var(--hd9f3df) 80%,var(--hffffff))}
+body[data-page=hrd] .bz.z1{background:var(--tzf);border:0;box-shadow:none}   
+html body .legend .bx.tz{background:var(--tzf)!important;box-shadow:none!important;border:0}
 body.mo[data-page=hrd] .legend :is(.k-te,.k-tz){grid-column:1/-1}
 
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}

@@ -43,6 +43,7 @@
   }, true);
 })();
 window.FK = 1;
+window.FR6 = 1;
 window.MF = 0;
 (() => {
   const H = document.documentElement, e = document.createElement('span'); e.textContent = '가';
@@ -61,14 +62,22 @@ window.MF = 0;
 })();
 (() => {
   const B = document.body, S = B.style, KEEP = 90;  // KEEP: 사파리 주소창이 접히고 펴질 때의 높이 차이
-  let p = 0;
+  let p = 0, t0 = -1e9, rt = 0, hand = 0;
   const fit = () => { if (!p || window.KEEPING) return; const room = document.documentElement.scrollHeight - innerHeight - Math.max(0, scrollY) - KEEP; if (room <= 0) return; p = Math.max(0, p - room); S.paddingBottom = p ? p + 'px' : ''; };
   window.HOLD = open => {
-    if (open) { p = 0; S.paddingBottom = ''; return; }
+    if (open) { t0 = performance.now(); p = 0; S.paddingBottom = ''; return; }
     if (!B.classList.contains('open')) return;
     p = parseFloat(getComputedStyle(B).paddingBottom) || 0; S.paddingBottom = p + 'px'; requestAnimationFrame(fit);
   };
   addEventListener('scroll', fit, { passive: true });
+  window.KEEPH = () => { const c = document.getElementById('cards').style; c.minHeight = document.getElementById('cards').offsetHeight + 'px'; return () => { c.minHeight = ''; }; };
+  addEventListener('touchstart', () => { hand = 1; }, { passive: true }); for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { hand = e.touches.length; }, { passive: true });
+  addEventListener('resize', () => { const F6 = window.CX6 && CX6.F6, h = F6 && F6.hit, big = h && F6.tz && performance.now() - h.t < 1500;
+    if (!B.classList.contains('open')) { if (!big) return; clearTimeout(rt); rt = setTimeout(() => {   // 키우는 순간 아래 줄이 나타난 경우: 누른 과목이 가려졌을 때만
+      const m = CX6.G7.by.get(h.x), n = m ? m.e.getBoundingClientRect().bottom + 12 - innerHeight : 0; if (!hand && !ZOOM.on() && n > 0) GLIDE(n); }, 330); return; }
+    if (performance.now() - t0 > 1500) return; clearTimeout(rt); rt = setTimeout(() => {
+    const e = document.querySelector('#cards .fc.me'), d = document.getElementById('d'); if (hand || !e || d.hidden) return;
+    const n = e.getBoundingClientRect().bottom - d.getBoundingClientRect().top; if (n > 0) GLIDE(n + 24); }, 90); });
   addEventListener('hashchange', () => { p = 0; S.paddingBottom = ''; });
   addEventListener('pagehide', () => { try { history.scrollRestoration = 'auto'; } catch {} });
 })();
@@ -185,7 +194,7 @@ window.FOLD = (() => {
     if (Q) { if (Q.g !== X.G7) end(); else { if (Q.z === z) MV.turn(Q); else Q.next = z; return; } }
     if (F6.id) { cancelAnimationFrame(F6.id); X.endF(); F6.ty = null; X.layF(); }
     const box = X.G7.box, svg = () => box.querySelector(n ? '.s1' : '.s0'), vis = e => !e.hidden && e.style.visibility !== 'hidden', y0 = scrollY, lab = MV.top(b);
-    const El = [...box.querySelectorAll('.fc,.bz,.duo,.fy')].map(e => ({ e, on: vis(e), r: e.getBoundingClientRect() })), bl = MV.blocks('#top,#mh,#lgd,.tip6,#rmn,#foot'), tb = document.getElementById('tabs'), ty = MV.top(tb), f0 = read(svg()); for (const q of f0.values()) q.c = q.e.cloneNode(true); const top0 = MV.top(box);
+    const El = [...box.querySelectorAll('.fc,.bz,.duo,.fr7,.fy')].map(e => ({ e, on: vis(e), r: e.getBoundingClientRect() })), bl = MV.blocks('#top,#mh,#lgd,.tip6,#rmn,#foot'), tb = document.getElementById('tabs'), ty = MV.top(tb), f0 = read(svg()); for (const q of f0.values()) q.c = q.e.cloneNode(true); const top0 = MV.top(box);
     set(z); const d0 = MV.top(b) - lab; if (Math.abs(d0) > .5) scrollBy({ top: d0, behavior: 'instant' });
     if (X.calm()) { X.lgF(); X.headF(); return; }
     const q = Q = { z, g: X.G7, A: [], add: [], st: [], y0, back: false, next: 0 }, A = q.A, s = svg(), t0 = read(s), top1 = MV.top(box), S = (e, k, v) => { q.st.push([e, k, e.style[k]]); e.style[k] = v; }, put = (e, zi) => { e.style.zIndex = zi; box.append(e); q.add.push(e); return e; };
@@ -242,7 +251,7 @@ window.ZOOM = (() => {
     F6.p = q.back ? q.pf : q.pt; MV.stop(q); q.ov.remove(); for (const m of q.V) m.e.style.visibility = m.hid ? 'hidden' : ''; F6.id = 0;
     if (nx) X.goF(...nx); else { if (Math.abs(F6.p - F6.tp) > .01) X.runF(); else X.headF(); if (X.st.sel && same) X.seeF(); }
   };
-  return (from, n, hit) => {   // hit = 누른 과목
+  const go = (from, n, hit) => {   // hit = 누른 과목
     const X = CX6, F6 = X.F6, g = X.G7;
     if (Z) {
       if (Z.g !== g) end(); else {
@@ -256,15 +265,16 @@ window.ZOOM = (() => {
     let V = g.M.filter(m => !m.hid && m.c + m.w - 1 >= P && m.c < P + N);
     const clash = m => V.filter(q => q !== m && q.c < m.c + m.w && m.c < q.c + q.w && (q[ya] - m[ya]) * (q[yb] - m[yb]) < 0).length;
     for (;;) { const w = V.filter(m => m !== hit).map(m => [clash(m), m]).sort((a, b) => b[0] - a[0])[0]; if (!w || !w[0]) break; V = V.filter(m => m !== w[1]); }
+    V.unshift(...g.fr.filter(f => f.c + f.w - 1 >= P && f.c < P + N));   // 묶음 테두리도 과목과 함께 간다
     const at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, R0 = V.map(m => at(m.e)), rb = at(box), old = box.cloneNode(true), sh0 = box.cloneNode(false), bl = MV.blocks('#top,#mh,#lgd,.tip6,#rmn,#foot'), tb = document.getElementById('tabs'), ty = MV.top(tb), h = document.querySelector('#seg .th6'), ht = h && [h.style.transform, h.firstChild.style.transform], fh = document.querySelector('#seg .fh');
-    const clean = e => { for (const q of [e, ...e.querySelectorAll('[data-i],[data-s],[data-fold],[data-z]')]) { q.removeAttribute('data-fold'); q.tabIndex = -1; } return e; }, k0 = V.map(m => { const e = old.querySelector(`[data-i="${m.e.dataset.i}"]`); const c = clean(e.cloneNode(true)); e.style.visibility = 'hidden'; return c; });
+    const clean = e => { for (const q of [e, ...e.querySelectorAll('[data-i],[data-s],[data-fold],[data-z]')]) { q.removeAttribute('data-fold'); q.tabIndex = -1; } return e; }, k0 = V.map(m => { const e = old.querySelector(m.fr ? `[data-fr="${m.e.dataset.fr}"]` : `[data-i="${m.e.dataset.i}"]`); const c = clean(e.cloneNode(true)); e.style.visibility = 'hidden'; return c; });
     F6.z = n; F6.p = pt; F6.vz = F6.vp = F6.vy = 0; X.layF(); if (fh) fh.hidden = true; scrollTo({ top: y1, behavior: 'instant' });
     const R1 = V.map(m => at(m.e)), sh1 = box.cloneNode(false), ov = MV.div(`position:absolute;left:0;top:0;width:${innerWidth}px;height:${Math.min(innerHeight + 140, document.documentElement.scrollHeight - scrollY)}px;z-index:15;overflow:hidden;pointer-events:none`), A = []; ov.inert = true;
     for (const q of [sh0, sh1]) q.style.cssText += ';position:absolute;left:0;top:0;width:0;height:0;margin:0;overflow:visible';
     old.style.cssText += `;position:absolute;left:${rb[0]}px;top:${rb[1]}px;width:${rb[2]}px;height:${rb[3]}px;margin:0`; clean(old); ov.append(old, sh1, sh0); document.getElementById('cards').append(ov);
     { const o = ov.getBoundingClientRect(); ov.style.left = -o.left + 'px'; ov.style.top = -o.top + 'px'; }   // 화면 왼쪽 위에 맞춘다. position:fixed로 두면 사파리가 주소창 뒤를 단색으로 칠한다
     V.forEach((m, i) => {
-      const [x, y, w, H] = R0[i], [X1, Y1, W1, H1] = R1[i], eg = m.e.classList.contains('eg');
+      const [x, y, w, H] = R0[i], [X1, Y1, W1, H1] = R1[i], eg = m.fr || m.e.classList.contains('eg');
       const face = (sh, c, W, h) => { const d = MV.div(`width:${W}px;height:${h}px;transform-origin:0 0`); c.style.transform = 'none'; c.style.position = 'absolute'; c.style.left = c.style.top = 0; d.append(c); sh.append(d); return d; };
       const b = face(sh1, clean(m.e.cloneNode(true)), W1, H1), a = face(sh0, k0[i], w, H), s = `translate(${x}px,${y}px)`, t = `translate(${X1}px,${Y1}px)`;
       MV.go(A, a, `${s} scale(1,1)`, `${t} scale(${W1 / w},${H1 / H})`, T, E); MV.go(A, b, `${s} scale(${w / W1},${H / H1})`, `${t} scale(1,1)`, T, E);
@@ -274,4 +284,6 @@ window.ZOOM = (() => {
     if (h) { MV.go(A, h, ht[0], h.style.transform, T, E); MV.go(A, h.firstChild, ht[1], h.firstChild.style.transform, T, E); }
     Z = { g, V, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
   };
+  go.on = () => !!Z; return go;
 })();
+new MutationObserver(() => { if (window.CX6) CX6.F6.home = null; }).observe(document.body, { attributes: true, attributeFilter: ['data-v'] });
