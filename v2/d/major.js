@@ -107,7 +107,7 @@ const nsp=t=>t.toLowerCase().replace(/\s/g,'');
 const hit=x=>!st.q||[x.n,x.c,...(x.opts||[]),{req:'전필 전공필수',sel:'전선 전공선택',gen:'교양',teach:'교직'}[x.k],x.en&&'영어강의 영강',x.core&&'중심 교과목',x.off&&'미개설',x.isNew&&'신규',x.by,...(x.tags||[])].filter(Boolean).some(t=>nsp(t).includes(st.q));
 const wide=()=>H.classList.contains('pr')||mq.matches,ph=()=>!wide()&&mm.matches,mini=()=>false,oneY=()=>false;
 const yr=x=>Math.ceil(sem(x)/2);
-const zB=b=>({A:1,1:1,B:2,2:2})[b]||(/^교직이수자 수강 시/.test(b||'')?1:/^교직이수자만/.test(b||'')?2:0),zT=b=>b.length<3?'트랙 '+b:/^교직이수자만/.test(b)?'교직이수자만 수강 가능':'교직이수자는 교직으로 인정, 그 밖에는 전공필수·전공선택으로 인정';
+const zB=b=>({A:1,1:1,B:2,2:2})[b]||(/^교직이수자 수강 시/.test(b||'')?1:0),zT=b=>b.length<3?'트랙 '+b:/^교직이수자만/.test(b)?'교직이수자만 수강 가능':'교직이수자는 교직으로 인정, 그 밖에는 전공필수·전공선택으로 인정';
 const zn=x=>zB(x.band),dsk=()=>!ph();
 let solo=null;
 function adaptD(D,ci,ti){
