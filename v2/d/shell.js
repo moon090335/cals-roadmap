@@ -35,6 +35,13 @@
   const openSide = v => { if (wide() && (v === 'req' || v === 'crs')) { side = v; B.classList.remove('full'); lab(); } };
   const lab = () => { const f = $('fullb'); if (f) f.textContent = B.classList.contains('full') ? '졸업요건·과목정보 함께 보기' : '로드맵만 보기'; };
   const EZ = 'cubic-bezier(.2,.7,.2,1)', calm = matchMedia('(prefers-reduced-motion:reduce)'); let FL = [];
+  let rk = '';
+  if (PC) window.ROOM6 = () => {
+    const R = document.documentElement, one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, document.fonts.status, $('cards').firstElementChild?.childElementCount].join(); if (k === rk || R.classList.contains('pr')) return; rk = k;
+    const put = (g, p) => { R.style.setProperty('--fitg', g + 'px'); R.style.setProperty('--fitp', p + 'px'); }; if (!one) return put(16, 1.5);
+    const A = $('cards').querySelectorAll('.dc,.bx,.bz'), end = () => { let m = 0; for (const e of A) m = Math.max(m, e.getBoundingClientRect().bottom); return m + scrollY; };
+    for (const [g, p] of [[22, 3], [20, 2.5], [18, 2], [16, 1.5], [14, 1], [13, .5], [12, 0], [11, 0]]) { if (g < 14 && $('cards').querySelector('.bz')) break; put(g, p); if (end() <= innerHeight - 12) break; }   // 트랙이 있는 전공(바이오시스템)은 조금 넘치더라도 14px보다 좁히지 않는다 (2026-12-28 사용자)
+  };
   const settle = () => { let a = ''; for (let i = 0; i < 5; i++) { const b = $('g').innerHTML + [...$('cards').querySelectorAll('.bx,.pk')].map(e => e.style.cssText).join() + $('cards').offsetHeight; if (a === b) break; a = b; api.links(); } };
   const flip = (fn, T = 160) => {
     if (!PC || B.dataset.v !== 'map') return fn();
@@ -156,8 +163,8 @@
     api = a; C = CONTENT(CM, a); heads(); legend();
     $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
     $('yr').onchange = e => { mem = {}; seen = null; flip(() => api.setC('ci', +e.target.value)); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); try { localStorage.setItem('roadmap:pick', api.D.cohorts[+e.target.value].label); } catch {} };
-    if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0; const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth) { w1 = innerWidth; fit(); api.render(); } if (B.dataset.v === 'map') settle(); } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
-      addEventListener('resize', () => { if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth; flip(() => { fit(); api.render(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
+    if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0; const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') settle(); } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
+      addEventListener('resize', () => { if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
     start();
     carry(a);
     if (location.hash === '#course') { const i = a.C().findIndex(x => x.k === 'req' && a.R().links.some(l => l.a === x) && a.R().links.some(l => l.b === x)); if (i >= 0) setTimeout(() => a.pick(i), 300); }

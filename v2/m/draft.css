@@ -354,7 +354,7 @@ html:not(.pr) body.pc #cards .dc .nm b{letter-spacing:-.035em}
 @media(min-width:701px) and (max-width:800px){body.pc.float #side,body.pc.float.lft #side{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:min(46vh,400px);border:0;border-top:2px solid var(--ink);box-shadow:0 -16px 32px -16px rgba(20,50,48,.35)}body.pc.float{padding-bottom:min(46vh,400px)}}
 
 
-html:not(.pr) body.pc:not([data-page=home],[data-v=rules],[data-v=about]){--nav:96px}
+html:not(.pr) body.pc:not([data-page=home],[data-v=rules],[data-v=about]){--nav:103px}
 html:not(.pr) body.pc #tabs{position:sticky;top:56px;z-index:29;background:var(--hffffff,var(--hffffff))}
 html:not(.pr) body.pc #tabs .tmj{display:none;margin-left:auto;align-self:center;font-weight:600;color:var(--major);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html:not(.pr) body.pc #tabs.stuck .tmj{display:block}

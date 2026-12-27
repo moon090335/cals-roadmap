@@ -376,13 +376,33 @@ html:not(.pr) body.pc #cards .dc .nm b{letter-spacing:-.035em}
 @media(min-width:701px) and (max-width:800px){body.pc.float #side,body.pc.float.lft #side{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:min(46vh,400px);border:0;border-top:2px solid var(--ink);box-shadow:0 -16px 32px -16px rgba(20,50,48,.35)}body.pc.float{padding-bottom:min(46vh,400px)}}
 
 
-html:not(.pr) body.pc:not([data-page=home],[data-v=rules],[data-v=about]){--nav:96px}
+html:not(.pr) body.pc:not([data-page=home],[data-v=rules],[data-v=about]){--nav:103px}
 html:not(.pr) body.pc #tabs{position:sticky;top:56px;z-index:29;background:var(--hffffff,var(--hffffff))}
 html:not(.pr) body.pc #tabs .tmj{display:none;margin-left:auto;align-self:center;font-weight:600;color:var(--major);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html:not(.pr) body.pc #tabs.stuck .tmj{display:block}
 
 @media(max-height:700px){html:not(.pr) body.pc .legend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4)}html:not(.pr) body.pc #lgd{padding-bottom:var(--s2)}html:not(.pr) body.pc #mh{padding-top:var(--s2);padding-bottom:var(--s1)}html:not(.pr) body.pc #mh h1{font-size:24px}html:not(.pr) body.pc #stage{padding-top:var(--s2)}}
 @media(max-height:500px){html:not(.pr) body.pc:not([data-page=home]){--nav:40px}html:not(.pr) body.pc #top{height:44px}html:not(.pr) body.pc #tabs{top:0}html:not(.pr) body.pc #tabs button{min-height:40px}html:not(.pr) body.pc #mh{padding-top:var(--s1)}html:not(.pr) body.pc #mh h1{font-size:22px}html:not(.pr) body.pc .drop{max-height:calc(100vh - 44px)}html:not(.pr) body.pc[data-v=map]:not([data-page=home]){--nav:0px}html:not(.pr) body.pc[data-v=map] #tabs{position:relative}}
+
+html:not(.pr):has(body.pc){--nf:14.5px}
+html:not(.pr) body.pc #tabs{align-items:center;min-height:48px;gap:20px}
+html:not(.pr) body.pc #tabs>#mh{padding:0!important;gap:12px;margin-right:12px;flex:none}
+html:not(.pr) body.pc #tabs #mn{font-size:22px!important}html:not(.pr) body.pc #tabs #yr{height:32px;min-height:32px;padding-block:0;font-size:14px}
+html:not(.pr) body.pc #tabs .yrl span{font-size:13px}html:not(.pr) body.pc #tabs .tmj,html:not(.pr) body.pc #tabs .sp{display:none!important}
+html:not(.pr) body.pc #tabs>button{align-self:stretch}
+html:not(.pr) body.pc[data-v=map] #stage{padding-top:calc(8px + var(--fitp,1.5px)*2)}html:not(.pr) body.pc #lgd{padding-bottom:calc(8px + var(--fitp,1.5px)*2)}
+html:not(.pr) body.pc #lgd ul{row-gap:1px;font-size:13px}html:not(.pr) body.pc #lgd li{line-height:18px;font-size:13px}
+html:not(.pr) body.pc .grid{row-gap:var(--fitg,16px)!important}
+html:not(.pr) body.pc #cards .yr{font-size:18px;line-height:18px;padding-top:4px}html:not(.pr) body.pc #cards .sm{font-size:13.5px;padding-block:2px}
+html:not(.pr) body.pc #cards :is(.dc,.dc .in){min-height:0!important}
+html:not(.pr) body.pc #cards .dc .nm{padding-block:calc(3px + var(--fitp,1.5px)) calc(2px + var(--fitp,1.5px));line-height:1.22}
+html:not(.pr) body.pc #cards .dc .q{font-size:12.5px;padding-block:calc(1px + var(--fitp,1.5px)) calc(3px + var(--fitp,1.5px));line-height:16px}
+html:not(.pr) body.pc #cards .dc:has(.tgs) .nm{padding-top:calc(5px + var(--fitp,1.5px))}html:not(.pr) body.pc #cards .tgs{transform:translateY(-90%)}
+html:not(.pr) body.pc #cards .bzt{line-height:1.1;margin-bottom:-12px}
+html:not(.pr) body.pc #cards .c.bx ul{grid-auto-rows:minmax(27px,auto)!important;gap:4px!important;align-content:start}
+html:not(.pr) body.pc #cards .c.bx li{min-height:0!important;font-size:13.5px;line-height:1.2;padding:3px 6px 3px 8px}
+html:not(.pr) body.pc #cards .bx[style*="span 2"] ul{grid-template-columns:1fr 1fr}html:not(.pr) body.pc #cards .bx[style*="span 2"] li:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:1200px){html:not(.pr) body.pc #lgd .rmn{margin:-20px 0 2px auto;width:fit-content;max-width:46%;font-size:13px;line-height:18px;text-align:right}}
 
 html :is(.dc,.fc).req{--c0:var(--RF);--f:var(--RT);--k0:var(--RE);--kl:var(--RL)}html :is(.dc,.fc).sel{--c0:var(--SF);--f:var(--ST);--k0:var(--SE);--kl:var(--SL)}html :is(.dc,.fc).gen{--c0:var(--GF);--f:var(--GT);--k0:var(--GE);--kl:var(--GL)}
 html .fc.qA{--c0:var(--AF);--f:var(--AT);--k0:var(--AE);--kl:var(--AL)}html .fc.qB{--c0:var(--BF);--f:var(--BT);--k0:var(--BE);--kl:var(--BL)}
