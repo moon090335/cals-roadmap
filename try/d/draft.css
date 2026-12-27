@@ -313,6 +313,7 @@ body.pc #pane .cr1 .rcw:not(.rcd){max-width:760px}
 .pkr :is(a,.pky button){box-sizing:border-box;display:flex;align-items:center;width:100%;min-height:36px;margin:0;padding:0 10px;border:0;border-radius:7px;background:none;color:inherit;font:500 16px/1.3 var(--tx);letter-spacing:-.02em;text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer}
 html body .pkr :is(a,.pky button)[aria-current]{background:var(--ink)!important;color:var(--hffffff,var(--hffffff))!important;font-weight:600!important}.pkr :is(a,.pky button):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}.pkr :is(a,.pky button)[aria-current]:focus-visible{outline-offset:1px}
 @media(hover:hover){.pkr :is(a,.pky button):not([aria-current]):hover{background:var(--wash)}}
+.pkr :is(a,.pky button){-webkit-tap-highlight-color:transparent}html body .pkr :is(a,.pky button):active{background:var(--ink)!important;color:var(--hffffff,var(--hffffff))!important}   
 dialog.pkr{inset:auto;margin:0;max-width:none;max-height:none;width:auto}dialog.pkr:not([open]){display:none}.pkr::backdrop{background:none}body.mo .pkr:not(.go)::backdrop,.pkd{background:rgba(0,0,0,.4)}.pkd{position:fixed;inset:0;z-index:89}
 body.pc .pkr{position:fixed;padding:14px 12px 4px;border-radius:10px;box-shadow:0 16px 36px -12px rgba(0,0,0,.45)}body.pc .pkr .pkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}body.pc .pkr.y{padding:8px;min-width:180px}
 body.mo .pkr{position:fixed;left:0;right:0;bottom:0;width:100%;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);padding:14px 10px calc(16px + env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:16px 16px 0 0}
@@ -368,11 +369,12 @@ html:not(.pr) body.mo #cards .fc:is(.off,.new,.eg):focus-visible{outline:3px sol
 ::view-transition-old(*){animation:none;opacity:0}::view-transition-new(*){animation:none;opacity:1}::view-transition-group(lgd0){overflow:clip}
 
 @keyframes pkgo{to{transform:translateY(100%)}}@keyframes pkfa{to{opacity:0}}
-::view-transition-old(pick0):only-child{animation:pkfa var(--du) linear both;opacity:1}html:has(body.mo)::view-transition-old(pick0):only-child{animation:pkgo var(--dm) var(--de) both}::view-transition-old(dim0):only-child{animation:pkfa var(--dm) linear both;opacity:1}::view-transition-group(dim0){z-index:8}::view-transition-group(pick0){z-index:9}::view-transition-group(top0){z-index:5}
+::view-transition-old(pick0):only-child{animation:pkfa var(--du) linear both;opacity:1}html:has(body.mo)::view-transition-old(pick0):only-child{animation:pkgo .36s cubic-bezier(.4,0,.2,1) both}::view-transition-old(dim0):only-child{animation:pkfa .36s cubic-bezier(.4,0,.2,1) both;opacity:1}::view-transition-group(dim0){z-index:8}::view-transition-group(pick0){z-index:9}::view-transition-group(top0){z-index:5}
 
 @keyframes pgi{from{transform:translateX(100%)}}@keyframes pgl{to{transform:translateX(-25%)}}@keyframes pgr{to{transform:translateX(100%)}}@keyframes pgb{from{transform:translateX(-25%)}}@keyframes pfi{from{opacity:0}}
-html.vt-in::view-transition-old(root){animation:pgl .28s var(--de) both;opacity:1}html.vt-in::view-transition-new(root){animation:pgi .28s var(--de) both}
-html.vt-out::view-transition-old(root){animation:pgr .28s var(--de) both;opacity:1;z-index:1}html.vt-out::view-transition-new(root){animation:pgb .28s var(--de) both}
+
+html.vt-in::view-transition-old(root){animation:pgl .34s cubic-bezier(.4,0,.2,1) both;opacity:1}html.vt-in::view-transition-new(root){animation:pgi .34s cubic-bezier(.4,0,.2,1) both}
+html.vt-out::view-transition-old(root){animation:pgr .34s cubic-bezier(.4,0,.2,1) both;opacity:1;z-index:1}html.vt-out::view-transition-new(root){animation:pgb .34s cubic-bezier(.4,0,.2,1) both}
 
 @keyframes tol{to{transform:translateX(-100%)}}@keyframes tfr{from{transform:translateX(100%)}}@keyframes tor{to{transform:translateX(100%)}}@keyframes tfl{from{transform:translateX(-100%)}}@keyframes col{to{transform:translateX(-32px);opacity:0}}@keyframes cfr{from{transform:translateX(32px);opacity:0}}@keyframes cor{to{transform:translateX(32px);opacity:0}}@keyframes cfl{from{transform:translateX(-32px);opacity:0}}
 html.vt-r::view-transition-old(root){animation:tol .24s var(--de) both;opacity:1}html.vt-r::view-transition-new(root){animation:tfr .24s var(--de) both}html.vt-l::view-transition-old(root){animation:tor .24s var(--de) both;opacity:1}html.vt-l::view-transition-new(root){animation:tfl .24s var(--de) both}

@@ -162,7 +162,12 @@ function gridD(s0){
  for(const f of new Set(C.map(x=>x.fr).filter(Boolean))){const M=A.filter(m=>m.x.fr===f);if(!M.length)continue;const R1=Math.min(...M.map(m=>o.get(m).r)),R2=Math.max(...M.map(m=>o.get(m).r)),c1=Math.min(...M.map(col)),c2=Math.max(...M.map(col));if(R2-R1===1)h+=`<div class="tw fr6${dm6(M.map(m=>m.x))}" data-l="${M.filter(m=>o.get(m).r===R2).map(m=>C.indexOf(m.x)).join(' ')}" style="grid-column:${c1}/${c2+1};grid-row:${gr(R1)}/${gr(R2)+1}"><i>${esc(f)}</i></div>`}
  return[h,end-4]}
 const LCD=['var(--hb45309)','var(--h7a3db8)','var(--h007a87)'];
-const wbD=()=>{for(const b of $('cards').querySelectorAll('.dc .nm b,.dc .ro')){if(b._w){b.innerHTML=b._w;b.style.overflowWrap=''}if(!b.querySelector('wbr'))continue;const s=b._w=b.innerHTML,h=b.offsetHeight;b.querySelectorAll('wbr').forEach(e=>e.remove());b.style.overflowWrap='normal';const g=document.createRange();g.selectNodeContents(b);const w=b.parentElement.getBoundingClientRect(),ic=b.parentElement.querySelector('.ic'),R1=ic?ic.getBoundingClientRect().left-2:w.right-(b.closest('.nm')?4:-.5);if(b.offsetHeight>h+2||[...g.getClientRects()].some(q=>q.right>R1||q.left<w.left-.5)){b.innerHTML=s;b.style.overflowWrap=''}}};
+const wbD=()=>{const G=$('cards').firstElementChild;if(!G)return;const k=[G.clientWidth,H.className,document.documentElement.dataset.theme,[...document.fonts].filter(f=>f.status==='loaded').length].join();if(G._wk===k)return;G._wk=k;
+ const L=[...$('cards').querySelectorAll('.dc .nm b,.dc .ro')];for(const b of L)if(b._w){b.innerHTML=b._w;b.style.overflowWrap=''}
+ const M=L.filter(b=>b.querySelector('wbr')).map(b=>({b,s:b._w=b.innerHTML}));for(const m of M)m.h=m.b.offsetHeight;
+ for(const{b}of M){b.querySelectorAll('wbr').forEach(e=>e.remove());b.style.overflowWrap='normal'}
+ const bad=M.filter(({b,h})=>{const g=document.createRange();g.selectNodeContents(b);const w=b.parentElement.getBoundingClientRect(),ic=b.parentElement.querySelector('.ic'),R1=ic?ic.getBoundingClientRect().left-2:w.right-(b.closest('.nm')?4:-.5);return b.offsetHeight>h+2||[...g.getClientRects()].some(q=>q.right>R1||q.left<w.left-.5)});
+ for(const{b,s}of bad){b.innerHTML=s;b.style.overflowWrap=''}};
 const ONE='가로로 이어진 두 과목을 한 묶음으로 보고, 묶음 하나를 선택';
 function linkD(){wbD();window.ROOM6&&ROOM6();
  if(H.classList.contains('pr'))for(const e of $('cards').querySelectorAll('.dc'))e.classList.toggle('l2',e.querySelector('.nm b').getClientRects().length&&e.querySelector('.nm b').offsetHeight>20);
