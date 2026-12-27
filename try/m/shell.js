@@ -11,7 +11,7 @@
   const show = () => {
     const v = parse()[0], old = B.dataset.v; bar();
     if (!old || old === v || !document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { draw(); return bar(); }
-    const H = document.documentElement, c = ORD.indexOf(v) > ORD.indexOf(old) ? 'vt-r' : 'vt-l', L = MV.includes(v) && MV.includes(old) ? ['top', 'mh', 'tabs'] : ['top'], name = on => ['top', 'mh', 'tabs'].forEach(k => { const e = $(k); if (!e) return; const r = e.getBoundingClientRect(); e.style.viewTransitionName = on && L.includes(k) && r.width && r.bottom > 0 ? k + 0 : ''; });
+    const H = document.documentElement, c = ORD.indexOf(v) > ORD.indexOf(old) ? 'vt-r' : 'vt-l', L = MV.includes(v) && MV.includes(old) ? PC ? ['top', 'tabs'] : ['top', 'mh', 'tabs'] : ['top'], name = on => ['top', 'mh', 'tabs'].forEach(k => { const e = $(k); if (!e) return; const r = e.getBoundingClientRect(); e.style.viewTransitionName = on && L.includes(k) && r.width && r.bottom > 0 ? k + 0 : ''; });
     H.classList.remove('vt-r', 'vt-l'); H.classList.add(c); name(1); const t = VT = document.startViewTransition(() => { name(0); draw(); bar(); name(1); });
     t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (VT === t) { name(0); H.classList.remove(c); } });
   };
@@ -103,9 +103,19 @@
     el.innerHTML = PC ? `<div class="cs1">${find}</div><div class="cr1"></div>` : `${find}<div class="cr1"></div>`; fill();
     el.querySelector('.q1').oninput = e => { qC = e.target.value; fill(); };
   };
+  const NAV = [[/졸업 이수학점/, '졸업 이수학점'], [/복수·부전공/, '복수·부전공'], [/외국어진행강좌/, '외국어진행강좌'], [/달라지는 점/, '학번별로 다른 점']];
+  const reqNav = P => {
+    const on = () => [...P.querySelectorAll('.rq')].filter(e => e.offsetHeight && e.querySelector('h3')); if (on().length < 3) return;
+    const n = document.createElement('nav'); n.className = 'rqn'; n.setAttribute('aria-label', '졸업요건 바로 가기'); let L = [], tx = '';
+    const fill = () => { L = on(); const N = L.map(e => { const t = e.querySelector('h3').textContent.trim(); return (NAV.find(([r]) => r.test(t)) || [, t])[1]; }); if (N.join() !== tx) { tx = N.join(); n.innerHTML = N.map((t, i) => `<button type="button" data-rn="${i}">${C.esc(t)}</button>`).join(''); } mark6(); };
+    const mark6 = () => { if (!P.isConnected) return removeEventListener('scroll', mark6); let k = 0; L.forEach((e, i) => { if (e.getBoundingClientRect().top < 150) k = i; }); if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) k = L.length - 1; [...n.children].forEach((b, i) => i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
+    n.addEventListener('click', e => { const b = e.target.closest('[data-rn]'), s = b && L[+b.dataset.rn]; if (!s) return; s.scrollIntoView({ block: 'start', behavior: calm.matches ? 'instant' : 'smooth' }); if (!e.detail) { const h = s.querySelector('h3'); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } });
+    P.addEventListener('click', e => { if (e.target.closest('[data-rq]')) requestAnimationFrame(fill); });
+    P.prepend(n); fill(); addEventListener('scroll', mark6, { passive: true });
+  };
   const major = v => {
     const w = wide(), el = $('pane'); el.innerHTML = '';
-    if (!w && v !== 'map') { el.innerHTML = `<div class="page p-${v}"></div>`; v === 'req' ? el.firstChild.innerHTML = C.req() : crsV(el.firstChild); }
+    if (!w && v !== 'map') { el.innerHTML = `<div class="page p-${v}"></div>`; if (v === 'req') { el.firstChild.innerHTML = C.req(); if (PC) reqNav(el.firstChild); } else crsV(el.firstChild); }
     if (PC) sideV();
   };
 
@@ -184,7 +194,7 @@
     const st = api.st, l = api.D.cohorts;
     $('mj').innerHTML = C.options(api.D.id); $('mn').textContent = api.D.name;
     $('yr').innerHTML = l.map((c, i) => `<option value="${i}"${i === st.ci ? ' selected' : ''}>${C.esc(c.label)}</option>`).join('');
-    $('yr').disabled = l.length < 2; document.querySelector('.yrl').hidden = !l[0].label;   // 학번 구분이 없는 전공
+    $('yr').disabled = l.length < 2; document.querySelector('.yrl').hidden = !l[0].label; pkSync?.();   // 학번 구분이 없는 전공
   };
   const legend = () => { $('lgd').innerHTML = C.legend(); };
   const start = () => {
@@ -199,6 +209,7 @@
     addEventListener('hashchange', show); show(); if (PC && api) wire();
     let n0 = innerWidth > 900; if (PC) addEventListener('resize', () => { if (n0 !== innerWidth > 900) { n0 = !n0; if (B.dataset.v === 'rules') rules(B.dataset.k); } });
   };
+  let pkSync = null;
   const picker = () => {
     if (!window.HTMLDialogElement?.prototype.showModal) return;
     let P = null, by = null, D = null; const btn = [];
@@ -220,25 +231,53 @@
         if (e.target.closest('[data-pkx]')) return close(); const q = e.target.closest('a, .pky button');
         if (!q) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); return; }   // 창 바깥
         const on = q.hasAttribute('aria-current');
-        const mark = () => { d.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); q.setAttribute('aria-current', 'true'); if (!PC) { D = document.createElement('div'); D.className = 'pkd'; B.append(D); d.classList.add('go'); if (k === 'mj' && !matchMedia('(prefers-reduced-motion:reduce)').matches) d.animate([{ transform: 'none' }, { transform: 'translateY(16%)' }], { duration: 300, easing: 'cubic-bezier(.3,0,.8,.6)', fill: 'forwards' }); } };   // 새 전공을 준비하는 동안(0.1~0.2초) 멈춰 있지 않게 창이 먼저 내려가기 시작한다. 준비되면 그 자리에서 이어서 내려간다   // 걷힐 때 어두운 막을 따로 옅게 하려고 이때만 진짜 막(::backdrop)을 같은 색 판으로 바꾼다
-        if (q.dataset.y != null) { const s = $('yr'); if (on) return close(); if (PC) close(); else mark(); s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); return; }   // 휴대폰은 바뀐 뒤 turn이 창을 닫는다
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (on) return close(); mark(); location.href = q.href; });   // 창은 닫지 않는다. 새 전공 화면이 준비되면 이 화면과 함께 걷힌다 (먼저 닫으면 이전 전공이 0.13초쯤 다시 보여 세 번 끊겨 보였다)
+        const mark = () => { d.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); q.setAttribute('aria-current', 'true'); };
+        const leave = () => { if (P !== d) return; if (calm.matches) return close(); requestAnimationFrame(() => requestAnimationFrame(() => { if (P !== d) return;
+          if (PC) return d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.u, fill: 'forwards' }).finished.then(close, close);
+          D = document.createElement('div'); D.className = 'pkd'; B.append(D); d.classList.add('go'); D.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' });
+          d.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 340, easing: 'cubic-bezier(.3,.3,.2,1)', fill: 'forwards' }).finished.then(close, close); })); };
+        if (q.dataset.y != null) { const s = $('yr'); if (on) return close(); if (PC) close(); else mark(); s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); if (!PC) leave(); return; }
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (on) return close(); mark(); swap(q.getAttribute('href').split('.')[0], q.href).then(leave); });
       d.addEventListener('keydown', e => { const L = [...d.querySelectorAll('a, .pky button')], j = L.indexOf(document.activeElement), i = j < 0 ? L.findIndex(x => x.hasAttribute('aria-current')) : j, n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n != null) { e.preventDefault(); L[(n + L.length) % L.length].focus(); } });
     };
     for (const [k, t] of [['mj', '전공'], ['yr', '학번']]) {
-      const s = $(k); if (s.disabled || s.options.length < 2) continue;
+      const s = $(k);
       const b = document.createElement('button'), name = () => b.setAttribute('aria-label', `${t} 바꾸기, 지금 ${s.selectedOptions[0]?.textContent || ''}`); b.type = 'button'; b.className = 'pkb'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); name(); s.addEventListener('change', name);
-      s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.parentElement.append(b); btn.push([b, s]);
-      b.addEventListener('click', e => { e.preventDefault(); try { open(k, b, !e.detail); } catch (x) { console.error(x); document.querySelectorAll('.pkr').forEach(d => d.remove()); P = by = null; btn.forEach(([b, s]) => { b.remove(); s.removeAttribute('tabindex'); s.removeAttribute('aria-hidden'); }); } });
+      s.parentElement.append(b); btn.push([b, s, name]);
+      b.addEventListener('click', e => { e.preventDefault(); try { open(k, b, !e.detail); } catch (x) { console.error(x); document.querySelectorAll('.pkr').forEach(d => d.remove()); P = by = null; btn.splice(0).forEach(([b, s]) => { b.remove(); s.removeAttribute('tabindex'); s.removeAttribute('aria-hidden'); }); } });
     }
-    addEventListener('resize', () => { if (PC) close(); }); addEventListener('hashchange', close); addEventListener('pageshow', close); window.PKX = close;
+    pkSync = () => btn.forEach(([b, s, name]) => { b.hidden = s.disabled || s.options.length < 2; name(); if (b.hidden) { s.removeAttribute('aria-hidden'); s.removeAttribute('tabindex'); } else { s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); } }); pkSync();
+    addEventListener('resize', () => { if (PC) close(); }); addEventListener('hashchange', close); addEventListener('pageshow', close); window.PKX = close; window.PKO = () => !!P;
   };
+  const PGS = new Map(), YS = {}; let turnN = 0;
+  const text = i => { if (!PGS.has(i)) PGS.set(i, fetch(i + '.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).catch(e => { PGS.delete(i); throw e; })); return PGS.get(i); };
+  const swap = async (id, url, y = 0) => {
+    const me = ++turnN; let o;
+    try {
+      const t = await Promise.race([text(id), new Promise((_, no) => setTimeout(no, 2500))]), g = k => { const m = t.match(new RegExp(`<script type="application/json" id="${k}">([\\s\\S]*?)</script>`)); return m && JSON.parse(m[1]); };
+      o = { data: g('data'), offer: g('offer'), ord: g('ord'), tune: g('tune') || {}, css: t.match(/html\{--mjl:[^}]*\}/)[0] }; if (o.data.id !== id) throw 0;
+    } catch { if (me === turnN) url ? location.href = url : location.reload(); return new Promise(() => {}); }
+    if (me !== turnN) return;
+    if (api.st.sel || api.st.term) api.shut();
+    const m = $('map'), y0 = B.dataset.v === 'map' && PC && scrollY < 120 ? m.getBoundingClientRect().top : null; YS[B.dataset.page] = scrollY; if (url) history.pushState(null, '', url);
+    for (const s of document.querySelectorAll('style')) if (/^\s*html\{--mjl:/.test(s.textContent)) s.textContent = o.css;
+    FL.forEach(a => a.cancel()); FL = []; rk = ''; low = {}; crsAt = null; opener = null; pos = {}; op = {}; mem = {}; seen = null; qC = ''; kept = null; window.CRT = 0; B.dataset.page = id; scrollTo({ top: 0, behavior: 'instant' });
+    api.swap(o); T0 = null; C = CONTENT(CM, api); heads(); legend(); api.render(); api.keep(); was = hp(); hs = location.hash; qs = location.search;
+    const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { major(v); title(v, k); } bar(); if (v === 'map') { if (PC) settle(); else if (window.CX6) { const t = document.querySelector('.tp6'); if (t) t.hidden = false; window.NUM?.(); CX6.setF(); CX6.layF(); CX6.headF(); } }   // 휴대폰: 내용이 다 바뀐 뒤의 높이로 줄 간격을 한 번 더 정해야 새로 연 화면과 같다
+    if (y) scrollTo({ top: y, behavior: 'instant' });
+    if (y0 !== null && v === 'map' && !calm.matches) { const d = Math.round(y0 - m.getBoundingClientRect().top); if (Math.abs(d) > 2 && Math.abs(d) < 160) { const O = { duration: DUR.y, easing: EZ }; m.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], O); if (d < 0) $('lgd').animate([{ clipPath: `inset(0 0 ${-d}px 0)` }, { clipPath: 'inset(0 0 0 0)' }], O); } }
+  };
+  if (!home) addEventListener('popstate', e => { const i = location.pathname.split('/').pop().replace('.html', ''); if (api && i !== B.dataset.page && CM.live.includes(i)) { e.stopImmediatePropagation(); window.PKX?.(); swap(i, '', YS[i] || 0); } }, true);
   window.READY = a => {
     api = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
     $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
     $('yr').onchange = e => { mem = {}; seen = null; const n = +e.target.value; flip(() => { api.setC('ci', n); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); }); try { localStorage.setItem('roadmap:pick', api.D.cohorts[n].label); } catch {} };
-    if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0; const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') settle(); } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
-      addEventListener('resize', () => { if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
+    if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0;
+      let anc = null, hold = 0; addEventListener('scroll', () => { if (B.dataset.v !== 'map' || performance.now() < hold) return; anc = null; if (scrollY < 40) return; for (const e of $('cards').querySelectorAll('.dc')) { const y = e.getBoundingClientRect().top; if (y > 150 && (!anc || y < anc.y)) anc = { i: e.dataset.i, y }; } }, { passive: true });
+      const back = () => { if (B.dataset.v !== 'map') return; hold = performance.now() + 400; const s = api.st.sel, e = $('cards').querySelector(s ? `[data-i="${api.C().indexOf(s)}"]` : anc ? `[data-i="${anc.i}"]` : 'none'), r = e && e.getBoundingClientRect(); if (!r) return;
+        if (s ? r.top < 150 || r.bottom > innerHeight - 8 : Math.abs(r.top - anc.y) > 2) scrollTo({ top: scrollY + r.top - (s ? innerHeight / 2 : anc.y), behavior: 'instant' }); };
+      const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') { settle(); back(); } } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
+      addEventListener('resize', () => { hold = performance.now() + 1500; if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); back(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
     start();
     if (rk) redo(a, rk); else carry(a);
     if (location.hash === '#course') { const i = a.C().findIndex(x => x.k === 'req' && a.R().links.some(l => l.a === x) && a.R().links.some(l => l.b === x)); if (i >= 0) setTimeout(() => a.pick(i), 300); }
@@ -246,12 +285,13 @@
   let kept = null;
   let snap = null;
   const now = () => { const F = !PC && window.CX6 && CX6.F6; if (B.dataset.v === 'rules') op[B.dataset.k || ''] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open);
-    return { pc: PC, page: B.dataset.page, t: Date.now(), q: qC, i: api.st.sel ? api.C().indexOf(api.st.sel) : -1, z: PC ? kept?.z || 0 : +B.dataset.z || 0, p: F ? F.tp : 0, home: F ? F.home : null, h: location.hash, op, y: scrollY, on: [...document.querySelectorAll('#pane button[aria-pressed]')].map(b => b.getAttribute('aria-pressed') === 'true') }; };
+    return { pc: PC, page: B.dataset.page, t: Date.now(), q: qC, i: api.st.sel ? api.C().indexOf(api.st.sel) : -1, z: PC ? kept?.z || 0 : +B.dataset.z || 0, p: PC ? kept?.p || 0 : F ? F.tp : 0, home: PC ? kept?.home ?? null : F ? F.home : null, h: location.hash, op, y: scrollY, on: [...document.querySelectorAll('#pane button[aria-pressed]')].map(b => b.getAttribute('aria-pressed') === 'true') }; };
   const again = () => { try { const k = JSON.parse(sessionStorage.getItem('keep')); return performance.getEntriesByType('navigation')[0]?.type === 'reload' && k && k.pc === PC && k.page === B.dataset.page && k.h === location.hash && Date.now() - k.t < 20000 ? k : null; } catch { return null; } };
+  const zoomTo = k => { if (!window.CX6 || !CX6.G7) return; const Z = window.ZOOM, F = CX6.F6; window.ZOOM = Object.assign(() => true, { on: () => true }); try { CX6.goF(k.z, k.p); } finally { window.ZOOM = Z; } F.ty = null; F.home = k.home; CX6.endF(); CX6.layF(); CX6.headF(); };
   const redo = (a, k) => {
     try { sessionStorage.removeItem('keep'); } catch {}
     const L = () => document.querySelectorAll('#pane button[aria-pressed]'); (k.on || []).forEach((v, i) => { const b = L()[i]; if (v && b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
-    if (!PC && k.z && window.CX6 && CX6.G7) { const Z = window.ZOOM, F = CX6.F6; window.ZOOM = Object.assign(() => true, { on: () => true }); try { CX6.goF(k.z, k.p); } finally { window.ZOOM = Z; } F.ty = null; F.home = k.home; CX6.endF(); CX6.layF(); CX6.headF(); }
+    if (!PC && k.z) zoomTo(k);
     const at = () => { if (Math.abs(scrollY - k.y) > 1) scrollTo({ top: k.y, behavior: 'instant' }); }; at(); requestAnimationFrame(at);
     if (k.i >= 0 && !a.st.sel) requestAnimationFrame(() => requestAnimationFrame(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); }));
   };
@@ -262,7 +302,8 @@
     if (!k || k.pc === PC || k.page !== B.dataset.page || Date.now() - k.t > 8000) return;
     kept = k; if (k.q) { qC = k.q; if (B.dataset.v === 'crs') major('crs'); }
     setTimeout(() => {
-      if (!PC && k.z && B.dataset.v === 'map') document.querySelector(`#seg [data-z="${k.z}"]`)?.click();
+      if (!PC && k.z && B.dataset.v === 'map') zoomTo(k);
+      if (PC && k.z && B.dataset.v === 'map' && k.i < 0) { const g = $('cards').querySelectorAll('.grid'), n = k.z === 2 ? k.p >= 2 : k.p >= 1; if (n && g[1]) scrollTo({ top: scrollY + g[1].getBoundingClientRect().top - 50, behavior: 'instant' }); }   // 눕히면 보던 학년이 있는 단으로
       if (k.i >= 0 && !a.st.sel) setTimeout(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); }, k.z && !PC ? 500 : 0);
     }, 300);
   };
@@ -277,6 +318,7 @@
     if (t.closest('[data-side]')) { side = last = t.closest('[data-side]').dataset.side; try { history.replaceState(history.state, '', '#' + side); } catch {} B.dataset.v = side; title(side); sideV(); return $('side').querySelector(`[data-side=${side}]`).focus({ preventScroll: true }); }
     if (t.closest('#tabs [data-t]')) { const g = t.closest('[data-t]').dataset.t; if (g !== B.dataset.v) location.hash = g; return; }   // 로드맵 구역에도 data-t가 있어서 탭 줄 안만 본다 (빈 곳을 누르면 화면이 내려가던 까닭, 평가 68번)
     if (a && a.dataset.m === 'major') { e.preventDefault(); if (home) location.hash = 'home'; else if (MV.includes(B.dataset.v)) location.href = 'home.html'; else location.hash = last; return; }
+    if (a && !home && api && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && CM.live.includes(m[1]) && m[1] !== B.dataset.page) { e.preventDefault(); return void swap(m[1], a.href); } }
     if (a) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && m[1] !== 'home' && !CM.live.includes(m[1])) { e.preventDefault(); SAY('이 전공은 디자인을 확정한 뒤 추가합니다.'); } }
   });
   if (home) { C = CONTENT(CM, null); start(); }
@@ -285,7 +327,8 @@
   window.MT = y => { halt(); const a = scrollY, go = v => scrollTo({ top: v, behavior: 'instant' }); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return go(y); let t0 = 0; const f = t => { t0 = t0 || t - 16; const k = Math.min(1, (t - t0) / DUR.y); go(a + (y - a) * k * k * (3 - 2 * k)); mt = k < 1 ? requestAnimationFrame(f) : 0; }; mt = requestAnimationFrame(f); };
 
   const morph = on => { const pk = !PC && document.querySelector('.pkr'); if (on && scrollY > 120 && !pk) on = 0;   // 내려 본 상태에서는 먼 거리를 미끄러지지 않게 그냥 바꾼다
-    const n = [['#top', 'top'], ['#tabs', 'tabs'], ['#mh', 'mh'], ['#lgd', 'lgd'], ['#map', 'map'], ['.pkd', 'dim'], ['.pkr', 'pick']];   // 학기 이름에 따로 이름을 붙이면 사파리에서 바뀌는 동안 일부가 사라진다. 로드맵과 한 덩어리로 옮긴다
+    const n = [['#top', 'top'], ['#tabs', 'tabs'], ...(PC ? [] : [['#mh', 'mh']]),   // 컴퓨터의 전공 이름은 탭 줄 안에 있다. 따로 떼면 학번 칸이 있는 전공과 없는 전공의 폭이 달라 이름이 커졌다 작아진다 (2026-12-28 사용자 「잔상 남는데 불편해」)
+      ['#lgd', 'lgd'], ['#map', 'map'], ['.pkd', 'dim'], ['.pkr', 'pick']];   // 학기 이름에 따로 이름을 붙이면 사파리에서 바뀌는 동안 일부가 사라진다. 로드맵과 한 덩어리로 옮긴다
     for (const [q, k] of n) if (!(pk && /lgd|map/.test(k))) document.querySelectorAll(q).forEach((e, i) => { const r = on && e.getBoundingClientRect(); e.style.viewTransitionName = r && r.width && r.bottom > 0 && r.top < innerHeight ? k + i : ''; }); };
   const only = () => { const t = $('top'), r = t.getBoundingClientRect(); if (r.bottom > 0) t.style.viewTransitionName = 'top0'; };
   addEventListener('pageswap', e => { try { sessionStorage.setItem('from', B.dataset.page); } catch {} if (!e.viewTransition) return; if (home || /home\.html/.test(e.activation?.entry?.url || '')) only(); else morph(1); });
@@ -298,7 +341,8 @@
   if (home) document.addEventListener('click', e => { const a = e.target.closest('.dps a'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) a.classList.add('go'); });   // 누른 줄은 넘어갈 때까지 눌린 채로 둔다
 
   const turn = fn => {
-    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { window.PKX?.(); return fn(); }
+    if (window.PKO?.()) return fn();   // 선택 창 뒤에서 바꿀 때는 창이 걷히는 것으로 충분하다
+    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return fn();
     let ran = 0; const run = () => { if (!ran) { ran = 1; fn(); } }; morph(1); document.documentElement.classList.add('vty');
     const t = document.startViewTransition(() => { morph(0); window.PKX?.(); run(); morph(1); }); t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { run(); morph(0); document.documentElement.classList.remove('vty'); });
   };
@@ -306,6 +350,7 @@
   let warmT = 0;
   const warm = () => {
     if (navigator.connection?.saveData || !/^http/.test(location.protocol) || warmT && Date.now() - warmT < 54e4) return; warmT = Date.now();
+    if (!home) return CM.live.forEach(i => { if (i !== B.dataset.page) text(i).catch(() => {}); });   // 갈아 끼울 자료
     const get = u => fetch(u, { priority: 'low' }).then(r => r.ok ? r.text() : '').catch(() => ''), frame = u => new Promise(ok => { const f = document.createElement('iframe'), end = () => { f.remove(); ok(); }; f.hidden = true; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('sandbox', ''); f.onload = f.onerror = end; setTimeout(end, 8000); f.src = u; B.append(f); }), own = t => [...t.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css)\?v=\w+)"/g)].map(m => m[1]);
     const l = CM.live.filter(i => i !== B.dataset.page).map(i => i + '.html');
     if (window.GestureEvent) { const q = [...l], run = () => q.length && frame(q.shift()).then(run); if (home) get(l[0]).then(t => own(t).forEach(get)); run(); run(); run(); }

@@ -59,5 +59,5 @@ window.SAY = t => { let e = document.getElementById('say'); if (!e) { e = docume
 addEventListener('DOMContentLoaded', () => {
   const m = document.getElementById('map'); if (!m) return; let q = 0;
   const f = () => { q = 0; document.body.classList.toggle('hn', !!m.querySelector('.nb text, .nb circle')); };
-  new MutationObserver(() => { if (!q) q = requestAnimationFrame(f); }).observe(m, { childList: true, subtree: true }); f();
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(f); }).observe(m, { childList: true, subtree: true }); f(); window.NUM = f;   // 전공을 갈아 끼울 때는 기다리지 않고 바로 맞춘다
 });
