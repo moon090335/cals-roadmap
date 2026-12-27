@@ -46,7 +46,7 @@ document.addEventListener('click', e => {
   if (r) { window.SETRQ(+r.dataset.rq); document.querySelectorAll('[data-rq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rq === r.dataset.rq)); document.querySelectorAll('[data-rv]').forEach(b => { b.hidden = b.dataset.rv !== r.dataset.rq; }); }
   const m = e.target.closest('[data-mul]'), j = e.target.closest('[data-jp]');
   if (m) { window.SETMUL(+m.dataset.mul); document.querySelectorAll('[data-mul]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mul === m.dataset.mul)); document.querySelectorAll('[data-mv]').forEach(b => { b.hidden = b.dataset.mv !== m.dataset.mul; }); }
-  const to = j && document.querySelectorAll('.cr1 .rq')[+j.dataset.jp];
+  const to = j && (document.querySelector(`.cr1 [data-sec="${j.dataset.jp}"]`) || document.querySelectorAll('.cr1 .rq')[+j.dataset.jp]);   // 검색 결과에는 교양 구역이 끼어 순서로 찾으면 어긋난다
   if (to && window.GLIDE) GLIDE(to.getBoundingClientRect().top - 60);
   else if (to) to.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
 });
@@ -58,6 +58,6 @@ document.addEventListener('click', async e => {
 window.SAY = t => { let e = document.getElementById('say'); if (!e) { e = document.createElement('p'); e.id = 'say'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.className = 'on'; clearTimeout(SAY.t); SAY.t = setTimeout(() => e.className = '', 2600); };
 addEventListener('DOMContentLoaded', () => {
   const m = document.getElementById('map'); if (!m) return; let q = 0;
-  const f = () => { q = 0; document.body.classList.toggle('hn', !!m.querySelector('.nb text, .nb circle')); };
+  const f = () => { q = 0; const c = document.body.classList, a = c.contains('hn'), b = !!m.querySelector('.nb text, .nb circle'); if (a === b) return; c.toggle('hn', b); if (c.contains('mo') && window.CX6?.G7) { CX6.setF(); CX6.layF(); } };   // 줄이 생기거나 없어지면 휴대폰은 남는 높이가 달라지므로 줄 간격을 다시 정한다
   new MutationObserver(() => { if (!q) q = requestAnimationFrame(f); }).observe(m, { childList: true, subtree: true }); f(); window.NUM = f;   // 전공을 갈아 끼울 때는 기다리지 않고 바로 맞춘다
 });
