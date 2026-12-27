@@ -376,6 +376,7 @@ const WD=('바이오 시스템 고분자 컴퓨터 데이터 바이러스 프로
  +'유전 육종 전체 정보 세포 미시 거시 경제 이론 계량 통계 경영 정책 가격 유통 소비 무역 시장 노동 주택 공간 모형론 계획론 계획 설계 기초 기계 요소 진동 역학 재료 물성 물질 전달 토양 토질 수문 유체 관개 배수 방재 구조 시설 응용 해석 실험 실습 연습 세미나 연구 논문 졸업 작품 학사 개론 입문 총론 원론 기기 진단 병리 제어론 곤충 독성 면역 번식 영양 내분비 발달 성장 생장 형질 전환 조직 배양 분류 식량 사료 약용 원예 종묘 종자 스마트 '
  +'정밀 동력 전기 전자 구동 제어 센서 복합 기능성 천연 합성 목재 건조 제지 공정론 공정 펄프 종이 도료 보호 복원 보전 관리 경관 치유 복지 평가 정보학 지리 야생 수목 도시 공원 녹지 문화 사회 생산 가공 저장 위생 효소 품질 대기 지구 고급 일반 기상 기후 변화 수자원 개발론 지속 가능 원격 탐사 영상 최적 종합 식재 적산 미학 철근 임산물 임산 비선형 계산 모델 선형 대수 상호 작용 교재론 교직 실무 봉사 활동 효과성 청소년 리더십 양성 사례 체계론 질병 반응').split(' ').sort((a,b)=>b.length-a.length);
 const cut6=t=>{const o=[];let i=0,rest='';const put=()=>{if(!rest)return;if(o.length&&rest.length<2)o[o.length-1]+=rest;else o.push(rest);rest=''};while(i<t.length){const w=WD.find(w=>t.startsWith(w,i));if(w){put();o.push(w);i+=w.length}else rest+=t[i++]}put();return o.map(esc).join('<wbr>')};
+window.CUT6=cut6;   // 졸업요건 표(req.js)도 같은 낱말 사전으로 줄을 바꾼다
 const nm6=x=>ti(x).split(' ').map(cut6).join(' ').replace(/ (\d)/g,'\u202f$1');
 const E6={z:0,p:0,vz:0,vp:0,tz:0,tp:0,id:0};
 const Ys=()=>[1,2,3,4].filter(y=>C.some(x=>yr(x)===y));

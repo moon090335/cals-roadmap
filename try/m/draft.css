@@ -233,7 +233,7 @@ body.mo #pane .ru .lt thead{display:none}body.mo #pane .ru .lt tr{display:grid;g
 
 .sdw{container-type:inline-size}.sdw .sd{margin:0 0 var(--s4)}.sdw .sd tbody th{padding-top:var(--s2)}.sdw h4{margin:0 0 var(--s2);font-size:var(--fs3);font-weight:600;color:var(--ink)}
 .sdt>.sd.none,.sdp>.sd.none{display:none}
-@container (min-width:640px){.sdp,.sdt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}.sdt>*{grid-column:var(--c);grid-row:var(--r)}.sdt>.sd.none,.sdp>.sd.none{display:table}}
+@container (min-width:760px){.sdp,.sdt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}.sdt>*{grid-column:var(--c);grid-row:var(--r)}.sdt>.sd.none,.sdp>.sd.none{display:table}}
 .sdw .sd td:nth-child(2){overflow-wrap:anywhere}.sdw .sd .num{font-size:var(--fss)}
 .sdw .sd{table-layout:fixed}.sdw .sd col.c1{width:7.6em}.sdw .sd col.c3{width:3.4em}
 .rq.rr .ysw,.rq.rr .yt{max-width:640px}.rq.rr .bar1.k{max-width:12px}

@@ -46,7 +46,7 @@ document.addEventListener('click', e => {
   if (r) { window.SETRQ(+r.dataset.rq); document.querySelectorAll('[data-rq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rq === r.dataset.rq)); document.querySelectorAll('[data-rv]').forEach(b => { b.hidden = b.dataset.rv !== r.dataset.rq; }); }
   const m = e.target.closest('[data-mul]'), j = e.target.closest('[data-jp]');
   if (m) { window.SETMUL(+m.dataset.mul); document.querySelectorAll('[data-mul]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mul === m.dataset.mul)); document.querySelectorAll('[data-mv]').forEach(b => { b.hidden = b.dataset.mv !== m.dataset.mul; }); }
-  const to = j && document.querySelectorAll('.cr1 .rq')[+j.dataset.jp];
+  const to = j && (document.querySelector(`.cr1 [data-sec="${j.dataset.jp}"]`) || document.querySelectorAll('.cr1 .rq')[+j.dataset.jp]);   // 검색 결과에는 교양 구역이 끼어 순서로 찾으면 어긋난다
   if (to && window.GLIDE) GLIDE(to.getBoundingClientRect().top - 60);
   else if (to) to.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
 });

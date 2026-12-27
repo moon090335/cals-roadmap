@@ -331,7 +331,7 @@
   document.addEventListener('click', e => {
     const t = e.target, p = t.closest('[data-pick]'), a = t.closest('a'), key = !e.detail;   // key: 자판으로 눌렀다
     if (a && /^#rules-/.test(a.getAttribute('href') || '')) fresh = a.hash;
-    const jp = key && t.closest('[data-jp]'); if (jp) { const h = document.querySelectorAll('.cr1 .rq')[+jp.dataset.jp]?.querySelector('h3'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } }   // 바로 가기를 자판으로 누르면 자판 위치도 그리로 간다
+    const jp = key && t.closest('[data-jp]'); if (jp) { const h = (document.querySelector(`.cr1 [data-sec="${jp.dataset.jp}"]`) || document.querySelectorAll('.cr1 .rq')[+jp.dataset.jp])?.querySelector('h3'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } }   // 바로 가기를 자판으로 누르면 자판 위치도 그리로 간다
     if (PC && p) { const i = +p.dataset.pick, inS = p.closest('#side'); if (!inS) opener = p; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (api.st.sel !== api.C()[i]) api.pick(i); if (key || inS) $('side').querySelector('[data-shut]')?.focus({ preventScroll: true }); return; }
     if (p) { const i = +p.dataset.pick, x = api.C()[i]; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (!PC && B.dataset.v !== 'map') { const d = $('d'); if (api.st.sel !== x) api.pick(i); return; } if (api.st.sel !== x) api.pick(i); return; }
     if (t.closest('[data-soon]')) return SAY('이 전공은 디자인을 확정한 뒤 추가합니다.');
