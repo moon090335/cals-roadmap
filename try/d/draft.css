@@ -393,6 +393,8 @@ html body .ysw .bar1 i{transition-duration:var(--dt)!important;transition-timing
 html.ptr :is(.pkb,#tabs button,#menu a,.x,[data-shut],[data-pkx],.dps a,.idx a,.pkr a,.pky button,h2,h3):focus-visible{outline:none!important}   
 body.pc .legend .k-tz span{white-space:normal}   
 
+@media(forced-colors:active){html body :is(#tabs>button,#menu .mi>a){border-color:Canvas!important}html body #menu .mi>a[data-on]{border-bottom-color:Highlight!important}#tabs .ln{background:Highlight!important;forced-color-adjust:none}:is(.dc,.fc,.bz,.tgs,.legend .bx,.cl .bx,.pick .bx,.legend .tg){forced-color-adjust:none}:is(.dc,.fc):not(.off,.eg){outline:1px solid ButtonBorder}}
+
 
 :root{--fw:max(1440px,min(1840px,100vw - 64px))}
 html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - var(--fw))/2 + var(--side)));padding-right:max(var(--side),calc((100% - var(--fw))/2 + var(--side)))}

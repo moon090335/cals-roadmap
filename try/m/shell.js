@@ -144,7 +144,7 @@
     const b = s.querySelector('.sb1'); if (one) b.innerHTML = sel ? C.course(sel) : C.semester(t); else side === 'req' ? b.innerHTML = C.req() : crsV(b);
     const o = !one && mem[side]; if (o) { b.querySelectorAll('details').forEach((d, i) => { d.open = !!o.op[i]; }); b.scrollTop = o.top; } else b.scrollTop = 0;
     seen = key;
-    if (one && innerWidth <= 800 && (r = box()?.getBoundingClientRect())) { const d = r.bottom - s.getBoundingClientRect().top + 16; if (d > 0) scrollBy({ top: d, behavior: 'instant' }); }   // 아래에서 뜬 칸에 누른 상자가 가리면 그만큼 올린다
+    if (one && innerWidth <= 800 && (r = box()?.getBoundingClientRect())) { const d = r.bottom - (innerHeight - s.offsetHeight) + 16;   /* 올라오는 중이라 지금 자리로 재면 덜 올린다 */ if (d > 0) scrollBy({ top: d, behavior: 'instant' }); }   // 아래에서 뜬 칸에 누른 상자가 가리면 그만큼 올린다
   };
   let crsAt = null;   // [누른 줄, 창 폭, 왼쪽인가, 민 폭]. 칸 안에서 다른 과목으로 넘어갈 때는 띄운 쪽을 바꾸지 않는다
   const crsSide = one => {
@@ -170,9 +170,10 @@
     const y0 = tabY, t = e.target; if (y0 === null || !t.getBoundingClientRect) return; tabY = null;
     requestAnimationFrame(() => {
       let q = t, pin = false; for (; q && q !== B; q = q.parentElement) { const p = getComputedStyle(q).position; if (p === 'fixed' || p === 'sticky') { pin = true; break; } }
-      let y = y0; if (!pin) { const r = t.getBoundingClientRect(), d = scrollY - y0, a = r.top + d, b = r.bottom + d, top = Math.max(0, ...['#top', '#tabs'].map(i => { const x = document.querySelector(i); return x && getComputedStyle(x).position === 'sticky' ? (parseFloat(getComputedStyle(x).top) || 0) + x.offsetHeight : 0; })) + 12, end = innerHeight - 12;
+      let y = y0; if (!pin) { const r = t.getBoundingClientRect(), d = scrollY - y0, a = r.top + d, b = r.bottom + d, top = Math.max(0, ...['#top', '#tabs'].map(i => { const x = document.querySelector(i); return x && getComputedStyle(x).position === 'sticky' ? (parseFloat(getComputedStyle(x).top) || 0) + x.offsetHeight : 0; }), ...(t.closest('#cards') ? ['.yr', '.sm'].map(i => { const x = $('cards').querySelector(i), c = x && getComputedStyle(x); return c && c.position === 'sticky' ? (parseFloat(c.top) || 0) + x.offsetHeight : 0; }) : [])) + 12, end = innerHeight - 12;
         if (a < top) y = y0 + a - top; else if (b > end) y = y0 + Math.min(b - end, a - top); }
       if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' });
+      const s = PC && $('side'); if (s && !s.hidden && innerWidth > 800 && !s.contains(t) && B.dataset.v === 'map') { const r = t.getBoundingClientRect(), q = s.getBoundingClientRect(); if (r.width && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) { const L = B.classList.contains('lft'); if (L ? r.right < innerWidth - q.width : r.left > q.width) B.classList.toggle('lft'); } }
     });
   }, true);
   const back = () => { const e = opener && (opener.isConnected ? opener : $('pane').querySelector(`[data-pick="${opener.dataset.pick}"]`)); opener = null; if (e) e.focus({ preventScroll: true }); };
@@ -200,7 +201,8 @@
   window.SEL = () => {
     if (!api) return;
     if (PC) return sideV();
-    const d = $('d'), x = api.st.sel; if (!x) return;
+    const d = $('d'), x = api.st.sel; if (!x) { if (opener && B.dataset.v === 'crs') back(); return; }   // 과목정보에서 자판으로 열었으면 누른 줄로 돌려준다
+    d.setAttribute('aria-label', '과목 정보');
     d.innerHTML = `<div class="w1"><button class="x" aria-label="과목 정보 닫기">닫기</button>${C.course(x)}</div>`;
   };
 
@@ -218,7 +220,7 @@
       dd('major').innerHTML = `<div class="in6 mjd">${CM.common.depts.map(d => `<section><h3>${C.esc(d.name)}</h3>${d.majors.map(i => CM.live.includes(i) ? `<a href="${i}.html">${C.esc(C.by(i).name)}</a>` : `<span>${C.esc(C.by(i).name)}</span>`).join('')}</section>`).join('')}</div>`;
       document.querySelectorAll('#menu .mi').forEach(m => { let t; const d = m.querySelector('.drop'); if (!d) return; const off = () => d.dataset.d === 'rules' ? B.dataset.v === 'rules' && innerWidth > 900 : !['rules', 'about'].includes(B.dataset.v);   // 왼쪽에 같은 목차가 있을 때, 전공 이름에서 고를 수 있을 때 (pick.css 끝)
         m.onmouseenter = () => { if (!off()) t = setTimeout(() => d.classList.add('open'), 60); }; m.onmouseleave = () => { clearTimeout(t); d.classList.remove('open'); }; const a0 = m.firstElementChild, vis = () => a0.setAttribute('aria-expanded', d.classList.contains('open')); vis(); new MutationObserver(vis).observe(d, { attributes: true, attributeFilter: ['class'] });
-        m.addEventListener('click', () => { clearTimeout(t); d.classList.remove('open'); }); m.onfocusout = e => { if (!m.contains(e.relatedTarget)) d.classList.remove('open'); }; m.onkeydown = e => { if (e.key === 'Escape') d.classList.remove('open'); if (e.key === 'ArrowDown' && e.target === m.firstElementChild && !off()) { e.preventDefault(); d.classList.add('open'); d.querySelector('a').focus(); } }; });
+        m.addEventListener('click', e => { clearTimeout(t); d.classList.remove('open'); if (!e.detail && d.contains(e.target)) stay(m.firstElementChild); }); m.onfocusout = e => { if (!m.contains(e.relatedTarget)) d.classList.remove('open'); }; m.onkeydown = e => { if (e.key === 'Escape' && d.classList.contains('open')) { if (d.contains(document.activeElement)) m.firstElementChild.focus({ preventScroll: true }); d.classList.remove('open'); } if (e.key === 'ArrowDown' && e.target === m.firstElementChild && !off()) { e.preventDefault(); d.classList.add('open'); d.querySelector('a').focus(); } }; });
     }
     addEventListener('hashchange', () => { if (away()) return; turnN++; show(); }); show(); if (PC && api) wire();
     let n0 = innerWidth > 900; if (PC) addEventListener('resize', () => { if (n0 !== innerWidth > 900) { n0 = !n0; if (B.dataset.v === 'rules') rules(B.dataset.k); } });
@@ -299,7 +301,8 @@
     if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0;
       let hold = 0; addEventListener('scroll', () => { if (B.dataset.v !== 'map' || performance.now() < hold) return; ANC = null; if (scrollY < 40) return; for (const e of $('cards').querySelectorAll('.dc')) { const y = e.getBoundingClientRect().top; if (y > 150 && (!ANC || y < ANC.y)) ANC = { i: e.dataset.i, y }; } }, { passive: true });
       const back = () => { if (B.dataset.v !== 'map') return; hold = performance.now() + 400; const s = api.st.sel, e = $('cards').querySelector(s ? `[data-i="${api.C().indexOf(s)}"]` : ANC ? `[data-i="${ANC.i}"]` : 'none'), r = e && e.getBoundingClientRect(); if (!r) return;
-        if (s ? r.top < 150 || r.bottom > innerHeight - 8 : Math.abs(r.top - ANC.y) > 2) scrollTo({ top: scrollY + r.top - (s ? innerHeight / 2 : ANC.y), behavior: 'instant' }); };
+        const low6 = innerHeight - (innerWidth <= 800 && !$('side').hidden ? $('side').offsetHeight : 0) - 8;   // 좁은 창에서는 과목 창이 아래를 덮는다
+        if (s ? r.top < 150 || r.bottom > low6 : Math.abs(r.top - ANC.y) > 2) scrollTo({ top: scrollY + r.top - (s ? Math.min(innerHeight / 2, Math.max(150, low6 - r.height - 16)) : ANC.y), behavior: 'instant' }); };
       const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') { settle(); back(); } } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
       addEventListener('resize', () => { hold = performance.now() + 1500; if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); back(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
     if (!PC) { let h = 0; new ResizeObserver(() => { const n = $('lgd').offsetHeight, X = window.CX6; if (!n || n === h) return; h = n; if (B.dataset.v === 'map' && X?.G7 && !X.F6.z && !X.F6.tz) { X.setF(); X.layF(); X.headF(); } else if (window.AV6) AV6.w = 1; }).observe($('lgd')); }
@@ -333,20 +336,22 @@
       if (k.i >= 0 && !a.st.sel) setTimeout(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); }, k.z && !PC ? 500 : 0);
     }, 300);
   };
+  const stay = b => { const f = () => { const x = document.activeElement; if (b.isConnected && (!x || x === B)) b.focus({ preventScroll: true }); }; setTimeout(f, 0); setTimeout(f, 60); };
   document.addEventListener('click', e => {
     const t = e.target, p = t.closest('[data-pick]'), a = t.closest('a'), key = !e.detail;   // key: 자판으로 눌렀다
     if (a && /^#rules-/.test(a.getAttribute('href') || '')) fresh = a.hash;
     const jp = key && t.closest('[data-jp]'); if (jp) { const h = (document.querySelector(`.cr1 [data-sec="${jp.dataset.jp}"]`) || document.querySelectorAll('.cr1 .rq')[+jp.dataset.jp])?.querySelector('h3'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } }   // 바로 가기를 자판으로 누르면 자판 위치도 그리로 간다
     if (PC && p) { const i = +p.dataset.pick, inS = p.closest('#side'); if (!inS) opener = p; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (api.st.sel !== api.C()[i]) api.pick(i); if (key || inS) $('side').querySelector('[data-shut]')?.focus({ preventScroll: true }); return; }
-    if (p) { const i = +p.dataset.pick, x = api.C()[i]; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (!PC && B.dataset.v !== 'map') { const d = $('d'); if (api.st.sel !== x) api.pick(i); return; } if (api.st.sel !== x) api.pick(i); return; }
+    if (p) { const i = +p.dataset.pick, x = api.C()[i]; if (!MV.includes(B.dataset.v)) location.hash = 'map'; if (!PC && B.dataset.v !== 'map') { const d = $('d'), inD = d.contains(p); if (key && !inD) opener = p; if (api.st.sel !== x) api.pick(i); if (key) d.querySelector('.x')?.focus({ preventScroll: true }); return; } if (api.st.sel !== x) api.pick(i); return; }
     if (t.closest('[data-soon]')) return SAY('이 전공은 디자인을 확정한 뒤 추가합니다.');
     if (t.closest('[data-shut]')) return api.shut();
     if (t.closest('[data-side]')) { side = last = t.closest('[data-side]').dataset.side; try { history.replaceState(history.state, '', '#' + side); } catch {} B.dataset.v = side; title(side); sideV(); return $('side').querySelector(`[data-side=${side}]`).focus({ preventScroll: true }); }
-    if (t.closest('#tabs [data-t]')) { const g = t.closest('[data-t]').dataset.t; if (g !== B.dataset.v) location.hash = g; return; }   // 로드맵 구역에도 data-t가 있어서 탭 줄 안만 본다 (빈 곳을 누르면 화면이 내려가던 까닭, 평가 68번)
-    if (a && a.dataset.m === 'major') { e.preventDefault(); if (home) location.hash = 'home'; else if (MV.includes(B.dataset.v)) location.href = 'home.html'; else location.hash = last; return; }
+    if (t.closest('#tabs [data-t]')) { const g = t.closest('[data-t]').dataset.t; const b = t.closest('[data-t]'); if (g !== B.dataset.v) location.hash = g; if (key) stay(b); return; }   // 로드맵 구역에도 data-t가 있어서 탭 줄 안만 본다 (빈 곳을 누르면 화면이 내려가던 까닭, 평가 68번)
+    if (a && a.dataset.m === 'major') { e.preventDefault(); if (key) stay(a); if (home) location.hash = 'home'; else if (MV.includes(B.dataset.v)) location.href = 'home.html'; else location.hash = last; return; }
     if (a && !home && api && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && CM.live.includes(m[1]) && m[1] !== B.dataset.page) { e.preventDefault(); return void swap(m[1], a.href); } }
     if (a) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && m[1] !== 'home' && !CM.live.includes(m[1])) { e.preventDefault(); SAY('이 전공은 디자인을 확정한 뒤 추가합니다.'); } }
   });
+  if (!PC && !home) document.addEventListener('click', e => { const h = !e.detail && !e.clientX && e.target.closest?.('#cards .fy'); if (!h) return; const s = +h.dataset.s; setTimeout(() => { const G = window.CX6 && CX6.G7, m = G && CX6.F6.tz && G.M.filter(m => !m.hid && m.c === s - G.s0).sort((a, b) => a.q1.r - b.q1.r)[0]; if (m) { const b = m.e.matches('button,[tabindex]') ? m.e : m.e.querySelector('button') || m.e; b.focus({ preventScroll: true }); } }, 420); }, true);
   if (home) { C = CONTENT(CM, null); start(); }
 
   let mt = 0; const halt = () => { cancelAnimationFrame(mt); mt = 0; }; ['touchstart', 'wheel'].forEach(k => addEventListener(k, halt, { passive: true }));
