@@ -375,6 +375,8 @@ html body.pc :is(#side,.drop.open){animation-duration:var(--du)!important}
 html body :is(.segG,#sm6,.bz svg){transition-duration:var(--dy)!important;transition-timing-function:var(--de)!important}
 html body .ysw .bar1 i{transition-duration:var(--dt)!important;transition-timing-function:var(--de)!important}
 
+#cards.mz .sm{position:relative!important;top:auto!important}   
+
 
 :root{--fw:max(1440px,min(1840px,100vw - 64px))}
 html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - var(--fw))/2 + var(--side)));padding-right:max(var(--side),calc((100% - var(--fw))/2 + var(--side)))}
@@ -423,6 +425,7 @@ html:not(.pr) body.pc #cards .dc .nm b{letter-spacing:-.035em}
  body.mo .legend li{grid-column:1/-1!important;white-space:normal}
 }
 @media(max-width:300px){body.mo #top,body.mo #mh{flex-wrap:wrap}body.mo #menu{flex-wrap:wrap;gap:0 var(--s2)}}
+@media(max-width:339px){body.mo .brand{font-size:13px}body.mo .brand span{font-size:10px}}   
 
 
 @media(min-width:701px) and (max-width:800px){body.pc.float #side,body.pc.float.lft #side{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:min(46vh,400px);border:0;border-top:2px solid var(--ink);box-shadow:0 -16px 32px -16px rgba(20,50,48,.35)}body.pc.float{padding-bottom:min(46vh,400px)}}

@@ -6,6 +6,7 @@
   const wide = () => false;                     // 로드맵 옆에 늘 띄우는 칸은 없앴다 (2026-12-27 사용자). 과목을 누를 때만 옆에 뜬다
   const inside = v => MV.includes(v);   // 전공 이름과 탭이 보이는 화면
 
+  const away = () => { const i = location.pathname.split('/').pop().replace('.html', ''); return !home && i !== B.dataset.page && CM.live.includes(i) ? i : ''; };   // 뒤로 가서 주소는 다른 전공인데 자료는 아직 앞 전공인 동안
   const parse = () => { const h = location.hash.slice(1); if (/^rules/.test(h)) return ['rules', h.slice(6)]; if (h === 'about') return ['about']; if (!home && MV.includes(h)) return [h]; return [home ? 'home' : 'map']; };
   const ORD = ['home', 'about', 'rules', 'map', 'req', 'crs'];
   const show = () => {
@@ -52,9 +53,11 @@
   const EZ = `cubic-bezier(${DUR.c})`, calm = matchMedia('(prefers-reduced-motion:reduce)'); let FL = [];
   let rk = '', low = {};
   const row = e => e.closest('.dc,.tw').style.gridRowStart, sink = L => { for (const g of $('cards').querySelectorAll('.grid')) for (const e of g.querySelectorAll('.dc,.tw')) { const v = L[[...g.parentElement.querySelectorAll('.grid')].indexOf(g) + '/' + row(e)]; e.style.marginTop = ''; if (v) e.style.marginTop = parseFloat(getComputedStyle(e).marginTop) + v + 'px'; } $('cards').firstElementChild.dataset.low = 1; };
-  const tight = () => { const L = {}; [...$('cards').querySelectorAll('.grid')].forEach((g, n) => {
-    const T = [...g.querySelectorAll('.tgs,.tw>i')].map(e => { const k = [...(e.matches('i') ? [e] : e.children)].map(x => x.getBoundingClientRect()).filter(r => r.width); return k.length && { r: row(e), t: Math.min(...k.map(x => x.top)), l: Math.min(...k.map(x => x.left)), x: Math.max(...k.map(x => x.right)) }; }).filter(Boolean);
-    const B = [...g.querySelectorAll('.dc,.sm')].map(e => [e.getBoundingClientRect(), e.matches('.sm') ? 0 : +e.style.gridRowStart]);
+  const at0 = e => { const r = e.getBoundingClientRect(), y = $('cards').getBoundingClientRect().top; return { left: r.left, right: r.right, width: r.width, top: r.top - y, bottom: r.bottom - y }; };
+  const tight = () => { $('cards').classList.add('mz'); try { return tight1(); } finally { $('cards').classList.remove('mz'); } };   // 내려 보는 중이면 학기 이름이 화면 위에 붙어 있다. 재는 동안만 제자리로 돌린다 (legend.css 끝)
+  const tight1 = () => { const L = {}; [...$('cards').querySelectorAll('.grid')].forEach((g, n) => {
+    const T = [...g.querySelectorAll('.tgs,.tw>i')].map(e => { const k = [...(e.matches('i') ? [e] : e.children)].map(at0).filter(r => r.width); return k.length && { r: row(e), t: Math.min(...k.map(x => x.top)), l: Math.min(...k.map(x => x.left)), x: Math.max(...k.map(x => x.right)) }; }).filter(Boolean);
+    const B = [...g.querySelectorAll('.dc,.sm')].map(e => [at0(e), e.matches('.sm') ? 0 : +e.style.gridRowStart]);
     for (const t of T) for (const [b, r] of B) if (r < +t.r && b.left < t.x && b.right > t.l) { const d = Math.ceil(b.bottom + 6 - t.t); if (d > (L[n + '/' + t.r] || 0)) L[n + '/' + t.r] = Math.min(d, 24); } }); return L; };
   if (PC) window.ROOM6 = () => {
     const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').querySelector('ul')?.offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
@@ -62,9 +65,9 @@
     const put = (g, p) => { R.style.setProperty('--fitg', g + 'px'); R.style.setProperty('--fitp', p + 'px'); sink({}); low = tight(); sink(low); }; box.querySelectorAll('.dc,.bx').forEach(e => { e.style.top = ''; }); box.querySelectorAll('.tw,.pk').forEach(e => { e.style.height = ''; }); if (!one) return put(16, 1.5);   // 앞서 화살표를 맞추며 옮긴 자리를 지우고 재야 늘 같은 값이 나온다
     FL.forEach(a => a.cancel()); const x1 = box.getBoundingClientRect().left + box.clientWidth / 4 - 5, A = [...box.querySelectorAll('.dc,.bx,.bz')], end = () => {
       let m = 0; const Y = [], G = parseFloat(getComputedStyle(box.querySelector('.grid')).rowGap);
-      for (const e of A) { const r = e.getBoundingClientRect(); if (r.left > x1 || e.matches('.bz')) { m = Math.max(m, r.bottom); continue; } const l = e.matches('.bx') ? [...e.querySelectorAll('li')].map(q => q.getBoundingClientRect()) : null; Y.push(l ? [Math.min(...l.map(q => q.top)) - 12, Math.max(...l.map(q => q.bottom)) + 6, 1] : [r.top, r.bottom, 0]); }
+      for (const e of A) { const r = at0(e); if (r.left > x1 || e.matches('.bz')) { m = Math.max(m, r.bottom); continue; } const l = e.matches('.bx') ? [...e.querySelectorAll('li')].map(at0) : null; Y.push(l ? [Math.min(...l.map(q => q.top)) - 12, Math.max(...l.map(q => q.bottom)) + 6, 1] : [r.top, r.bottom, 0]); }
       Y.sort((a, b) => a[0] - b[0]); const S = []; for (const q of Y) { const z = S.at(-1); if (z && q[0] < z[1] - 1) { z[1] = Math.max(z[1], q[1]); z[2] ||= q[2]; } else S.push([...q]); }
-      let d = 0, on = 0; S.forEach((q, n) => { if (on) d += Math.max(0, q[0] - S[n - 1][1] - G); if (q[2]) on = 1; }); if (S.length) m = Math.max(m, S.at(-1)[1] - d); return m + scrollY; };
+      let d = 0, on = 0; S.forEach((q, n) => { if (on) d += Math.max(0, q[0] - S[n - 1][1] - G); if (q[2]) on = 1; }); if (S.length) m = Math.max(m, S.at(-1)[1] - d); return m + box.getBoundingClientRect().top + scrollY; };
     for (const [g, p] of [[22, 3], [20, 2.5], [18, 2], [16, 1.5], [14, 1], [13, .5], [12, 0], [11, 0]]) { if (g < 14 && box.querySelector('.bz')) break; put(g, p); if (end() <= innerHeight - 12) break; }   // 트랙이 있는 전공(바이오시스템)은 조금 넘치더라도 14px보다 좁히지 않는다 (2026-12-28 사용자)
   };
   const settle = () => { let a = ''; for (let i = 0; i < 5; i++) { const b = $('g').innerHTML + [...$('cards').querySelectorAll('.bx,.pk')].map(e => e.style.cssText).join() + $('cards').offsetHeight; if (a === b) break; a = b; api.links(); } };
@@ -206,7 +209,7 @@
         m.onmouseenter = () => { if (!off()) t = setTimeout(() => d.classList.add('open'), 60); }; m.onmouseleave = () => { clearTimeout(t); d.classList.remove('open'); }; const a0 = m.firstElementChild, vis = () => a0.setAttribute('aria-expanded', d.classList.contains('open')); vis(); new MutationObserver(vis).observe(d, { attributes: true, attributeFilter: ['class'] });
         m.addEventListener('click', () => { clearTimeout(t); d.classList.remove('open'); }); m.onfocusout = e => { if (!m.contains(e.relatedTarget)) d.classList.remove('open'); }; m.onkeydown = e => { if (e.key === 'Escape') d.classList.remove('open'); if (e.key === 'ArrowDown' && e.target === m.firstElementChild && !off()) { e.preventDefault(); d.classList.add('open'); d.querySelector('a').focus(); } }; });
     }
-    addEventListener('hashchange', show); show(); if (PC && api) wire();
+    addEventListener('hashchange', () => { if (!away()) show(); }); show(); if (PC && api) wire();
     let n0 = innerWidth > 900; if (PC) addEventListener('resize', () => { if (n0 !== innerWidth > 900) { n0 = !n0; if (B.dataset.v === 'rules') rules(B.dataset.k); } });
   };
   let pkSync = null;
@@ -251,6 +254,8 @@
   };
   const PGS = new Map(), YS = {}; let turnN = 0;
   const text = i => { if (!PGS.has(i)) PGS.set(i, fetch(i + '.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).catch(e => { PGS.delete(i); throw e; })); return PGS.get(i); };
+  const again6 = () => { if (PC) settle(); else if (window.CX6) { const t = document.querySelector('.tp6'); if (t) t.hidden = false; window.NUM?.(); CX6.setF(); CX6.layF(); CX6.headF(); } };
+  matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change', () => requestAnimationFrame(() => { if (!api) return; rk = ''; if (B.dataset.v === 'map') { api.render(); again6(); } }));
   const swap = async (id, url, y = 0) => {
     const me = ++turnN; let o;
     try {
@@ -263,11 +268,11 @@
     for (const s of document.querySelectorAll('style')) if (/^\s*html\{--mjl:/.test(s.textContent)) s.textContent = o.css;
     FL.forEach(a => a.cancel()); FL = []; rk = ''; low = {}; crsAt = null; opener = null; pos = {}; op = {}; mem = {}; seen = null; qC = ''; kept = null; window.CRT = 0; B.dataset.page = id; scrollTo({ top: 0, behavior: 'instant' });
     api.swap(o); T0 = null; C = CONTENT(CM, api); heads(); legend(); api.render(); api.keep(); was = hp(); hs = location.hash; qs = location.search;
-    const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { major(v); title(v, k); } bar(); if (v === 'map') { if (PC) settle(); else if (window.CX6) { const t = document.querySelector('.tp6'); if (t) t.hidden = false; window.NUM?.(); CX6.setF(); CX6.layF(); CX6.headF(); } }   // 휴대폰: 내용이 다 바뀐 뒤의 높이로 줄 간격을 한 번 더 정해야 새로 연 화면과 같다
+    const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { major(v); title(v, k); } bar(); if (v === 'map') again6();
     if (y) scrollTo({ top: y, behavior: 'instant' });
     if (y0 !== null && v === 'map' && !calm.matches) { const d = Math.round(y0 - m.getBoundingClientRect().top); if (Math.abs(d) > 2 && Math.abs(d) < 160) { const O = { duration: DUR.y, easing: EZ }; m.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], O); if (d < 0) $('lgd').animate([{ clipPath: `inset(0 0 ${-d}px 0)` }, { clipPath: 'inset(0 0 0 0)' }], O); } }
   };
-  if (!home) addEventListener('popstate', e => { const i = location.pathname.split('/').pop().replace('.html', ''); if (api && i !== B.dataset.page && CM.live.includes(i)) { e.stopImmediatePropagation(); window.PKX?.(); swap(i, '', YS[i] || 0); } }, true);
+  if (!home) addEventListener('popstate', e => { const i = away(); if (api && i) { e.stopImmediatePropagation(); window.PKX?.(); swap(i, '', YS[i] || 0); } }, true);
   window.READY = a => {
     api = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
     $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
@@ -293,7 +298,7 @@
     const L = () => document.querySelectorAll('#pane button[aria-pressed]'); (k.on || []).forEach((v, i) => { const b = L()[i]; if (v && b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
     if (!PC && k.z) zoomTo(k);
     const at = () => { if (Math.abs(scrollY - k.y) > 1) scrollTo({ top: k.y, behavior: 'instant' }); }; at(); requestAnimationFrame(at);
-    if (k.i >= 0 && !a.st.sel) requestAnimationFrame(() => requestAnimationFrame(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); }));
+    if (k.i >= 0 && !a.st.sel) requestAnimationFrame(() => requestAnimationFrame(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); if (PC) { at(); requestAnimationFrame(at); } }));
   };
   addEventListener('resize', () => { if (api && innerWidth > 700 !== PC) { if (!snap) snap = now(); } else snap = null; }, true);
   addEventListener('pagehide', () => { if (!api) return; try { sessionStorage.setItem('keep', JSON.stringify(snap ? { ...snap, t: Date.now() } : now())); } catch {} });
