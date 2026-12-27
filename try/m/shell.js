@@ -287,6 +287,7 @@
         if (s ? r.top < 150 || r.bottom > innerHeight - 8 : Math.abs(r.top - ANC.y) > 2) scrollTo({ top: scrollY + r.top - (s ? innerHeight / 2 : ANC.y), behavior: 'instant' }); };
       const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') { settle(); back(); } } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
       addEventListener('resize', () => { hold = performance.now() + 1500; if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); back(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
+    if (!PC) { let h = 0; new ResizeObserver(() => { const n = $('lgd').offsetHeight, X = window.CX6; if (!n || n === h) return; h = n; if (B.dataset.v === 'map' && X?.G7 && !X.F6.z && !X.F6.tz) { X.setF(); X.layF(); X.headF(); } }).observe($('lgd')); }
     start();
     if (rk) redo(a, rk); else carry(a);
     if (location.hash === '#course') { const i = a.C().findIndex(x => x.k === 'req' && a.R().links.some(l => l.a === x) && a.R().links.some(l => l.b === x)); if (i >= 0) setTimeout(() => a.pick(i), 300); }

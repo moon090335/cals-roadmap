@@ -58,6 +58,6 @@ document.addEventListener('click', async e => {
 window.SAY = t => { let e = document.getElementById('say'); if (!e) { e = document.createElement('p'); e.id = 'say'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.className = 'on'; clearTimeout(SAY.t); SAY.t = setTimeout(() => e.className = '', 2600); };
 addEventListener('DOMContentLoaded', () => {
   const m = document.getElementById('map'); if (!m) return; let q = 0;
-  const f = () => { q = 0; document.body.classList.toggle('hn', !!m.querySelector('.nb text, .nb circle')); };
+  const f = () => { q = 0; const c = document.body.classList, a = c.contains('hn'), b = !!m.querySelector('.nb text, .nb circle'); if (a === b) return; c.toggle('hn', b); if (c.contains('mo') && window.CX6?.G7) { CX6.setF(); CX6.layF(); } };   // 줄이 생기거나 없어지면 휴대폰은 남는 높이가 달라지므로 줄 간격을 다시 정한다
   new MutationObserver(() => { if (!q) q = requestAnimationFrame(f); }).observe(m, { childList: true, subtree: true }); f(); window.NUM = f;   // 전공을 갈아 끼울 때는 기다리지 않고 바로 맞춘다
 });
