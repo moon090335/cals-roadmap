@@ -14,9 +14,11 @@
     if (!old || old === v || !document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { draw(); return bar(); }
     const H = document.documentElement, c = ORD.indexOf(v) > ORD.indexOf(old) ? 'vt-r' : 'vt-l', L = MV.includes(v) && MV.includes(old) ? PC ? ['top', 'tabs'] : ['top', 'mh', 'tabs'] : ['top'], name = on => ['top', 'mh', 'tabs'].forEach(k => { const e = $(k); if (!e) return; const r = e.getBoundingClientRect(); e.style.viewTransitionName = on && L.includes(k) && r.width && r.bottom > 0 ? k + 0 : ''; });
     H.classList.remove('vt-r', 'vt-l'); H.classList.add(c); name(1); const t = VT = document.startViewTransition(() => { name(0); draw(); bar(); name(1); });
-    t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (VT === t) { name(0); H.classList.remove(c); } });
+    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (VT === t) { VT = null; name(0); H.classList.remove(c); } });
   };
-  let VT = null;
+  let VT = null, vtAt = 0;
+  const cut = () => { if (VT) { vtAt = performance.now(); try { VT.skipTransition(); } catch {} } }; ['touchstart', 'pointerdown', 'mousedown'].forEach(k => addEventListener(k, cut, { capture: true, passive: true }));
+  addEventListener('click', e => { if (e.target !== document.documentElement || !e.isTrusted || performance.now() - vtAt > 900) return; const t = document.elementFromPoint(e.clientX, e.clientY); if (t && t !== e.target) { e.stopImmediatePropagation(); (t.closest('a,button,label,summary,[data-i]') || t).click(); } }, true);
   const bar = now => {   // now: 탭 이름이 통째로 옮겨 갔으면 밑줄도 미끄러지지 않고 함께 옮긴다
     const T = $('tabs'), b = T && T.querySelector(':scope > [data-t][aria-pressed=true]'); if (!b || !b.offsetWidth) return; let l = T.querySelector(':scope > .ln'); const first = !l;
     if (first) { l = document.createElement('i'); l.className = 'ln'; l.setAttribute('aria-hidden', 'true'); l.style.transition = 'none'; T.append(l); new ResizeObserver(() => { l.style.transition = 'none'; bar(); l.offsetWidth; l.style.transition = ''; }).observe(T); }
@@ -60,7 +62,7 @@
     const B = [...g.querySelectorAll('.dc,.sm')].map(e => [at0(e), e.matches('.sm') ? 0 : +e.style.gridRowStart]);
     for (const t of T) for (const [b, r] of B) if (r < +t.r && b.left < t.x && b.right > t.l) { const d = Math.ceil(b.bottom + 6 - t.t); if (d > (L[n + '/' + t.r] || 0)) L[n + '/' + t.r] = Math.min(d, 24); } }); return L; };
   if (PC) window.ROOM6 = () => {
-    const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').querySelector('ul')?.offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
+    const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, $('s-map').classList.contains('tight'), [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').querySelector('ul')?.offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
     if (k === rk) { if (!box.firstElementChild.dataset.low) sink(low); return; } rk = k;
     const put = (g, p) => { R.style.setProperty('--fitg', g + 'px'); R.style.setProperty('--fitp', p + 'px'); sink({}); low = tight(); sink(low); }; box.querySelectorAll('.dc,.bx').forEach(e => { e.style.top = ''; }); box.querySelectorAll('.tw,.pk').forEach(e => { e.style.height = ''; }); if (!one) return put(16, 1.5);   // 앞서 화살표를 맞추며 옮긴 자리를 지우고 재야 늘 같은 값이 나온다
     FL.forEach(a => a.cancel()); const x1 = box.getBoundingClientRect().left + box.clientWidth / 4 - 5, A = [...box.querySelectorAll('.dc,.bx,.bz')], end = () => {
@@ -70,7 +72,7 @@
       let d = 0, on = 0; S.forEach((q, n) => { if (on) d += Math.max(0, q[0] - S[n - 1][1] - G); if (q[2]) on = 1; }); if (S.length) m = Math.max(m, S.at(-1)[1] - d); return m + box.getBoundingClientRect().top + scrollY; };
     for (const [g, p] of [[22, 3], [20, 2.5], [18, 2], [16, 1.5], [14, 1], [13, .5], [12, 0], [11, 0]]) { if (g < 14 && box.querySelector('.bz')) break; put(g, p); if (end() <= innerHeight - 12) break; }   // 트랙이 있는 전공(바이오시스템)은 조금 넘치더라도 14px보다 좁히지 않는다 (2026-12-28 사용자)
   };
-  const settle = () => { let a = ''; for (let i = 0; i < 5; i++) { const b = $('g').innerHTML + [...$('cards').querySelectorAll('.bx,.pk')].map(e => e.style.cssText).join() + $('cards').offsetHeight; if (a === b) break; a = b; api.links(); } };
+  const settle = () => api.links();
   const flip = (fn, T = DUR.y) => {
     if (B.dataset.v !== 'map') return fn();
     if (!PC) return turn(fn);
@@ -216,8 +218,8 @@
   let pkSync = null;
   const picker = () => {
     if (!window.HTMLDialogElement?.prototype.showModal) return;
-    let P = null, by = null, D = null; const btn = [];
-    const close = () => { if (!P) return; const p = P, b = by; P = by = null; document.querySelectorAll('.pkd').forEach(x => x.remove()); D = null; p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
+    let P = null, by = null; const btn = [];
+    const close = () => { if (!P) return; const p = P, b = by; P = by = null;  p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
     const quit = () => { turnN++; close(); };   // 고르고 기다리는 동안 그만두면 전공도 바꾸지 않는다
     const suffix = () => B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '');
     const open = (k, b, key) => {
@@ -228,7 +230,7 @@
       d.tabIndex = -1; B.append(d); d.showModal(); P = d; by = b; b.setAttribute('aria-expanded', 'true');
       if (PC) { const a = b.getBoundingClientRect(), t = $('tabs').getBoundingClientRect().bottom + 6; if (!y) d.style.width = Math.min(640, innerWidth - 32) + 'px'; d.style.top = t + 'px'; d.style.maxHeight = innerHeight - t - 12 + 'px'; d.style.left = Math.max(16, Math.min(a.left - (y ? 0 : 14), innerWidth - d.offsetWidth - 16)) + 'px'; }
       const c = d.querySelector('[aria-current]'); (key ? c : d).focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });   // 자판으로 열었을 때만 고른 줄에 테두리를 보인다
-      d.addEventListener('close', close); d.addEventListener('cancel', e => { e.preventDefault(); quit(); });
+      d.addEventListener('close', () => { if (P === d) close(); }); d.addEventListener('cancel', e => { e.preventDefault(); quit(); });
       let tp = null; d.addEventListener('touchstart', e => { const t = e.touches[0]; tp = e.touches.length === 1 && e.target.closest('.pkg a') ? [t.clientX, t.clientY] : null; }, { passive: true });
       d.addEventListener('touchend', e => { const t = e.changedTouches[0], a = e.target.closest('.pkg a'); if (tp && a && Math.hypot(t.clientX - tp[0], t.clientY - tp[1]) < 10 && e.cancelable) { e.preventDefault(); a.click(); } tp = null; });
       d.addEventListener('touchmove', e => { if (e.target === d || d.scrollHeight <= d.clientHeight + 1) e.preventDefault(); }, { passive: false });
@@ -238,10 +240,11 @@
         if (!q) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) quit(); return; }   // 창 바깥
         const on = q.hasAttribute('aria-current');
         const mark = () => { d.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); q.setAttribute('aria-current', 'true'); };
-        const leave = ok => { if (P !== d || !ok || d.dataset.out) return; d.dataset.out = 1; if (calm.matches) return close(); requestAnimationFrame(() => requestAnimationFrame(() => { if (P !== d) return;
-          if (PC) return d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.u, fill: 'forwards' }).finished.then(close, close);
-          D = document.createElement('div'); D.className = 'pkd'; B.append(D); d.classList.add('go'); D.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' });
-          d.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 340, easing: 'cubic-bezier(.3,.3,.2,1)', fill: 'forwards' }).finished.then(close, close); })); };
+        const loose6 = () => { const b = by; P = by = null; d.close(); d.inert = true; d.style.cssText += ';z-index:90;pointer-events:none;animation:none'; d.show(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
+        const leave = ok => { if (P !== d || !ok || d.dataset.out) return; d.dataset.out = 1; if (calm.matches) return close(); requestAnimationFrame(() => requestAnimationFrame(() => { if (P !== d) return; loose6(); const end = () => { d.remove(); q6?.remove(); }; let q6 = null;
+          if (PC) return d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.u, fill: 'forwards' }).finished.then(end, end);
+          q6 = document.createElement('div'); q6.className = 'pkd'; q6.style.pointerEvents = 'none'; B.append(q6); d.classList.add('go'); q6.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' });
+          d.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 340, easing: 'cubic-bezier(.3,.3,.2,1)', fill: 'forwards' }).finished.then(end, end); })); };
         if (q.dataset.y != null) { const s = $('yr'); if (on) return close(); if (PC) close(); else mark(); s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); if (!PC) leave(1); return; }
         if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (on) return quit(); mark(); swap(q.getAttribute('href').split('.')[0], q.href).then(leave); });
       d.addEventListener('keydown', e => { const L = [...d.querySelectorAll('a, .pky button')], j = L.indexOf(document.activeElement), i = j < 0 ? L.findIndex(x => x.hasAttribute('aria-current')) : j, n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n != null) { e.preventDefault(); L[(n + L.length) % L.length].focus(); } });
@@ -269,7 +272,7 @@
     if (api.st.sel || api.st.term) api.shut();
     const m = $('map'), y0 = B.dataset.v === 'map' && PC && scrollY < 120 ? m.getBoundingClientRect().top : null; if (url) YS[yk()] = scrollY; if (url) history.pushState(null, '', url);
     for (const s of document.querySelectorAll('style')) if (/^\s*html\{--mjl:/.test(s.textContent)) s.textContent = o.css;
-    FL.forEach(a => a.cancel()); FL = []; rk = ''; low = {}; crsAt = null; opener = null; pos = {}; op = {}; mem = {}; seen = null; qC = ''; kept = null; window.CRT = 0; B.dataset.page = id; scrollTo({ top: 0, behavior: 'instant' });
+    FL.forEach(a => a.cancel()); FL = []; rk = ''; low = {}; crsAt = null; opener = null; pos = Object.fromEntries(Object.entries(pos).filter(([k]) => /^rules/.test(k))); mem = {}; seen = null; qC = ''; kept = null; window.CRT = 0; B.dataset.page = id; scrollTo({ top: 0, behavior: 'instant' });
     api.swap(o); window.HRESET?.(); ANC = null; T0 = null; C = CONTENT(CM, api); heads(); legend(); api.render(); api.keep(); was = hp(); hs = location.hash; qs = location.search;
     const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { v === 'rules' ? rules(k) : v === 'about' ? about() : major(v); title(v, k); } bar(1); if (v === 'map') again6();
     if (y) scrollTo({ top: y, behavior: 'instant' });
@@ -354,7 +357,7 @@
     if (window.PKO?.()) return fn();   // 선택 창 뒤에서 바꿀 때는 창이 걷히는 것으로 충분하다
     if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return fn();
     let ran = 0; const run = () => { if (!ran) { ran = 1; fn(); } }; morph(1); document.documentElement.classList.add('vty');
-    const t = document.startViewTransition(() => { morph(0); window.PKX?.(); run(); morph(1); }); t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { run(); morph(0); document.documentElement.classList.remove('vty'); });
+    const t = document.startViewTransition(() => { morph(0); window.PKX?.(); run(); morph(1); }); t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { run(); morph(0); document.documentElement.classList.remove('vty'); });
   };
 
   let warmT = 0;
