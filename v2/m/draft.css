@@ -293,7 +293,7 @@ body.mo .legend .k-num{grid-column:span 8}
 
 body.pc #svg .hv:not(.year),body.pc #svg .tv:not(.year),body.pc #svg .on:not(.year){stroke-width:2.6}
 html:not(.pr) body.pc .dc.me:not(.new){outline:none!important}html:not(.pr) body.pc .dc.me.new{outline:2.5px solid var(--N)!important;outline-offset:0!important}
-html:not(.pr) body.pc .dc.hl:not(.new,.off){outline:none}
+html:not(.pr) body.pc .dc.hl:not(.new){outline:none!important}html:not(.pr) body.pc .dc.hl.new{outline:2.5px solid var(--N)!important;outline-offset:0!important}
 html:not(.pr) body.pc .dc:is(.me,.hl)::after{content:"";position:absolute;inset:0;z-index:2;border:2px solid var(--ink);border-radius:7px;pointer-events:none}html:not(.pr) body.pc .dc.me::after{border:3.5px solid var(--pick)}
 
 @media(min-width:901px){body.pc[data-v=rules] .drop[data-d=rules]{display:none!important}body.pc[data-v=rules] .mi:has(.drop[data-d=rules])>a::after{display:none}}

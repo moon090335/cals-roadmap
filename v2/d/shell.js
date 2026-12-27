@@ -118,8 +118,10 @@
     if (q) q.style.paddingLeft = crsAt && crsAt[3] ? crsAt[3] + 'px' : '';
     if (row && row.isConnected) scrollBy({ top: row.getBoundingClientRect().top - y0, behavior: 'instant' });
   };
-  let mouse = false; addEventListener('pointerdown', () => { mouse = true; }, true);
-  addEventListener('keydown', e => { if (e.key !== 'Escape') { if (!e.metaKey && !e.ctrlKey && !e.altKey) mouse = false; return; } if (mouse) for (const t of [0, 60]) setTimeout(() => { const x = document.activeElement; if (x && x.matches('#cards [data-i],[data-pick]')) x.blur(); }, t); }, true);
+  let mouse = false, esc = 0; const COURSE = '#cards [data-i],[data-pick]', loose = () => { const x = document.activeElement; if (x && x.matches(COURSE)) x.blur(); };
+  addEventListener('pointerdown', () => { mouse = true; esc = 0; }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (mouse) { esc = performance.now() + 1500; setTimeout(loose, 0); } } else if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') { mouse = false; esc = 0; } }, true);
+  addEventListener('focusin', e => { if (performance.now() < esc && e.target.matches(COURSE)) e.target.blur(); }, true);
   const back = () => { const e = opener && (opener.isConnected ? opener : $('pane').querySelector(`[data-pick="${opener.dataset.pick}"]`)); opener = null; if (e) e.focus({ preventScroll: true }); };
   const hp = () => { try { return history.state && history.state.p || ''; } catch { return ''; } };
   let was = '', hs = location.hash, qs = location.search;

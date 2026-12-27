@@ -315,7 +315,7 @@ body.mo .legend .k-num{grid-column:span 8}
 
 body.pc #svg .hv:not(.year),body.pc #svg .tv:not(.year),body.pc #svg .on:not(.year){stroke-width:2.6}
 html:not(.pr) body.pc .dc.me:not(.new){outline:none!important}html:not(.pr) body.pc .dc.me.new{outline:2.5px solid var(--N)!important;outline-offset:0!important}
-html:not(.pr) body.pc .dc.hl:not(.new,.off){outline:none}
+html:not(.pr) body.pc .dc.hl:not(.new){outline:none!important}html:not(.pr) body.pc .dc.hl.new{outline:2.5px solid var(--N)!important;outline-offset:0!important}
 html:not(.pr) body.pc .dc:is(.me,.hl)::after{content:"";position:absolute;inset:0;z-index:2;border:2px solid var(--ink);border-radius:7px;pointer-events:none}html:not(.pr) body.pc .dc.me::after{border:3.5px solid var(--pick)}
 
 @media(min-width:901px){body.pc[data-v=rules] .drop[data-d=rules]{display:none!important}body.pc[data-v=rules] .mi:has(.drop[data-d=rules])>a::after{display:none}}
@@ -323,6 +323,13 @@ html:not(.pr) body.pc .dc:is(.me,.hl)::after{content:"";position:absolute;inset:
 @keyframes sdR{from{opacity:0;transform:translateX(20px)}}@keyframes sdL{from{opacity:0;transform:translateX(-20px)}}@keyframes sdD{from{opacity:0;transform:translateY(-4px)}}@keyframes sdU{from{opacity:0;transform:translateY(20px)}}
 @media(prefers-reduced-motion:no-preference){body.pc.float #side{animation:sdR .12s cubic-bezier(.2,.7,.2,1)}body.pc.float.lft #side{animation-name:sdL}body.pc .drop.open{animation:sdD .12s cubic-bezier(.2,.7,.2,1)}}
 @media(prefers-reduced-motion:no-preference) and (max-width:800px){body.pc.float #side,body.pc.float.lft #side{animation-name:sdU}}
+
+html:not(.pr) body.pc #cards :is(.dc,.c,.pk,.tw).dim{opacity:.28}
+@media(prefers-color-scheme:dark){html:not(.pr,[data-theme=light]) body.pc #cards :is(.dc,.c,.pk,.tw).dim{opacity:.46}html:not(.pr,[data-theme=light]) body.pc #svg.sel :is(.lk,.nb):not(.on){opacity:.34}}
+html[data-theme=dark]:not(.pr) body.pc #cards :is(.dc,.c,.pk,.tw).dim{opacity:.46}html[data-theme=dark]:not(.pr) body.pc #svg.sel :is(.lk,.nb):not(.on){opacity:.34}
+
+html:not(.pr) body.pc #cards .dc:focus-visible:not(.new){outline:none!important}html:not(.pr) body.pc #cards .dc.new:focus-visible{outline:2.5px solid var(--N)!important;outline-offset:0!important}
+html:not(.pr) body.pc #cards .dc:focus-visible::after{content:"";position:absolute;inset:0;z-index:2;border:3.5px solid var(--ink);border-radius:7px;pointer-events:none}
 
 
 html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - 1440px)/2 + var(--side)));padding-right:max(var(--side),calc((100% - 1440px)/2 + var(--side)))}
@@ -403,6 +410,12 @@ html:not(.pr) body.pc #cards .c.bx ul{grid-auto-rows:minmax(27px,auto)!important
 html:not(.pr) body.pc #cards .c.bx li{min-height:0!important;font-size:13.5px;line-height:1.2;padding:3px 6px 3px 8px}
 html:not(.pr) body.pc #cards .bx[style*="span 2"] ul{grid-template-columns:1fr 1fr}html:not(.pr) body.pc #cards .bx[style*="span 2"] li:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:1200px){html:not(.pr) body.pc #lgd .rmn{margin:-20px 0 2px auto;width:fit-content;max-width:46%;font-size:13px;line-height:18px;text-align:right}}
+
+html:not(.pr) body.pc #cards .fr6{border:1px dashed var(--h8b9795);border-radius:8px;margin:-9px calc(var(--yg) - 7px) -5px;z-index:0}
+html:not(.pr) body.pc #cards .fr6 i{left:10px;transform:translateY(-55%);padding:0 5px;background:var(--hffffff);box-shadow:none;color:var(--ink);font:600 13px/16px var(--tx);letter-spacing:0}
+
+body.pc[data-page=hrd] .bz{background:var(--hd9f3df)}body.pc[data-page=hrd] .bz.z1{background:color-mix(in srgb,var(--hd9f3df) 45%,var(--hffffff))}
+html:not(.pr) body.pc[data-page=hrd] #cards .bzt{font:600 13.5px/1.3 var(--tx);color:var(--h14552f);white-space:nowrap;padding-top:8px;margin-bottom:-4px}
 
 html :is(.dc,.fc).req{--c0:var(--RF);--f:var(--RT);--k0:var(--RE);--kl:var(--RL)}html :is(.dc,.fc).sel{--c0:var(--SF);--f:var(--ST);--k0:var(--SE);--kl:var(--SL)}html :is(.dc,.fc).gen{--c0:var(--GF);--f:var(--GT);--k0:var(--GE);--kl:var(--GL)}
 html .fc.qA{--c0:var(--AF);--f:var(--AT);--k0:var(--AE);--kl:var(--AL)}html .fc.qB{--c0:var(--BF);--f:var(--BT);--k0:var(--BE);--kl:var(--BL)}
