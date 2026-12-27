@@ -268,7 +268,7 @@
     pkSync = () => btn.forEach(([b, s, name]) => { b.hidden = s.disabled || s.options.length < 2; name(); if (b.hidden) { s.removeAttribute('aria-hidden'); s.removeAttribute('tabindex'); } else { s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); } }); pkSync();
     addEventListener('resize', () => { if (PC) close(); }); addEventListener('hashchange', close); addEventListener('pageshow', close); window.PKX = close; window.PKO = () => !!P;
   };
-  const PGS = new Map(), YS = {}, yk = () => [B.dataset.page, B.dataset.v, B.dataset.k || ''], ZS = {}, zk = () => { const F = !PC && B.dataset.v === 'map' && window.CX6 && CX6.F6; if (F) ZS[B.dataset.page] = { z: +B.dataset.z || 0, p: F.tp, home: F.home }; };   // ZS: 휴대폰에서 보던 단계(2년씩, 1년씩). 뒤로 가면 그대로 되살린다
+  const PGS = new Map(), YS = {}, yk = () => [B.dataset.page, B.dataset.v, B.dataset.k || ''], ZS = {}, zk = () => { const F = !PC && B.dataset.v === 'map' && window.CX6 && CX6.F6; if (F) ZS[B.dataset.page] = { z: +B.dataset.z || 0, p: F.tp, home: F.home, fold: { ...F.fold } }; };   // ZS: 휴대폰에서 보던 단계(2년씩, 1년씩). 뒤로 가면 그대로 되살린다
   let turnN = 0;   // YS: 전공과 화면마다 보던 높이
   const text = i => { if (!PGS.has(i)) PGS.set(i, fetch(i + '.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).catch(e => { PGS.delete(i); throw e; })); return PGS.get(i); };
   const again6 = () => { if (PC) settle(); else if (window.CX6) { const t = document.querySelector('.tp6'); if (t) t.hidden = false; window.NUM?.(); CX6.setF(); CX6.layF(); CX6.headF(); } };
@@ -285,7 +285,7 @@
     for (const s of document.querySelectorAll('style')) if (/^\s*html\{--mjl:/.test(s.textContent)) s.textContent = o.css;
     FL.forEach(a => a.cancel()); FL = []; rk = ''; low = {}; crsAt = null; opener = null; pos = Object.fromEntries(Object.entries(pos).filter(([k]) => /^rules/.test(k))); mem = {}; seen = null; qC = ''; kept = null; window.CRT = 0; B.dataset.page = id; scrollTo({ top: 0, behavior: 'instant' });
     window.NOLK = 1; try { api.swap(o); window.HRESET?.(); ANC = null; T0 = null; C = CONTENT(CM, api); heads(); legend(); api.render(); } finally { window.NOLK = 0; } api.keep(); was = hp(); hs = location.hash; qs = location.search;
-    const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { v === 'rules' ? rules(k) : v === 'about' ? about() : major(v); title(v, k); } bar(1); if (v === 'map') again6(); if (!url && v === 'map' && ZS[id]?.z) zoomTo(ZS[id]);
+    const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { v === 'rules' ? rules(k) : v === 'about' ? about() : major(v); title(v, k); } bar(1); if (v === 'map') again6(); if (!url && v === 'map' && ZS[id]) { foldTo(ZS[id]); if (ZS[id].z) zoomTo(ZS[id]); }
     if (y) scrollTo({ top: y, behavior: 'instant' });
     if (y0 !== null && v === 'map' && !calm.matches) { const d = Math.round(y0 - m.getBoundingClientRect().top); if (Math.abs(d) > 2 && Math.abs(d) < 160) { const O = { duration: DUR.y, easing: EZ }; m.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], O); if (d < 0) $('lgd').animate([{ clipPath: `inset(0 0 ${-d}px 0)` }, { clipPath: 'inset(0 0 0 0)' }], O); } }
     return true;
@@ -310,13 +310,14 @@
   let kept = null;
   let snap = null;
   const now = () => { const F = !PC && window.CX6 && CX6.F6; if (B.dataset.v === 'rules') op[B.dataset.k || ''] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open);
-    return { pc: PC, page: B.dataset.page, t: Date.now(), q: qC, i: api.st.sel ? api.C().indexOf(api.st.sel) : -1, z: PC ? kept?.z || 0 : +B.dataset.z || 0, p: PC ? kept?.p || 0 : F ? F.tp : 0, home: PC ? kept?.home ?? null : F ? F.home : null, h: location.hash, op, y: scrollY, on: [...document.querySelectorAll('#pane button[aria-pressed]')].map(b => b.getAttribute('aria-pressed') === 'true') }; };
+    return { pc: PC, page: B.dataset.page, t: Date.now(), q: qC, i: api.st.sel ? api.C().indexOf(api.st.sel) : -1, z: PC ? kept?.z || 0 : +B.dataset.z || 0, p: PC ? kept?.p || 0 : F ? F.tp : 0, home: PC ? kept?.home ?? null : F ? F.home : null, fold: F ? { ...F.fold } : null, h: location.hash, op, y: scrollY, on: [...document.querySelectorAll('#pane button[aria-pressed]')].map(b => b.getAttribute('aria-pressed') === 'true') }; };
   const again = () => { try { const k = JSON.parse(sessionStorage.getItem('keep')); return performance.getEntriesByType('navigation')[0]?.type === 'reload' && k && k.pc === PC && k.page === B.dataset.page && k.h === location.hash && Date.now() - k.t < 20000 ? k : null; } catch { return null; } };
   const zoomTo = k => { if (!window.CX6 || !CX6.G7) return; const Z = window.ZOOM, F = CX6.F6; window.ZOOM = Object.assign(() => true, { on: () => true }); try { CX6.goF(k.z, k.p); } finally { window.ZOOM = Z; } F.ty = null; F.home = k.home; CX6.endF(); CX6.layF(); CX6.headF(); };
+  const foldTo = k => { if (PC || !k.fold || !(k.fold[1] || k.fold[2]) || !window.CX6 || !CX6.G7) return; CX6.F6.fold = { ...k.fold }; CX6.setF(); CX6.layF(); };   // 접어 둔 트랙
   const redo = (a, k) => {
     try { sessionStorage.removeItem('keep'); } catch {}
     const L = () => document.querySelectorAll('#pane button[aria-pressed]'); (k.on || []).forEach((v, i) => { const b = L()[i]; if (v && b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
-    if (!PC && k.z) zoomTo(k);
+    if (B.dataset.v === 'map') foldTo(k); if (!PC && k.z) zoomTo(k);
     const at = () => { if (Math.abs(scrollY - k.y) > 1) scrollTo({ top: k.y, behavior: 'instant' }); }; at(); requestAnimationFrame(at);
     if (k.i >= 0 && !a.st.sel) requestAnimationFrame(() => requestAnimationFrame(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); if (PC) { at(); requestAnimationFrame(at); } }));
   };
