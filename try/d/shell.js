@@ -60,10 +60,15 @@
   const tight1 = () => { const L = {}; [...$('cards').querySelectorAll('.grid')].forEach((g, n) => {
     const T = [...g.querySelectorAll('.tgs,.tw>i')].map(e => { const k = [...(e.matches('i') ? [e] : e.children)].map(at0).filter(r => r.width); return k.length && { r: row(e), t: Math.min(...k.map(x => x.top)), l: Math.min(...k.map(x => x.left)), x: Math.max(...k.map(x => x.right)) }; }).filter(Boolean);
     const B = [...g.querySelectorAll('.dc,.sm')].map(e => [at0(e), e.matches('.sm') ? 0 : +e.style.gridRowStart]);
+    for (const e of g.querySelectorAll('.bzt')) if (e.offsetHeight) { const q = document.createRange(); q.selectNodeContents(e); B.push([at0(q), +e.style.gridRowStart]); }   // 트랙 제목도 꼬리표가 덮지 않게 (바이오시스템 2017학번 「트랙 2」)
     for (const t of T) for (const [b, r] of B) if (r < +t.r && b.left < t.x && b.right > t.l) { const d = Math.ceil(b.bottom + 6 - t.t); if (d > (L[n + '/' + t.r] || 0)) L[n + '/' + t.r] = Math.min(d, 24); } }); return L; };
-  if (PC) window.ROOM6 = () => { const L = FL.filter(a => a.playState === 'running').map(a => [a, a.currentTime]); L.forEach(([a]) => { a.currentTime = 1e6; }); try { room(); } finally { L.forEach(([a, t]) => { a.currentTime = t; }); } };
+  const note = () => {
+    const N = [...$('lgd').querySelectorAll('.rmn')]; if (!N.length) return; const k = [innerWidth, innerHeight, [...document.fonts].filter(f => f.status === 'loaded').length].join(); if (N[0]._k === k) return; N[0]._k = k;
+    const box = e => { const q = document.createRange(); q.selectNodeContents(e); return q.getBoundingClientRect(); }; N[0].style.marginTop = ''; const L = [...$('lgd').querySelectorAll('li')].map(box);
+    if (L.some(a => { const b = box(N[0]); return a.width && a.right > b.left - 12 && a.bottom > b.top + 3; })) N[0].style.marginTop = '2px'; };
+  if (PC) window.ROOM6 = () => { note(); const L = [...FL, ...$('map').getAnimations()].filter(a => a.playState === 'running').map(a => [a, a.currentTime]); L.forEach(([a]) => { a.currentTime = 1e6; }); try { room(); } finally { L.forEach(([a, t]) => { a.currentTime = t; }); } };
   const room = () => {
-    const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, $('s-map').classList.contains('tight'), [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').querySelector('ul')?.offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
+    const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, $('s-map').classList.contains('tight'), [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
     if (k === rk) { if (!box.firstElementChild.dataset.low) sink(low); return; } rk = k;
     const put = (g, p) => { R.style.setProperty('--fitg', g + 'px'); R.style.setProperty('--fitp', p + 'px'); sink({}); low = tight(); sink(low); }; box.querySelectorAll('.dc,.bx').forEach(e => { e.style.top = ''; }); box.querySelectorAll('.tw,.pk').forEach(e => { e.style.height = ''; }); if (!one) return put(16, 1.5);   // 앞서 화살표를 맞추며 옮긴 자리를 지우고 재야 늘 같은 값이 나온다
     const x1 = box.getBoundingClientRect().left + box.clientWidth / 4 - 5, A = [...box.querySelectorAll('.dc,.bx,.bz')], end = () => {
