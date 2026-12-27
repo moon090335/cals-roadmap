@@ -1,0 +1,302 @@
+:root{--h007a87:#008590;--h0433ff:#0433ff;--h14264f:#142f72;--h14552f:#00563c;--h17803d:#17803d;--h1b2f73:#1b2f73;--h1c2826:#1c2826;--h1c2b2a:#1c2b2a;--h2c5150:#005750;--h3b4a48:#3b4a48;--h3d8f5a:#3d8f5a;--h4c5755:#4c5755;--h4fae74:#4fae74;--h5a6664:#5a6664;--h5b6664:#5b6664;--h6b4c00:#6b4c00;--h6b7775:#6b7775;--h6d7977:#6d7977;--h6d80b8:#6d80b8;--h737f7d:#737f7d;--h7a3db8:#8044cb;--h7b8a87:#7b8a87;--h7cc795:#7cc795;--h7d8987:#7d8987;--h8a4b00:#8a4b00;--h8b9795:#8b9795;--h9aa6a3:#9aa6a3;--ha34a00:#a34a00;--ha85b00:#a85b00;--ha9b4b2:#a9b4b2;--hb07d00:#b07d00;--hb45309:#c95b0a;--hb6bfbd:#b6bfbd;--hb7c6ee:#b7c6ee;--hb9c4c2:#b9c4c2;--hc0211b:#c0211b;--hc26a00:#c26a00;--hc3cdca:#c3cdca;--hcddafb:#cddafb;--hd5dcda:#d5dcda;--hd9e1de:#d9e1de;--hd9f3df:#d9f3df;--hdfe2e1:#dfe2e1;--hdfe5e3:#dfe5e3;--hdff5e6:#dff5e6;--he3c765:#e3c765;--he4e9f7:#e4e9f7;--he6ebe9:#e6ebe9;--he8eceb:#e8eceb;--hf0f3f2:#f0f3f2;--hf2f5f4:#f2f5f4;--hf5f2f8:#f5f2f8;--hf6f7f7:#f6f7f7;--hfff7df:#fff7df;--hffffff:#ffffff;--m002060:#002060;--m005493:#005493;--m011993:#011993;--m038284:#00797b;--m04864c:#007e45;--m0877ca:#006bbd;--m488304:#407b00;--m531b93:#531b93;--m7a7900:#6f6e00;--m941100:#941100;--m942193:#942193;--m9437ff:#8317ea;--m945200:#945200;--mad6200:#9d5300;--mc74b4a:#b23739;--me42100:#cb0000;}:root{--RE:#f48684;--SE:#9bc0f5;--GE:#f4da7c;--AE:#70ccae;--BE:#cea5e5;--U:#ffffff;--RL:#de444a;--RI:#b7191c;--SL:#4885df;--SI:#1545a2;--GL:#eac33f;--GI:#624902;--AL:#189d73;--AI:#095b41;--BL:#b862d2;--BI:#7e2491;--N:#fdc010;--Z1:#edfbf6;--Z2:#faf4fe;--BG:#fad957;--BS:#6ea6f5;--RF:#ffafae;--RT:#4d1517;--SF:#cae2ff;--ST:#162a50;--GF:#fff6be;--GT:#3c2e0f;--AF:#a9edd7;--AT:#083328;--BF:#e7cef7;--BT:#441955;}@media screen and (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark!important;--h007a87:#52d0d6;--h0433ff:#8db6ff;--h14264f:#c1e2ff;--h14552f:#89e3c1;--h17803d:#76cf8a;--h1b2f73:#c1e2ff;--h1c2826:#e9eef8;--h1c2b2a:#e9eef7;--h2c5150:#87dac9;--h3b4a48:#d1d5df;--h3d8f5a:#7bcd94;--h4c5755:#bfc4cd;--h4fae74:#71cf93;--h5a6664:#adb1ba;--h5b6664:#adb1ba;--h6b4c00:#e4c182;--h6b7775:#9599a2;--h6d7977:#92969f;--h6d80b8:#a0b5f1;--h737f7d:#8a8e97;--h7a3db8:#c195fb;--h7b8a87:#7c8089;--h7cc795:#1e6c40;--h7d8987:#7c8089;--h8a4b00:#eda76c;--h8b9795:#6f737b;--h9aa6a3:#646870;--ha34a00:#fa9d69;--ha85b00:#f5a25d;--ha9b4b2:#5a5d66;--hb07d00:#e3ad4c;--hb45309:#f8a052;--hb6bfbd:#50535b;--hb7c6ee:#3e496b;--hb9c4c2:#4c4f57;--hc0211b:#ff9687;--hc26a00:#f5a25d;--hc3cdca:#444850;--hcddafb:#303a54;--hd5dcda:#373b42;--hd9e1de:#353840;--hd9f3df:#1e3324;--hdfe2e1:#34373f;--hdfe5e3:#32363d;--hdff5e6:#1c2e23;--he3c765:#604500;--he4e9f7:#2c2f37;--he6ebe9:#2b2f36;--he8eceb:#2a2d34;--hf0f3f2:#20232a;--hf2f5f4:#1d2027;--hf5f2f8:#1e2228;--hf6f7f7:#1b1e24;--hfff7df:#231d0a;--hffffff:#0d1016;--m002060:#a6cbff;--m005493:#98d0ff;--m011993:#aacaff;--m038284:#7bdedf;--m04864c:#95deae;--m0877ca:#98d0ff;--m488304:#b0d996;--m531b93:#d3bdff;--m7a7900:#cfd082;--m941100:#ffb2a3;--m942193:#efb3eb;--m9437ff:#d2bdff;--m945200:#fbbc87;--mad6200:#fabc86;--mc74b4a:#ffb1ab;--me42100:#ffb2a3;}:root:not([data-theme=light]){--RE:#2c3241;--SE:#2c3241;--GE:#2c3241;--AE:#2c3241;--BE:#2c3241;--U:#2c3241;--RL:#fe4a5b;--RI:#ff9d9e;--SL:#4c99fb;--SI:#a5cafb;--GL:#fccf28;--GI:#f3de90;--AL:#30d697;--AI:#89e3c1;--BL:#c976fb;--BI:#e7bcf4;--N:#fdca3a;--Z1:#0b201a;--Z2:#221829;--BG:#eed059;--BS:#5d99ed;--RF:#2c3241;--SF:#2c3241;--GF:#2c3241;--AF:#2c3241;--BF:#2c3241;--RT:#fafbff;--ST:#fafbff;--GT:#fafbff;--AT:#fafbff;--BT:#fafbff;}}@media screen{:root[data-theme=dark]{color-scheme:dark!important;--h007a87:#52d0d6;--h0433ff:#8db6ff;--h14264f:#c1e2ff;--h14552f:#89e3c1;--h17803d:#76cf8a;--h1b2f73:#c1e2ff;--h1c2826:#e9eef8;--h1c2b2a:#e9eef7;--h2c5150:#87dac9;--h3b4a48:#d1d5df;--h3d8f5a:#7bcd94;--h4c5755:#bfc4cd;--h4fae74:#71cf93;--h5a6664:#adb1ba;--h5b6664:#adb1ba;--h6b4c00:#e4c182;--h6b7775:#9599a2;--h6d7977:#92969f;--h6d80b8:#a0b5f1;--h737f7d:#8a8e97;--h7a3db8:#c195fb;--h7b8a87:#7c8089;--h7cc795:#1e6c40;--h7d8987:#7c8089;--h8a4b00:#eda76c;--h8b9795:#6f737b;--h9aa6a3:#646870;--ha34a00:#fa9d69;--ha85b00:#f5a25d;--ha9b4b2:#5a5d66;--hb07d00:#e3ad4c;--hb45309:#f8a052;--hb6bfbd:#50535b;--hb7c6ee:#3e496b;--hb9c4c2:#4c4f57;--hc0211b:#ff9687;--hc26a00:#f5a25d;--hc3cdca:#444850;--hcddafb:#303a54;--hd5dcda:#373b42;--hd9e1de:#353840;--hd9f3df:#1e3324;--hdfe2e1:#34373f;--hdfe5e3:#32363d;--hdff5e6:#1c2e23;--he3c765:#604500;--he4e9f7:#2c2f37;--he6ebe9:#2b2f36;--he8eceb:#2a2d34;--hf0f3f2:#20232a;--hf2f5f4:#1d2027;--hf5f2f8:#1e2228;--hf6f7f7:#1b1e24;--hfff7df:#231d0a;--hffffff:#0d1016;--m002060:#a6cbff;--m005493:#98d0ff;--m011993:#aacaff;--m038284:#7bdedf;--m04864c:#95deae;--m0877ca:#98d0ff;--m488304:#b0d996;--m531b93:#d3bdff;--m7a7900:#cfd082;--m941100:#ffb2a3;--m942193:#efb3eb;--m9437ff:#d2bdff;--m945200:#fbbc87;--mad6200:#fabc86;--mc74b4a:#ffb1ab;--me42100:#ffb2a3;}:root[data-theme=dark]{--RE:#2c3241;--SE:#2c3241;--GE:#2c3241;--AE:#2c3241;--BE:#2c3241;--U:#2c3241;--RL:#fe4a5b;--RI:#ff9d9e;--SL:#4c99fb;--SI:#a5cafb;--GL:#fccf28;--GI:#f3de90;--AL:#30d697;--AI:#89e3c1;--BL:#c976fb;--BI:#e7bcf4;--N:#fdca3a;--Z1:#0b201a;--Z2:#221829;--BG:#eed059;--BS:#5d99ed;--RF:#2c3241;--SF:#2c3241;--GF:#2c3241;--AF:#2c3241;--BF:#2c3241;--RT:#fafbff;--ST:#fafbff;--GT:#fafbff;--AT:#fafbff;--BT:#fafbff;}}
+/* 시안 공용 모양. 간격은 4, 8, 12, 16, 24, 32, 48만 쓴다 (--s1 ~ --s7). 예외: 테두리, 글자 크기, 휴대폰 전체 로드맵 안쪽 */
+
+:root{color-scheme:light;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--base:var(--h2c5150);--ink:var(--h1c2b2a);--mute:var(--h5a6664);--line:var(--hd5dcda);--wash:var(--hf2f5f4);--req:var(--RL);--sel-t:var(--SF);--gen:var(--GF);--side:var(--s5);--tt:"Do Hyeon","Roadmap Title","IBM Plex Sans KR",sans-serif;--tx:"IBM Plex Sans KR","Roadmap Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body[data-page=home]{--major:var(--h2c5150)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--hffffff);color:var(--ink);font:16px/1.6 var(--tx);word-break:keep-all;overflow-wrap:break-word}   /* anywhere로 두면 아이폰이 표의 칸을 한 글자 폭까지 줄인다 */
+button,input,select{font:inherit;color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--major);outline-offset:2px}
+/* 공개판에서 로드맵 그림만 남기고 나머지 틀은 숨긴다 */
+#stage>header,#stage>nav,body>footer,#stage>footer,.key,#stage>main>section:not(#s-map),#s-map .pickers,#key,#tools,#res,#notice,#lg,.tp6,#sm6,#up{display:none!important}
+#s-map,#s-map>.w{padding:0!important;margin:0!important;max-width:none!important}
+#stage>main{padding:0;margin:0}
+body:not([data-v=map]):not(.wide) #stage>main,body[data-v=rules] #stage>main,body[data-v=about] #stage>main{display:none}
+section.rq,section.dp,.abs section,.idx section,.in6 section{padding:0;border:0;background:none}
+/* 메뉴 */
+#menu{position:static;border:0;background:none;box-shadow:none}
+#menu a{text-decoration:none;color:var(--ink);white-space:nowrap}#menu a[data-on]{font-weight:600;color:var(--major)}
+/* 전공 머리 */
+#mh h1{font:var(--tw,400) 28px/1.1 var(--tt);color:var(--major);margin:0}
+.mjl{position:relative;display:inline-flex;align-items:center;gap:var(--s2);color:var(--major);cursor:pointer}.mjl svg{width:16px;flex:none}.mjl select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}.mjl:focus-within{outline:3px solid var(--major);outline-offset:4px;border-radius:4px}
+.yrl{display:inline-flex;align-items:center;gap:var(--s2);color:var(--mute);font-size:14px;white-space:nowrap}.yrl select{min-height:40px;padding:0 var(--s2);border:1px solid var(--h8b9795);border-radius:6px;background:var(--hffffff);color:var(--ink);font-weight:600}.yrl select:disabled{opacity:1;border-color:var(--line)}
+/* 기호 */
+.bx{display:inline-block;flex:none;width:16px;height:10px;border-radius:2px;vertical-align:baseline}.bx.gen{background:var(--gen);box-shadow:inset 0 0 0 1px var(--GL)}.bx.req{background:var(--req)}.bx.sel{background:var(--sel-t);box-shadow:inset 0 0 0 1px var(--SL)}.bx.teach{background:var(--h7cc795)}.bx.new{box-shadow:inset 0 0 0 2px var(--N)}.bx.many{background:var(--sel-t);box-shadow:inset 0 0 0 2px var(--req)}.bx.rec{background:linear-gradient(225deg,var(--N) 34%,var(--req) 35%)}.bx.ta{background:var(--AL)}.bx.tb{background:var(--BL)}.bx.etc{background:var(--hdfe5e3)}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap}.legend li{display:flex;align-items:center;white-space:nowrap}.legend svg{flex:none}.legend .e{font-size:1.1em;line-height:1}.legend .s{color:var(--h14264f);line-height:1}
+/* 글과 표 */
+.page{padding:var(--s5) var(--side) var(--s7)}.page h1{font:var(--tw,400) 32px/1.15 var(--tt);color:var(--major);margin:0 0 var(--s2)}.page h2{font:var(--tw,400) 24px/1.2 var(--tt);color:var(--major);margin:0 0 var(--s3)}
+.lead{margin:0 0 var(--s4)}.mute,.src{color:var(--mute);font-size:14px}.ask{margin:0 0 var(--s5);color:var(--mute);font-size:14px}
+.q1{width:100%;min-height:48px;padding:0 var(--s3);border:1px solid var(--h8b9795);border-radius:6px;font-size:16px;background:var(--hffffff);-webkit-appearance:none;appearance:none}
+.rq{margin:0 0 var(--s6)}.rq>h3{font:var(--tw,400) 20px/1.25 var(--tt);color:var(--major);margin:0 0 var(--s2)}.rq p{margin:0 0 var(--s2)}.rq h4{margin:var(--s4) 0 0;font-size:14px;font-weight:400;color:var(--mute)}
+.big b{font:var(--tw,400) 32px/1 var(--tt);margin-right:var(--s1)}
+.bar1{display:flex;gap:2px;height:12px;border-radius:2px;overflow:hidden}.bar1 .gen{background:var(--BG)}.bar1 .req{background:var(--req)}.bar1 .sel{background:var(--BS)}.bar1 .etc{background:var(--hdfe5e3)}
+.bk1{list-style:none;display:flex;flex-wrap:wrap;gap:0 var(--s4);margin:var(--s2) 0 var(--s4);padding:0;font-size:14px}.bk1 li{display:flex;align-items:center;gap:var(--s1)}.bk1 b{font-size:16px}
+ul.t{margin:var(--s3) 0 0;padding-left:16px;font-size:15px;line-height:1.55}ul.t li{margin:0 0 var(--s2)}
+.tb1{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}.tb1 :is(th,td){padding:var(--s2) var(--s2) var(--s2) 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400;background:none}.tb1 th{font-weight:600}.tb1 thead th{font-weight:400;font-size:14px;color:var(--mute);border-bottom:2px solid var(--major)}.tb1 .n,.num{font-variant-numeric:tabular-nums;white-space:nowrap}.tb1 small,.cl small{display:block;color:var(--mute);font-size:14px}
+.q4 th:first-child{width:36%}.q4 td.n:last-child{text-align:left!important}.sd tbody th{padding-top:var(--s4);color:var(--major)}.sd .num:last-child,.tb1 td.n:last-child{text-align:right;padding-right:0}.sd .chg td{color:var(--h0433ff)}.sd .df{color:var(--ha34a00)}.nw,.btb .n{white-space:nowrap}.btb tbody th{padding-top:var(--s4);color:var(--major)}.btb :is(th,td):nth-child(n+2){width:1%;white-space:nowrap;text-align:right;padding-left:var(--s2)}.btb :is(th,td):last-child{padding-right:0}
+.fold{border-bottom:1px solid var(--line)}.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:48px;padding:var(--s2) 0;font-weight:600;cursor:pointer;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--major);border-width:0 2px 2px 0;transform:rotate(45deg)}.fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}.fold>div{padding-bottom:var(--s4)}.fold p{margin:0 0 var(--s2)}.fold .ho{padding-left:var(--s4)}
+.nw1{margin-left:auto;font-style:normal;font-weight:400;font-size:14px;color:var(--ha34a00);white-space:nowrap}.gr{max-width:480px}
+.cl{list-style:none;margin:0;padding:0}.cl li{border-bottom:1px solid var(--line)}.cl button{display:flex;align-items:baseline;gap:var(--s2);width:100%;min-height:48px;padding:var(--s2) 0;border:0;background:none;text-align:left;cursor:pointer;line-height:1.4}.cl b{font-weight:600}.cl small{display:flex;gap:var(--s2)}.cl button:hover b{text-decoration:underline;text-underline-offset:4px}
+.open td:last-child{color:var(--h17803d)}.temp td:last-child{color:var(--ha85b00)}.block td:last-child{color:var(--hc0211b)}.old{color:var(--h6b7775)}.rc b{font-weight:600}
+/* 과목 창 */
+.kd{margin:0 0 var(--s1);font-size:14px;color:var(--mute)}.kd .bx{margin-right:var(--s2)}.info{margin:var(--s3) 0 var(--s4)}.info>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}.info dt{color:var(--mute)}.info dd{margin:0}.lk2{display:block;width:100%;padding:0 0 var(--s1);border:0;background:none;color:var(--major);font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.lk2 small{display:inline-block;margin-left:var(--s2);font-weight:400;font-size:14px;color:var(--mute)}
+.cp2{margin-left:var(--s2);padding:0 var(--s2);border:1px solid var(--h8b9795);border-radius:4px;background:var(--hffffff);font-size:13px;cursor:pointer}.desc{line-height:1.7}
+/* 전공 목록 */
+.dp h3{font:var(--tw,400) 18px/1.2 var(--tt);color:var(--base);margin:0;padding-bottom:var(--s1);border-bottom:2px solid var(--base)}.mj1{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:48px;padding:var(--s2) 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.35}.mj1 b{font-weight:600;font-size:17px}.mj1 small{font-size:14px;color:var(--mute);white-space:nowrap}a.mj1:hover b{text-decoration:underline;text-underline-offset:4px}.mj1.no b{color:var(--h7d8987);font-weight:400}
+/* 공통이수규정, 소개 */
+.idx h2{font:var(--tw,400) 18px/1.25 var(--tt);color:var(--base);margin:var(--s5) 0 0;padding-bottom:var(--s1);border-bottom:2px solid var(--base)}.idx a{display:flex;align-items:center;min-height:48px;padding:var(--s2) 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.4}
+.ru h2{margin-bottom:var(--s4)}.ru>.mute{margin:0 0 var(--s1)}
+.abs p{margin:0 0 var(--s3)}.abs section{margin:0 0 var(--s6)}.ph{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}.ph img{display:block;width:100%;height:auto;border-radius:4px}.ls{display:flex;flex-wrap:wrap;gap:0 var(--s5)}.ls a{display:inline-flex;align-items:center;min-height:44px;color:var(--major)}.hold{padding:var(--s3);border:1px dashed var(--h8b9795);border-radius:6px;color:var(--mute)}
+#say{position:fixed;left:50%;bottom:var(--s5);z-index:99;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;padding:var(--s3) var(--s4);border-radius:6px;background:var(--ink);color:var(--hffffff);font-size:15px;opacity:0;visibility:hidden;transition:opacity .2s}#say.on{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:reduce){#say{transition:none}}
+.cr1{margin-top:var(--s5)}
+body:is([data-v=rules],[data-v=about]){--major:var(--h2c5150)}
+.idx h2,.in6 h3{font:600 16px/1.4 var(--tx)!important}
+#pane nav{position:static;border:0;background:none}
+.tg{padding:0 4px;border:1px solid var(--AL);border-radius:3px;background:var(--AF);color:var(--AT);font-size:12px;line-height:16px;font-weight:600}.tg.b{border-color:var(--BL);background:var(--BF);color:var(--BT)}
+/* 바닥글: 내용이 짧아도 화면 맨 아래에 붙는다 */
+body{display:flex;flex-direction:column;min-height:100vh}body>*{flex:none}
+#foot{margin-top:auto;padding:var(--s5) var(--side) var(--s6);background:var(--wash);border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--ink)}#foot p{margin:0 0 var(--s1)}#foot a{color:var(--base);text-underline-offset:4px}#foot .fn{font:var(--tw,400) 18px/1.3 var(--tt);color:var(--base)}#foot .fl{display:flex;flex-wrap:wrap;gap:0 var(--s4)}#foot .fl a{display:inline-flex;align-items:center;min-height:44px}#foot .fs{color:var(--mute)}
+/* 점검표 반영 (2026-12-27) */
+.sb1,.rq,.page{position:relative}/* 숨은 제목이 옆 칸 밖으로 밀려나 끝까지 못 내리던 것 */.vh1{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.home .dps{margin-top:0!important}
+.hb{display:inline-flex;align-items:center;gap:var(--s1);min-height:44px;color:inherit;text-decoration:none}.hb svg{width:20px;flex:none}
+.tg2,.jp{display:flex;margin:var(--s2) 0 var(--s3)}.tg2 button,.jp button{flex:1;min-height:44px;padding:0 var(--s3);border:1px solid var(--h8b9795);background:var(--hffffff);font-size:15px;cursor:pointer}.tg2 button:first-child,.jp button:first-child{border-radius:6px 0 0 6px}.tg2 button+button,.jp button+button{border-left:0;border-radius:0 6px 6px 0}.tg2 button[aria-pressed=true]{background:var(--major);border-color:var(--major);color:var(--hffffff);font-weight:600}
+.mj b{font-size:20px}.rc1{display:block;color:var(--mute);font-size:14px}.ch1{font-style:normal;font-size:13px;white-space:nowrap}
+/* 과목 창의 수강편람 링크와 안내 */
+.info .sgl{display:flex;align-items:center;justify-content:center;min-height:44px;margin:var(--s2) 0 0;padding:0 var(--s2);border:1px solid var(--major);border-radius:8px;background:var(--hffffff);color:var(--major);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}.info .sgl+small,.info .no6{display:block;margin-top:var(--s1);font-size:13px;line-height:1.5;color:var(--mute)}
+/* 졸업요건이 보일 때는 위에 같은 말이 있어 바닥글의 확인 문장을 뺀다 */
+body:has(#pane .ask,#side:not([hidden]) .ask) .fs2{display:none}
+/* 모바일: 한 번에 하나만 본다. 메뉴 44 + 전공 48 + 탭 40 */
+:root{--side:16px;--pad:16px}
+#top{display:flex;align-items:center;justify-content:space-between;padding:0 var(--side);border-bottom:1px solid var(--line)}.brand{font:var(--tw,400) 15px/1.1 var(--tt);color:var(--base);text-decoration:none;white-space:nowrap}.brand span{display:block;margin-top:4px;font:12px/1 var(--tx);color:var(--mute)}#menu{display:flex;gap:var(--s3)}#menu a{display:flex;align-items:center;min-height:44px;font-size:15px}
+#mh{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:48px;padding:0 var(--side)}#mh h1{font-size:22px}.yrl span,.sp{display:none}.yrl select{min-height:36px;font-size:16px;font-size:max(14px,.875rem)}
+#tabs{position:sticky;top:0;z-index:20;display:flex;align-items:stretch;gap:var(--s4);height:40px;padding:0 var(--side);border-bottom:1px solid var(--line);background:var(--hffffff)}#tabs>button{padding:0;border:0;border-bottom:2px solid transparent;background:none;font-size:15px;white-space:nowrap}#tabs>button[aria-pressed=true]{color:var(--major);font-weight:600;border-color:var(--major)}
+#tabs .seg{position:relative!important;top:0!important;transform:none!important;display:flex!important;flex:0 1 136px;align-self:center;height:32px;margin:0 0 0 auto!important;padding:0!important;grid-template-columns:none}#tabs .seg button{flex:1;min-height:0!important;height:32px;padding:0!important;font-size:13px!important}
+body:not([data-v=map]) #tabs .seg{display:none!important}
+.mo #s-map>.w{padding:0 var(--side)!important}
+#lgd{padding:var(--s2) 0 var(--s1)}.legend{gap:0 11px;font-size:11.5px;line-height:17px}.legend li{gap:5px}
+.under{margin:var(--s4) 0 var(--s7);text-align:center}
+.page{padding-top:var(--s4)}.page h1{font-size:28px}.dps{display:grid;gap:var(--s5);margin-top:var(--s5)}
+#d .w1{padding:var(--s4) var(--side) var(--s5)}#d h3{margin:0 56px var(--s2) 0;font:var(--tw,400) 22px/1.2 var(--tt);color:var(--major)}#d .kd{margin-right:56px}#d dl{display:block;font-size:15px}#d .x{position:absolute;right:var(--s2);top:var(--s2);width:auto;min-height:44px;height:auto;padding:0 var(--s2);border:0;background:none;color:var(--major);font-size:15px;font-weight:600;line-height:1}
+#d .info>div{padding:var(--s1) 0}
+body.open{padding-bottom:0}body.open[data-v=map]{padding-bottom:min(38vh,340px)}#d{max-height:min(46vh,400px)}
+@media(max-width:374px){#tabs{gap:var(--s3)}#tabs>button{font-size:14px}#tabs .seg{flex-basis:112px}#tabs .seg button{font-size:12px!important}#mh h1{font-size:20px}#menu{gap:var(--s2)}#menu a{font-size:13px}.brand{font-size:14px}}
+/* 내렸을 때 탭 줄 아래에 붙는 학기 이름 */
+#tabs .seg .fh{left:auto;right:-16px;top:36px;width:100vw}
+#tabs .seg .fh{text-align:left;line-height:normal;border-bottom:0;box-shadow:0 1px 0 var(--line)}#tabs .fh>div{position:relative}#tabs .fh .fy b{position:static;font:inherit;letter-spacing:inherit;color:inherit;white-space:nowrap}#tabs .fh.nr .fy span{font-size:12.4px;letter-spacing:-.03em}
+.goal6,.mo #cards .rel,.mo .fc .rel{display:none!important}
+/* 보기 단추: 보이는 높이는 32, 눌리는 높이는 44 */
+#tabs>button,#tabs .seg button{position:relative}#tabs>button::after{content:"";position:absolute;inset:-3px 0 -4px}#tabs .seg button::after{content:"";position:absolute;inset:-7px 0}
+/* 과목 창의 학점: 400부터는 15px 한 줄, 그보다 좁으면 14px 한 줄. 350 이하는 두 줄이 되는데, 줄은 「강의 1시간,」 뒤에서만 나뉜다(mobile.js) */
+#d .info dt{letter-spacing:-.02em}
+@media(max-width:399px){#d .info dt{font-size:14px}#d .info dd:has(>.num:only-child){font-size:14px;letter-spacing:-.03em}}
+@media(max-width:374px){#d .info>div{grid-template-columns:80px minmax(0,1fr)}}
+@media(max-width:350px){#d .info>div{grid-template-columns:68px minmax(0,1fr)}#d .info dd:has(>.num:only-child){letter-spacing:0}}
+/* 긴 글: 글자 16(320 폭은 15), 행간 1.7, 문단 사이 12 */
+.mo #pane :is(.abs p,.rq>p:not(.mj,.big,.mute),.ru p:not(.mute,.src),.fold p:not(.mute,.src)),#d .desc{line-height:1.7;text-wrap:pretty}
+.mo #pane ul.t{line-height:1.65}.mo #pane :is(ul.t li,.ru li,.mute,.src,.ask),#d .mute{text-wrap:pretty}
+.mo #pane :is(.mute,.src,.ask),#d .mute{line-height:1.6}
+@media(max-width:340px){.mo #pane :is(.abs p,.rq>p:not(.mj,.big,.mute),.ru p:not(.mute,.src),.fold p:not(.mute,.src)),#d .desc{font-size:15px}}
+/* 기호 설명: 갈래마다 줄을 나누고 기호와 이름이 시작하는 자리를 맞춘다. 순서는 컴퓨터와 같다:
+   상자(짧은 이름 4, 긴 이름 2) → 기호(영어, 중심, 바시공은 트랙 2) → 선 3.
+   갈래 사이만 2~3px 띄운다. 로드맵과 한 화면에 들어가야 해서 간격 규칙(4의 배수)의 예외 */
+.legend{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:0;font-size:12px;line-height:16px;letter-spacing:-.01em}
+.legend li{grid-column:1/-1;order:2;gap:4px}.legend li>:first-child{width:20px;text-align:center}.legend li>.bx{width:16px;margin:0 2px}
+.legend :is(.k-gen,.k-req,.k-sel,.k-te,.k-new){order:1;grid-column:span 6}
+.legend .ls:has(.e){order:3;margin-top:3px;grid-column:span 10}.legend .ls:has(.s){order:3;margin-top:3px;grid-column:span 14}
+.legend .ls:has(.ta){order:4;grid-column:span 10}.legend .ls:has(.tb){order:4;grid-column:span 14}
+.legend .ll{order:5;margin-top:2px;grid-column:span 8}.legend .k-pre{grid-column:1/span 10}.legend .k-year{grid-column:span 6}
+@media(max-width:389px){.legend{font-size:11.5px;letter-spacing:-.03em}.legend li{gap:3px}}
+@media(max-width:350px){.legend .ll{margin-top:0;grid-column:1/-1}.legend .k-pre{margin-top:2px;grid-column:1/span 14}.legend .k-year{margin-top:2px;grid-column:span 10}.legend .ls:has(.e){grid-column:span 9}.legend .ls:has(.s){grid-column:span 15}.legend .ls:has(.ta),.legend .ls:has(.tb){grid-column:span 12}}
+/* 고른 보기의 색칠이 세 칸 너비와 정확히 겹치게 */
+#tabs .seg button{flex:1 1 0;width:0;min-width:0}#tabs .seg button+button{margin-left:-1px;border-left:1px solid var(--line)!important}#tabs .seg .th6 span{font-size:13px}@media(max-width:374px){#tabs .seg .th6 span{font-size:12px}}
+.tip6 span{display:inline-block;text-wrap:pretty}
+#d .info{margin-bottom:var(--s4)}
+/* 좁은 폭에서 작은 표 두 개가 나란할 때: 글자를 조금 줄여 서로 겹치지 않게 */
+.tgs i{flex:none}
+@media(max-width:350px){.mo .tgs:has(i+i) i{font-size:calc(var(--t,8px)*.86)}}
+/* 전공탐색과목 표(칸 5개): 휴대폰에서는 한 과목을 두 줄로 펴서 옆으로 넘치지 않게 한다 */
+.mo[data-k=shared] .ru table:has(th:nth-child(5)){display:block}.mo[data-k=shared] .ru table:has(th:nth-child(5)) thead{display:none}.mo[data-k=shared] .ru table:has(th:nth-child(5)) tbody{display:block;border-top:2px solid var(--major)}
+.mo[data-k=shared] .ru table:has(th:nth-child(5)) tr{display:grid;grid-template-columns:72px auto 1fr;gap:0 var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line)}.mo[data-k=shared] .ru table:has(th:nth-child(5)) td{padding:0;border:0}.mo[data-k=shared] .ru table:has(th:nth-child(5)) td:nth-child(2){grid-column:2/-1}
+.mo[data-k=shared] .ru table:has(th:nth-child(5)) td:nth-child(n+3){color:var(--mute);font-size:14px}.mo[data-k=shared] .ru table:has(th:nth-child(5)) td:nth-child(3)::after{content:"학점"}.mo[data-k=shared] .ru table:has(th:nth-child(5)) td:nth-child(4)::before{content:"성적 "}.mo[data-k=shared] .ru table:has(th:nth-child(5)) td:nth-child(5)::before{content:"타학과 수강 "}
+@media(max-width:350px){.mo .ru :is(th,td){padding-right:var(--s2)}}
+/* 타 전공 인정교과목 표: 폭 389 이하에서는 「2년 이상 미개설」을 두 줄로 나눠 오른쪽으로 넘치지 않게. 350 이하는 과목번호를 과목명 아래로 내린다 */
+@media(max-width:389px){.mo .rc td.n{white-space:normal;min-width:58px}}
+@media(max-width:350px){.mo .rc,.mo .rc tbody{display:block}.mo .rc tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}.mo .rc td{padding:0;border:0}.mo .rc td.num{order:3;grid-column:1/-1;color:var(--mute);font-size:14px}}
+/* 졸업(수료) 이수학점 기준 표(칸 5개): 좁은 휴대폰에서 맨 오른쪽 「부전공」이 화면 밖으로 나가지 않게 */
+.mo .ru .crt{width:100%;font-size:15px}.mo .ru .crt :is(th,td){padding-left:0;padding-right:var(--s1);text-align:left}
+@media(max-width:374px){.mo .ru .crt{font-size:14px;letter-spacing:-.02em}}
+@media(max-width:350px){.mo .ru .crt{font-size:13px;letter-spacing:-.04em}}
+/* 휴대폰의 글자 크기를 키운 카톡·인스타 안(안드로이드): 상자 크기가 정해진 곳은 원래 크기로 되돌린다. 값은 mobile.js가 넣는다 */
+.fs :where(#top,#mh,#tabs,#s-map){--fk:var(--fk1);font-size:calc(1em*var(--fk1))}
+.fs :where(#pane table,.jp){--fk:var(--fk2)}.fs :where(#pane table:not([class])){font-size:calc(1em*var(--fk2))}
+/* 과목 창은 위아래로만 움직인다 */body.mo #d{overflow-x:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
+/* 「전공필수처럼」 빨간 테두리의 두께. 화면의 점 개수로 딱 떨어지게 둔다. 1.5px은 3배 화면에서 점 4.5개라 아이폰이 왼쪽과 위를 5개, 오른쪽과 아래를 4개로 그렸다 */
+:root{--ra:1px;--rb:2px}@media(min-resolution:1.5dppx){:root{--ra:1.5px;--rb:1.5px}}@media(min-resolution:2.5dppx){:root{--ra:1.3334px;--rb:1.6667px}}
+.mo .fc.many:not(.off),.mo .fc.many:not(.off) .l{box-shadow:inset 0 0 0 2px var(--req)}.mo .fc.many .l .q{margin:0 2px 2px}.mo .fc.many:not(.off) .l .q>*{position:relative;left:-2px}
+/* 위에 붙는 학기 이름 줄은 이 높이를 그대로 쓴다. 글자 아래가 잘리지 않는 최소 높이 */
+.fy{min-height:27px}
+
+/* ===== 공통이수규정 (2026-12-27) =====
+   전공을 고르지 않고 연 화면에는 major.css가 없다. 어느 길로 들어와도 같게 보이도록 규정의 모든 요소(표, 목록, 접는 칸, 링크)를 여기서 정한다 */
+#pane .ru{font-size:16px;line-height:1.7;color:var(--ink)}
+#pane .ru a{color:var(--major);text-underline-offset:3px;text-decoration-thickness:1px}
+#pane .ru h5{font:var(--tw,400) 20px/1.3 var(--tt);color:var(--major);margin:var(--s6) 0 var(--s2)}
+#pane .ru>h5:first-of-type{margin-top:var(--s5)}
+#pane .ru p{margin:0 0 var(--s3)}#pane .ru .src{margin:var(--s4) 0 0;color:var(--mute);font-size:14px;line-height:1.6}#pane .ru .src a{color:inherit}
+#pane .ru .mute{color:var(--mute);font-size:14px}
+#pane .ru ul.t{margin:var(--s4) 0 0;padding-left:20px;list-style:disc}#pane .ru ul.t li{margin:0 0 var(--s2);padding:0}
+#pane .ru :is(h5+p,p+h5){margin-top:0}#pane .ru p+h5{margin-top:var(--s6)}
+/* 표: 가로줄만, 머리는 작은 회색, 숫자는 오른쪽 */
+#pane .ru table{width:100%;margin:var(--s3) 0 0;border-collapse:collapse;font-size:16px;line-height:1.5}
+#pane .ru table :is(th,td){width:auto;min-width:0;padding:10px var(--s5) 10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;vertical-align:top;font-weight:400}
+#pane .ru table :is(th,td):last-child{padding-right:0}
+#pane .ru table thead th{padding-block:var(--s2);border-bottom:2px solid var(--major);color:var(--mute);font-size:14px;white-space:nowrap}
+#pane .ru table tbody th{font-weight:600}#pane .ru table td{text-wrap:pretty}#pane .ru table .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 전공별 학점 */
+#pane .ru .crt a{color:inherit;text-decoration:none}#pane .ru .crt a:hover{color:var(--major);text-decoration:underline}
+#pane .ru .crt :is(th,td):nth-child(n+2){text-align:right}#pane .ru .crt tr.me td{font-weight:600}
+/* 접는 칸 */
+#pane .ru details:not(.fold){border-bottom:1px solid var(--line)}
+#pane .ru details:not(.fold)>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:48px;padding:var(--s2) 0;font-weight:600;font-size:16px;color:var(--ink);cursor:pointer;list-style:none}
+#pane .ru details>summary::-webkit-details-marker{display:none}
+#pane .ru details:not(.fold)>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--major);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#pane .ru details:not(.fold)[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+#pane .ru details:not(.fold)>:not(summary):last-child{margin-bottom:var(--s4)}#pane .ru details table tbody tr:last-child :is(th,td){border-bottom:0}
+/* 이름과 설명 */
+#pane .ru dl{margin:var(--s2) 0 0}#pane .ru dt{margin:0;font-weight:600}#pane .ru dd{margin:0}
+#pane .ru .go{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s4);border:1px solid var(--major);border-radius:6px;font-weight:600;text-decoration:none}#pane .ru .go:hover{background:var(--wash)}
+#pane .ru .ways>section{padding:var(--s4) 0;border-bottom:1px solid var(--line)}#pane .ru .ways h3{margin:0;font:600 18px/1.4 var(--tx);color:var(--ink)}#pane .ru .ways h3 small{display:block;font-weight:400;font-size:16px;color:var(--major)}
+#pane .ru .ways dt{color:var(--mute);font-weight:400;font-size:14px;line-height:1.7}
+
+/* 휴대폰: 이름 아래에 설명을 쌓고, 세 칸짜리 표는 두 줄로 접는다 */
+body.mo #pane .ru dl>dt:not(:first-child){margin-top:var(--s3)}body.mo #pane .ru .ways h3 small{display:inline;margin-left:var(--s2)}body.mo #pane .ru table{font-size:15px}
+body.mo #pane .ru table :is(th,td){padding-right:var(--s3)}body.mo #pane .ru table :is(th,td):last-child{padding-right:0}
+body.mo #pane .ru table:has(th:nth-child(5)):not(.crt) tbody td{border:0;padding-block:0}
+body.mo #pane .ru .lt thead{display:none}body.mo #pane .ru .lt tr{display:grid;grid-template-columns:1fr auto;gap:0 var(--s3);padding:10px 0;border-bottom:1px solid var(--line)}body.mo #pane .ru .lt :is(th,td){padding:0;border:0}body.mo #pane .ru .lt td:last-child{grid-column:1/-1;white-space:normal}
+@media(max-width:370px){body.mo #pane .ru .crt{font-size:14px}body.mo #pane .ru .crt :is(th,td){padding-right:var(--s2)}body.mo #pane .ru .crt thead th{font-size:12px}}
+
+/* 컴퓨터: 목록은 스크롤 없이 한눈에, 글은 한 줄 45자까지, 이름은 왼쪽 설명은 오른쪽 */
+@media(min-width:901px){
+ body.pc .page.rules{max-width:1440px}body.pc .page.rules .r2{grid-template-columns:256px minmax(0,1fr);gap:0 64px;margin-top:0}
+ body.pc #pane .page.rules .r2>nav{top:72px;max-height:calc(100vh - 80px);padding:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+ body.pc .r2 .idx h2{margin:var(--s3) 0 0;padding:0 var(--s2) var(--s1);border:0;font:600 14px/1.4 var(--tx)!important;color:var(--mute)}
+ body.pc .r2 .idx a{min-height:32px;padding:5px var(--s2);border:0;border-radius:4px;font-size:15px;line-height:1.45}body.pc .r2 .idx a:hover{background:var(--wash)}
+ body.pc .r2 .ru{max-width:840px}body.pc #pane .ru h2{font-size:28px;margin-bottom:var(--s4)}
+ body.pc #pane .ru :is(p,ul.t,dd){max-width:38em;font-size:16px;line-height:1.75}body.pc #pane .ru :is(.mute,.src){font-size:14px;max-width:none}
+ body.pc #pane .ru .crt tbody tr:hover{background:var(--wash)}body.pc #pane .ru .crt :is(th,td):first-child{padding-left:var(--s2)}body.pc #pane .ru .crt :is(th,td):last-child{padding-right:var(--s2)}
+ body.pc #pane .ru table:not([class]) :is(th,td):first-child{width:8.5em}
+ body.pc #pane .ru .lt tbody th{width:10em}body.pc #pane .ru .lt .n{width:5em}
+ body.pc #pane .ru dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:var(--s4) var(--s5);margin-top:var(--s4)}body.pc #pane .ru dd dl{margin:0;grid-template-columns:9em minmax(0,1fr);gap:var(--s3) var(--s4)}
+ body.pc #pane .ru .ways>section{display:grid;grid-template-columns:8em minmax(0,1fr);gap:0 var(--s5);padding:var(--s5) 0}body.pc #pane .ru .ways dl{margin:0;grid-template-columns:5em minmax(0,1fr);gap:var(--s2) var(--s4)}body.pc #pane .ru .ways dd{line-height:1.65}
+}
+/* 창 폭과 높이에 따라 달라지는 모양. 창 크기 세션만 고친다. 기준: docs/창_크기_기준.md */
+/* 1. 컴퓨터의 모든 화면은 폭 1440 가운데 틀 하나를 쓴다. 맨 윗줄, 전공 이름, 탭, 내용, 바닥글의 왼쪽 끝이 같고, 넓은 창에서 한쪽만 비지 않는다 */
+html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - 1440px)/2 + var(--side)));padding-right:max(var(--side),calc((100% - 1440px)/2 + var(--side)))}
+/* 1-2. 틀이 1440에서 멈추므로 로드맵 글자도 1440일 때 크기에서 멈춘다 (원래 규칙은 창 폭을 따라 17.5, 19.5까지 커져 과목명이 두세 줄이 됐다) */
+@media(min-width:1600px){html:not(.pr) body.pc{--nf:15.5px;--bf:13.5px;--tz:12px;--row:58px}html:not(.pr) body.pc .grid{row-gap:var(--gap)}}
+/* 1-3. 태블릿 폭(701~900): 전공 고르기는 두 단, 과목 목록도 두 단. 한 단이면 오른쪽이 비고 네 화면 넘게 내려야 했다 */
+@media(min-width:701px) and (max-width:900px){
+ body.pc .dps{columns:2}
+ body.pc #pane .cr1 .sxs{columns:2;column-gap:var(--s6)}body.pc #pane .cr1 .sx{break-inside:avoid}
+}
+body.pc #pane .cr1{container-type:inline-size;min-width:0}
+/* 1-4. 인정교과목 표가 한 벌씩 위아래로 놓이는 폭: 두 표의 칸 왼쪽 끝을 맞춘다 */
+@container(max-width:1079px){
+ body.pc #pane .rcp{table-layout:fixed;width:100%}
+ body.pc #pane .rcp thead th:nth-child(1){width:9.5em}body.pc #pane .rcp thead th:nth-child(2){width:9em}body.pc #pane .rcp thead th:nth-child(4){width:4em}body.pc #pane .rcp thead th:nth-child(5){width:5.6em}
+ body.pc #pane .rcp :is(th,td):nth-child(n){overflow-wrap:break-word}
+}
+body.pc #pane .p-req .tg2{max-width:400px}
+/* 1-5. 규정의 설명 글과 출처도 한 줄 38em까지 */
+#pane .ru :is(dd,p.src){max-width:38em}
+/* 1-6. 전공 화면에서 연 규정의 왼쪽 목록: 위에 전공 이름과 탭이 있어 처음에는 아래가 화면 밖이므로 끝에 빈 자리를 둔다 */
+@media(min-width:901px){body.pc:not([data-page=home]) #pane .page.rules .r2>nav{padding-bottom:176px}}
+/* 2. 따로 내리는 칸: 처음 화면에서는 칸 아래가 머리 높이만큼 화면 밖에 있어, 끝에 그만큼 빈 자리를 둔다 */
+@media(min-width:1180px){body.pc .sb1{padding-bottom:calc(var(--s7) * 2)}}
+@media(min-width:901px){body.pc #pane .r2>nav{padding-bottom:var(--s7)}}
+/* 3. 낮은 화면(가로로 돌린 휴대폰): 메뉴는 붙이지 않고, 학년·학기 줄 하나만 낮게 붙인다 */
+@media(max-height:500px){
+ html:not(.pr) body.pc #top{position:relative}
+ html:not(.pr) body.pc .hbar{top:var(--nav)!important}
+ body.pc.float #side{top:0}
+ body.pc #side{top:0;height:100vh}
+ body.pc #pane .r2>nav,body.pc:not([data-page=home]) #pane .page.rules .r2>nav,body.pc #pane .page.rules .r2>nav{position:static;max-height:none;overflow:visible;padding-bottom:0}
+ body.pc .drop{max-height:calc(100vh - 56px);overflow:auto}body.pc .in6{padding-top:var(--s3);padding-bottom:var(--s3)}
+ html:not(.pr) body.pc #cards .grid{--smh:24px}
+}
+/* 4. 좁은 창: 상자 위 작은 표가 상자 밖으로 나가지 않게 */
+@media(max-width:1536px){body.pc .tgs{gap:2px}body.pc .tgs i{letter-spacing:-.07em;padding:0 .2em}}
+/* 긴 과목명이 상자 오른쪽 여백에 붙지 않게 자간만 좁힌다. 상자 폭은 창 폭에 따라 104~184라 폭을 가리지 않는다 */
+html:not(.pr) body.pc #cards .dc .nm b{letter-spacing:-.035em}
+@media(min-width:375px) and (max-width:430px){body.mo .tgs{gap:1px}body.mo .tgs i{letter-spacing:-.08em;padding:0 .15em}}
+@media(max-width:374px){
+ body.mo .tgs{gap:1px}body.mo .tgs i{letter-spacing:-.11em;padding:0 .1em}
+}
+/* 5. 좁은 휴대폰: 긴 전공 이름을 한 줄에 */
+@media(max-width:401px){body.mo #mh h1{font-size:20px;letter-spacing:-.02em}}
+@media(max-width:374px){body.mo #mh h1{font-size:18px}body.mo .yrl select{padding:0 var(--s1)}}
+@media(max-width:340px){body.mo #mh h1{font-size:16px}body.mo .mjl{gap:var(--s1)}body.mo #s-map .fc .s{letter-spacing:-.06em}}
+/* 6. 320보다 좁을 때(글자를 크게 키운 휴대폰): 탭 줄과 기호 설명을 여러 줄로. 200% 안팎에서는 맨 윗줄도 두 줄로 */
+@media(max-width:319px){
+ body.mo #tabs{flex-wrap:wrap;height:auto;gap:0 var(--s3)}body.mo #tabs>button{flex:none;height:40px}
+ body.mo .legend li{grid-column:1/-1!important;white-space:normal}
+}
+@media(max-width:300px){body.mo #top,body.mo #mh{flex-wrap:wrap}body.mo #menu{flex-wrap:wrap;gap:0 var(--s2)}}
+
+/* 701~800: 옆에 띄우면 화면의 절반이 넘어 누른 과목을 덮는다. 아래에서 띄운다 */
+@media(min-width:701px) and (max-width:800px){body.pc.float #side,body.pc.float.lft #side{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:min(46vh,400px);border:0;border-top:2px solid var(--ink);box-shadow:0 -16px 32px -16px rgba(20,50,48,.35)}body.pc.float{padding-bottom:min(46vh,400px)}}
+
+/* 내려가도 탭(과 전공 이름)이 따라온다. 학년·학기 머리는 그 아래(--nav)에 멈춘다. 낮은 창은 위 메뉴를 두고 탭만 따라온다 */
+html:not(.pr) body.pc:not([data-page=home]){--nav:100px}
+html:not(.pr) body.pc #tabs{position:sticky;top:56px;z-index:29;background:var(--hffffff,var(--hffffff))}
+html:not(.pr) body.pc #tabs .tmj{display:none;margin-left:auto;align-self:center;font-weight:600;color:var(--major);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(.pr) body.pc #tabs.stuck .tmj{display:block}
+/* 높이가 낮은 창: 첫 화면에 과목이 보이도록 기호 설명을 가로로 펴고 머리를 줄인다 */
+@media(max-height:700px){html:not(.pr) body.pc .legend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4)}html:not(.pr) body.pc #lgd{padding-bottom:var(--s2)}html:not(.pr) body.pc #mh{padding-top:var(--s2);padding-bottom:var(--s1)}html:not(.pr) body.pc #mh h1{font-size:24px}html:not(.pr) body.pc #stage{padding-top:var(--s2)}}
+@media(max-height:500px){html:not(.pr) body.pc:not([data-page=home]){--nav:40px}html:not(.pr) body.pc #top{height:44px}html:not(.pr) body.pc #tabs{top:0}html:not(.pr) body.pc #tabs button{min-height:40px}html:not(.pr) body.pc #mh{padding-top:var(--s1)}html:not(.pr) body.pc #mh h1{font-size:22px}html:not(.pr) body.pc .drop{max-height:calc(100vh - 44px)}html:not(.pr) body.pc[data-v=map]:not([data-page=home]){--nav:0px}html:not(.pr) body.pc[data-v=map] #tabs{position:relative}}/* 낮은 창의 로드맵은 학년·학기 줄만 붙인다 (둘 다 붙으면 화면의 4분의 1) */
+
+html :is(.dc,.fc).req{--c0:var(--RF);--f:var(--RT);--k0:var(--RE);--kl:var(--RL)}html :is(.dc,.fc).sel{--c0:var(--SF);--f:var(--ST);--k0:var(--SE);--kl:var(--SL)}html :is(.dc,.fc).gen{--c0:var(--GF);--f:var(--GT);--k0:var(--GE);--kl:var(--GL)}
+html .fc.qA{--c0:var(--AF);--f:var(--AT);--k0:var(--AE);--kl:var(--AL)}html .fc.qB{--c0:var(--BF);--f:var(--BT);--k0:var(--BE);--kl:var(--BL)}
+html :is(.dc,.fc):not(.off,.eg) .nm{color:var(--f)}html .dc:not(.off),html .fc:not(.off,.eg,.many) .l,html .fc.many .l .q{background:var(--U)}
+html :is(.off.req,.off.req .nm){color:var(--RI)!important}html :is(.off.sel,.off.sel .nm){color:var(--SI)!important}html :is(.off.gen,.off.gen .nm){color:var(--GI)!important}html .fc.off{background:var(--hffffff)}html .fc.off .nm{background:none}
+html .fc .cs{color:var(--h14264f)}html .fc.eg{color:var(--GI)}html .fc.eg li{color:var(--GT)}
+html .mo .fc:not(.off,.eg,.many){box-shadow:inset 0 0 0 1px var(--k0)}
+html .bx.req{background:var(--RF);box-shadow:inset 0 0 0 1.5px var(--RL)}html .bx.sel{background:var(--SF);box-shadow:inset 0 0 0 1.5px var(--SL)}html .bx.gen{background:var(--GF);box-shadow:inset 0 0 0 1.5px var(--GL)}
+html .bx.teach{background:var(--hdff5e6);box-shadow:inset 0 0 0 1.5px var(--h4fae74)}html .bx.ta{background:var(--AF);box-shadow:inset 0 0 0 1.5px var(--AL)}html .bx.tb{background:var(--BF);box-shadow:inset 0 0 0 1.5px var(--BL)}html .bx.rec{background:linear-gradient(225deg,var(--N) 34%,var(--RF) 35%);box-shadow:inset 0 0 0 1px var(--RL)}html .bx.many{background:var(--SF);box-shadow:inset 0 0 0 var(--rb) var(--req)}
+html .c.bx{box-shadow:none}html .c.bx li{border-color:var(--GE);color:var(--GT)}
+@property --sw{syntax:"<length>";inherits:true;initial-value:3px}@media screen and (prefers-color-scheme:dark){
+html:not([data-theme=light]) :is(.dc,.fc).teach{--c0:var(--U);--f:var(--RT);--k0:var(--U);--kl:#a3dc63}html:not([data-theme=light]) .bx.teach{--b:#a3dc63}
+html:not([data-theme=light]){--sw:clamp(4px,1.5px + 2.2%,5px);--rg:var(--rb)}html:not([data-theme=light]) body.mo{--sw:3px;--rg:var(--ra);transition:--sw .25s}html:not([data-theme=light]) body.mo[data-z="1"]{--sw:4px;--rg:var(--rb)}html:not([data-theme=light]) body.mo[data-z="2"]{--sw:5px;--rg:var(--rb)}
+html:not([data-theme=light]) :is(.dc,.fc):not(.off,.eg),html:not([data-theme=light]) .fc:not(.off,.eg) .l{background:linear-gradient(90deg,var(--kl) var(--w2,var(--sw)),transparent var(--w2,var(--sw))) var(--c0)!important}html:not([data-theme=light]) .many{--w2:calc(var(--sw) + var(--rg))}
+html:not([data-theme=light]) .dc:not(.off) .nm,html:not([data-theme=light]) .fc:not(.off,.eg) .nm,html:not([data-theme=light]) .fc.many .l .q{background:none!important}
+html:not([data-theme=light]) :is(.dc,.fc):not(.many,.off,.eg),html:not([data-theme=light]) .fc:not(.many,.off,.eg) .l,html:not([data-theme=light]) .dc:not(.many,.off) .in::after{box-shadow:none!important}html:not([data-theme=light]) :is(.dc,.fc).many:not(.off),html:not([data-theme=light]) .fc.many:not(.off) .l{box-shadow:inset 0 0 0 var(--rg) var(--RL)!important}
+html:not([data-theme=light]) .dc.many .in{padding:0}html:not([data-theme=light]) .dc:not(.off) :is(.nm,.q){padding-left:10px}html:not([data-theme=light]) .dc.many:not(.off) :is(.nm,.q){padding-left:11px}html:not([data-theme=light]) .dc:not(.off) .nm{padding-top:6px;padding-bottom:0}html:not([data-theme=light]) .dc:not(.off) .q{padding-top:2px}
+html:not([data-theme=light]) .fc:not(.off,.eg) .s{padding:0 1.5px 0 4.5px}html:not([data-theme=light]) .fc.many:not(.off) .s{padding:0 2px 0 5.5px}html:not([data-theme=light]) .fc:not(.off,.eg) .m{padding-left:6px;padding-right:2px}html:not([data-theme=light]) .fc.many:not(.off) .m{padding-left:7px;padding-right:2.5px}html:not([data-theme=light]) .fc:not(.off) .l :is(.nm,.q){padding-left:10px}html:not([data-theme=light]) .fc.many:not(.off) .l :is(.nm,.q){padding-left:11.5px}
+html:not([data-theme=light]) .c.bx li{background:linear-gradient(90deg,var(--GL) var(--sw),transparent var(--sw)) var(--GF);border:0;padding:2px var(--in) 2px 11px}html:not([data-theme=light]) .fc.eg li{background:linear-gradient(90deg,var(--GL) 3px,transparent 3px) var(--GF);padding-left:8px}
+html:not([data-theme=light]) .bx:is(.req,.sel,.gen,.teach,.ta,.tb,.many,.rec){background:linear-gradient(90deg,var(--b) 6px,transparent 6px) var(--RF);box-shadow:none}html:not([data-theme=light]) .bx.req{--b:var(--RL)}html:not([data-theme=light]) .bx.sel{--b:var(--SL)}html:not([data-theme=light]) .bx.gen{--b:var(--GL)}html:not([data-theme=light]) .bx.ta{--b:var(--AL)}html:not([data-theme=light]) .bx.tb{--b:var(--BL)}
+html:not([data-theme=light]) .bx.many{--b:var(--SL);box-shadow:inset 0 0 0 var(--rb) var(--RL)}html:not([data-theme=light]) .bx.rec{background:linear-gradient(225deg,var(--N) 30%,transparent 31%),linear-gradient(90deg,var(--RL) 6px,transparent 6px) var(--RF)}
+}@media screen{
+html[data-theme=dark] :is(.dc,.fc).teach{--c0:var(--U);--f:var(--RT);--k0:var(--U);--kl:#a3dc63}html[data-theme=dark] .bx.teach{--b:#a3dc63}
+html[data-theme=dark]{--sw:clamp(4px,1.5px + 2.2%,5px);--rg:var(--rb)}html[data-theme=dark] body.mo{--sw:3px;--rg:var(--ra);transition:--sw .25s}html[data-theme=dark] body.mo[data-z="1"]{--sw:4px;--rg:var(--rb)}html[data-theme=dark] body.mo[data-z="2"]{--sw:5px;--rg:var(--rb)}
+html[data-theme=dark] :is(.dc,.fc):not(.off,.eg),html[data-theme=dark] .fc:not(.off,.eg) .l{background:linear-gradient(90deg,var(--kl) var(--w2,var(--sw)),transparent var(--w2,var(--sw))) var(--c0)!important}html[data-theme=dark] .many{--w2:calc(var(--sw) + var(--rg))}
+html[data-theme=dark] .dc:not(.off) .nm,html[data-theme=dark] .fc:not(.off,.eg) .nm,html[data-theme=dark] .fc.many .l .q{background:none!important}
+html[data-theme=dark] :is(.dc,.fc):not(.many,.off,.eg),html[data-theme=dark] .fc:not(.many,.off,.eg) .l,html[data-theme=dark] .dc:not(.many,.off) .in::after{box-shadow:none!important}html[data-theme=dark] :is(.dc,.fc).many:not(.off),html[data-theme=dark] .fc.many:not(.off) .l{box-shadow:inset 0 0 0 var(--rg) var(--RL)!important}
+html[data-theme=dark] .dc.many .in{padding:0}html[data-theme=dark] .dc:not(.off) :is(.nm,.q){padding-left:10px}html[data-theme=dark] .dc.many:not(.off) :is(.nm,.q){padding-left:11px}html[data-theme=dark] .dc:not(.off) .nm{padding-top:6px;padding-bottom:0}html[data-theme=dark] .dc:not(.off) .q{padding-top:2px}
+html[data-theme=dark] .fc:not(.off,.eg) .s{padding:0 1.5px 0 4.5px}html[data-theme=dark] .fc.many:not(.off) .s{padding:0 2px 0 5.5px}html[data-theme=dark] .fc:not(.off,.eg) .m{padding-left:6px;padding-right:2px}html[data-theme=dark] .fc.many:not(.off) .m{padding-left:7px;padding-right:2.5px}html[data-theme=dark] .fc:not(.off) .l :is(.nm,.q){padding-left:10px}html[data-theme=dark] .fc.many:not(.off) .l :is(.nm,.q){padding-left:11.5px}
+html[data-theme=dark] .c.bx li{background:linear-gradient(90deg,var(--GL) var(--sw),transparent var(--sw)) var(--GF);border:0;padding:2px var(--in) 2px 11px}html[data-theme=dark] .fc.eg li{background:linear-gradient(90deg,var(--GL) 3px,transparent 3px) var(--GF);padding-left:8px}
+html[data-theme=dark] .bx:is(.req,.sel,.gen,.teach,.ta,.tb,.many,.rec){background:linear-gradient(90deg,var(--b) 6px,transparent 6px) var(--RF);box-shadow:none}html[data-theme=dark] .bx.req{--b:var(--RL)}html[data-theme=dark] .bx.sel{--b:var(--SL)}html[data-theme=dark] .bx.gen{--b:var(--GL)}html[data-theme=dark] .bx.ta{--b:var(--AL)}html[data-theme=dark] .bx.tb{--b:var(--BL)}
+html[data-theme=dark] .bx.many{--b:var(--SL);box-shadow:inset 0 0 0 var(--rb) var(--RL)}html[data-theme=dark] .bx.rec{background:linear-gradient(225deg,var(--N) 30%,transparent 31%),linear-gradient(90deg,var(--RL) 6px,transparent 6px) var(--RF)}
+}html:root{--m04864c:#009051;--mc74b4a:#e56764;--m0877ca:#0092fb;--m038284:#009193;--m941100:#941100;--m005493:#005493;--mad6200:#d67700;--m7a7900:#929000;--m942193:#942193;--m488304:#4f8f00;--m531b93:#531b93;--m945200:#945200;--m011993:#011993;--m9437ff:#9437ff;--me42100:#ff2600;--m002060:#002060;--l04864c:#009051;--lc74b4a:#ff7e79;--l0877ca:#0096ff;--l038284:#009193;--l941100:#941100;--l005493:#005493;--lad6200:#ff9300;--l7a7900:#929000;--l942193:#942193;--l488304:#4f8f00;--l531b93:#531b93;--l945200:#945200;--l011993:#011993;--l9437ff:#9437ff;--le42100:#ff2600;--l002060:#002060;}@media screen and (prefers-color-scheme:dark){html:root:not([data-theme=light]){--m04864c:#009051;--mc74b4a:#ff7e79;--m0877ca:#0096ff;--m038284:#009193;--m941100:#d2533f;--m005493:#397fc1;--mad6200:#ff9300;--m7a7900:#929000;--m942193:#be4ebc;--m488304:#4f8f00;--m531b93:#9163dc;--m945200:#b06c2a;--m011993:#4275ef;--m9437ff:#9437ff;--me42100:#ff2600;--m002060:#537cc4;--l04864c:#009051;--lc74b4a:#ff7e79;--l0877ca:#0096ff;--l038284:#009193;--l941100:#d2533f;--l005493:#397fc1;--lad6200:#ff9300;--l7a7900:#929000;--l942193:#be4ebc;--l488304:#4f8f00;--l531b93:#9163dc;--l945200:#b06c2a;--l011993:#4275ef;--l9437ff:#9437ff;--le42100:#ff2600;--l002060:#537cc4;}}@media screen{html:root[data-theme=dark]{--m04864c:#009051;--mc74b4a:#ff7e79;--m0877ca:#0096ff;--m038284:#009193;--m941100:#d2533f;--m005493:#397fc1;--mad6200:#ff9300;--m7a7900:#929000;--m942193:#be4ebc;--m488304:#4f8f00;--m531b93:#9163dc;--m945200:#b06c2a;--m011993:#4275ef;--m9437ff:#9437ff;--me42100:#ff2600;--m002060:#537cc4;--l04864c:#009051;--lc74b4a:#ff7e79;--l0877ca:#0096ff;--l038284:#009193;--l941100:#d2533f;--l005493:#397fc1;--lad6200:#ff9300;--l7a7900:#929000;--l942193:#be4ebc;--l488304:#4f8f00;--l531b93:#9163dc;--l945200:#b06c2a;--l011993:#4275ef;--l9437ff:#9437ff;--le42100:#ff2600;--l002060:#537cc4;}}
+html{--mjc:var(--major)}html body{--major:var(--ink)!important;--green:var(--ink)}
+html :is(#mh h1,.mjl,.yr,.yb b,.dh.y b,.E .ey b){color:var(--mjc)}html :is(.yr,.yb,.dh.y,.dh:not(.y),.E .ey::before,.fy,.goal6,.bd.y1){border-color:var(--mjl,var(--mjc))}
+html:root:root{--hb45309:#1c2b2a;--h7a3db8:#707a7a;--h007a87:#475253;}@media screen and (prefers-color-scheme:dark){html:root:root:not([data-theme=light]){--hb45309:#e9eef7;--h7a3db8:#808693;--h007a87:#b1b7c5;}}@media screen{html:root:root[data-theme=dark]{--hb45309:#e9eef7;--h7a3db8:#808693;--h007a87:#b1b7c5;}}html:root:root{--h2c5150:#005750}@media screen and (prefers-color-scheme:dark){html:root:root:not([data-theme=light]){--h2c5150:#78c2bb}}@media screen{html:root:root[data-theme=dark]{--h2c5150:#78c2bb}}
+
+:root{--tt:"Roadmap Title","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--tx:"Roadmap Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html:is([data-font="3"],[data-font="4"]){--tx:"Roadmap Sans P","Apple SD Gothic Neo","Malgun Gothic",sans-serif}html:is([data-font="2"],[data-font="3"]){--tt:var(--tx);--tw:600}
+@font-face{font-family:"Roadmap Air";src:url(fonts/bk-air.woff2) format("woff2");font-weight:400 600;font-display:swap}@font-face{font-family:"Roadmap Pro";src:url(fonts/bk-pro.woff2) format("woff2");font-weight:400 600;font-display:swap}@font-face{font-family:"Roadmap Body";src:url(fonts/bk-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Roadmap Body";src:url(fonts/bk-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@media(max-width:350px){html:is([data-font="5"],[data-font="6"],[data-font="8"]) #mh h1{font-size:15px;letter-spacing:-.03em}}
+html:is([data-font="5"],[data-font="6"],[data-font="8"]){--tt:"Roadmap Pro","Roadmap Body",sans-serif;--tx:"Roadmap Body","Apple SD Gothic Neo","Malgun Gothic",sans-serif}html[data-font="7"]{--tt:"Roadmap Pro","Roadmap Sans P",sans-serif;--tx:"Roadmap Sans P","Apple SD Gothic Neo",sans-serif}
+html[data-font="8"] :is(.dc .nm,.fc :is(.s,.m,.nm),.c.bx li,.fc.eg li,.fc.eg em){-webkit-text-stroke:.35px currentColor;paint-order:stroke fill}html[data-font="8"] .fc .s{-webkit-text-stroke-width:.3px}html[data-font="8"] :is(.dc,.fc) :is(.e,.en,.te){-webkit-text-stroke:0}
+html:is([data-font="5"],[data-font="8"]) :is(.dc .nm,.fc :is(.s,.m,.nm),.c.bx li,.fc.eg li,.fc.eg em){font-family:"Roadmap Air","Roadmap Body",sans-serif!important;font-weight:400!important;letter-spacing:0!important}
+html:is([data-font="2"],[data-font="3"]) :is(#mh h1,.brand,.big b,.yr){letter-spacing:-.03em}
