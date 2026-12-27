@@ -2,25 +2,19 @@ document.addEventListener('click', e => {
   if (!e.target.closest('[data-jd]')) return;
   const to = [...document.querySelectorAll('.ydiff')].find(x => x.offsetParent); if (!to) return;
   if (window.GLIDE) GLIDE(to.getBoundingClientRect().top - 60);
-  else to.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+  else MT(scrollY + to.getBoundingClientRect().top - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0) - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0));
 });
 const barName = (n, v) => `${n}: 전공 ${v.n}학점 이상` + Object.entries({ gen: '교양', req: '전공필수', sel: '전공선택', etc: '일반선택 등' }).filter(([k]) => v.leg[k] != null).map(([k, t]) => `, ${t} ${v.leg[k]}`).join('');
-const count = (el, to, move) => {
-  cancelAnimationFrame(el.raf); const from = +el.textContent;
-  if (!move || typeof to !== 'number' || !Number.isFinite(from) || from === to) { el.textContent = to; return; }
-  let t0; const f = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 220); el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) el.raf = requestAnimationFrame(f); };
-  el.raf = requestAnimationFrame(f);
-};
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-mul], [data-mul2]'); if (!b) return;
-  const id = 'mul' in b.dataset ? 'mul' : 'mul2', i = +b.dataset[id], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const id = 'mul' in b.dataset ? 'mul' : 'mul2', i = +b.dataset[id];
   if (id === 'mul2') window.SETMUL2(i);   // mul은 content.js가 기억한다
   document.querySelectorAll(`[data-${id}]`).forEach(x => {
     const hit = +x.dataset[id] === i; x.setAttribute('aria-pressed', hit); if (!hit) return;
-    const box = x.closest('.ysw'), [name, v] = JSON.parse(box.dataset.v)[i], move = !still && !!box.offsetParent, bar = box.querySelector('.bar1:not(.k)');
-    count(box.querySelector('.mj .nm'), v.n, move); bar.setAttribute('aria-label', barName(name, v));
+    const box = x.closest('.ysw'), [name, v] = JSON.parse(box.dataset.v)[i], bar = box.querySelector('.bar1:not(.k)');
+    box.querySelector('.mj .nm').textContent = v.n; bar.setAttribute('aria-label', barName(name, v));
     for (const s of bar.children) s.style.flexGrow = v.seg[s.className] || 0;
-    for (const li of box.querySelectorAll('[data-li]')) { const n = v.leg[li.dataset.li]; li.classList.toggle('off', n == null); li.classList.toggle('plain', !!v.seg.one); if (n != null) count(li.querySelector('b'), n, move); }
+    for (const li of box.querySelectorAll('[data-li]')) { const n = v.leg[li.dataset.li]; li.classList.toggle('off', n == null); li.classList.toggle('plain', !!v.seg.one); if (n != null) li.querySelector('b').textContent = n; }
     box.querySelectorAll('.swt > div').forEach((d, n) => d.classList.toggle('off', n !== i));
   });
 });

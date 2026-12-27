@@ -82,7 +82,7 @@ window.MF = 0;
   addEventListener('pagehide', () => { try { history.scrollRestoration = 'auto'; } catch {} });
 })();
 (() => {
-  const still = matchMedia('(prefers-reduced-motion:reduce)'), GROUP = '#tabs, .tg2, .path, .seg, #rqs', T = { duration: 160, easing: 'cubic-bezier(.2,.7,.2,1)' };
+  const still = matchMedia('(prefers-reduced-motion:reduce)'), GROUP = '#tabs, .tg2, .path, .seg, #rqs', T = { duration: 100, easing: 'cubic-bezier(.2,.7,.2,1)' };
   const on = g => g && g.querySelector(':scope > button[aria-pressed=true]');
   addEventListener('click', e => {
     const b = e.target instanceof Element && e.target.closest('button, #cards [data-i], #cards [data-s], .dps a'); if (!b || b.disabled) return;
@@ -116,7 +116,7 @@ window.MF = 0;
     stop(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) { scrollBy({ top: d, behavior: 'instant' }); window.PEND && PEND(); return; }
     const a = scrollY; let t0 = 0;
     push = window.PEND; window.PEND = 0;
-    const f = n => { t0 = t0 || n; const k = Math.min(1, (n - t0) / 220); to(a + d * (1 - (1 - k) ** 3)); if (k < 1) raf = requestAnimationFrame(f); else { raf = 0; flush(); } };
+    const f = n => { t0 = t0 || n; const k = Math.min(1, (n - t0) / 140); to(a + d * (1 - (1 - k) ** 3)); if (k < 1) raf = requestAnimationFrame(f); else { raf = 0; flush(); } };
     raf = requestAnimationFrame(f);
   };
   addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { y = scrollY; }, 90); }, { passive: true });
@@ -180,7 +180,7 @@ const MV = {
     A.push(e.animate([{ offset: 0, transform: K[0].transform }, ...K], { duration: T + MV.L, fill: 'both' })); }
 };
 window.FOLD = (() => {
-  let Q = null; const T = 180, C4 = [.25, .3, .2, 1], E = `cubic-bezier(${C4})`, OUT = [[0, 1], [.45, 0], [1, 0]], IN = [[0, 0], [.5, 0], [1, 1]];
+  let Q = null; const T = 140, C4 = [.25, .3, .2, 1], E = `cubic-bezier(${C4})`, OUT = [[0, 1], [.45, 0], [1, 0]], IN = [[0, 0], [.5, 0], [1, 1]];
   const pts = d => { const t = d.match(/[MLHQ][^MLHQ]+/g), o = []; t.forEach((q, i) => { const v = q.slice(1).trim().split(/[ ,]+/).map(Number); if (q[0] === 'H') o.push([v[0], o[o.length - 1][1]]); else if (q[0] !== 'L' || !t[i + 1] || t[i + 1][0] !== 'Q') o.push([v[0], v[1]]); }); return o; };
   const read = s => new Map([...s.querySelectorAll('[data-l]')].map(e => [e.dataset.l, { e, p: e.tagName === 'path' ? pts(e.getAttribute('d')) : [e.getAttribute('transform').match(/-?[\d.]+/g).map(Number)] }]));
   const set = z => { const X = CX6, F6 = X.F6; F6.fold[z] = !F6.fold[z]; X.setF(); if (F6.tz) X.G7.u = -1; X.layF(); };
@@ -242,7 +242,7 @@ window.FOLD = (() => {
   };
 })();
 window.ZOOM = (() => {
-  let Z = null; const T = 220, C4 = [.25, .3, .2, 1], E = `cubic-bezier(${C4})`;
+  let Z = null; const T = 140, C4 = [.25, .3, .2, 1], E = `cubic-bezier(${C4})`;
   document.addEventListener('click', e => { if (Z && e.target.closest?.('#cards')) { e.stopPropagation(); e.preventDefault(); } }, true);   // 움직이는 동안 로드맵은 눌리지 않는다
   const end = () => {
     const X = CX6, F6 = X.F6, q = Z; Z = null; if (!q) return; const same = X.G7 === q.g, to = q.back ? q.from : q.to; let nx = q.next;

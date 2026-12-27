@@ -325,7 +325,16 @@ html body .legend .bx.tz{background:var(--tzf)!important;box-shadow:none!importa
 body.mo[data-page=hrd] .legend :is(.k-te,.k-tz){grid-column:1/-1}
 
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
+
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.14s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+
+@keyframes vto{40%,to{opacity:0}}@keyframes vti{from,35%{opacity:0}}
+::view-transition-old(mh0),::view-transition-old(lgd0),::view-transition-old(map0){animation-name:vto;animation-timing-function:linear}::view-transition-new(mh0),::view-transition-new(lgd0),::view-transition-new(map0){animation-name:vti;animation-timing-function:linear}
+::view-transition-old(top0),::view-transition-old(tabs0){animation:none;opacity:0}::view-transition-new(top0),::view-transition-new(tabs0){animation:none}
+html body :is(.c,.p,.b,.dc,.sm button svg,#say),html body.mo.mo{transition-duration:.08s!important}
+html body.pc :is(#side,.drop.open){animation-duration:.08s!important}
+html body :is(.segG,#sm6,.bz svg){transition-duration:.14s!important;transition-timing-function:cubic-bezier(.2,.7,.2,1)!important}
+html body .ysw .bar1 i{transition-duration:.1s!important}
 
 
 html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - 1440px)/2 + var(--side)));padding-right:max(var(--side),calc((100% - 1440px)/2 + var(--side)))}
