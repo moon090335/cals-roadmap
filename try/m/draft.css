@@ -308,6 +308,7 @@ body.mo .pkr .pkt{display:flex;align-items:center;justify-content:space-between;
 body.mo .pkr .pkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px}body.mo .pkr section{margin-bottom:8px}body.mo .pkr :is(a,.pky button){min-height:42px;padding:0 8px;font-size:15px;letter-spacing:-.03em}body.mo .pkr h3{padding:0 8px}
 
 @media(max-height:600px){body.mo .pkr :is(a,.pky button){min-height:38px}}
+@media(max-height:440px){body.pc .pkr{padding:8px 10px 2px}body.pc .pkr section{margin-bottom:4px}body.pc .pkr h3{font-size:12px!important;margin:0}body.pc .pkr a{min-height:29px;font-size:15px}}   
 @media(prefers-reduced-motion:no-preference){.pkr,.pkr::backdrop{animation:pkf var(--du) linear}body.mo .pkr{animation:pku var(--dy) var(--de)}@keyframes pkf{from{opacity:0}}@keyframes pku{from{opacity:0;transform:translateY(24px)}}}
 @media print{.pkr,.pkd{display:none!important}}
 

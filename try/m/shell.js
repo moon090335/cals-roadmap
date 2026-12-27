@@ -19,7 +19,7 @@
   };
   let VT = null, vtAt = 0;
   const cut = () => { if (VT) { vtAt = performance.now(); try { VT.skipTransition(); } catch {} } }; ['touchstart', 'pointerdown', 'mousedown'].forEach(k => addEventListener(k, cut, { capture: true, passive: true }));
-  addEventListener('click', e => { if (e.target !== document.documentElement || !e.isTrusted || performance.now() - vtAt > 900) return; const t = document.elementFromPoint(e.clientX, e.clientY); if (t && t !== e.target) { e.stopImmediatePropagation(); (t.closest('a,button,label,summary,[data-i]') || t).click(); } }, true);
+  addEventListener('click', e => { if (e.target !== document.documentElement || !e.isTrusted || performance.now() - vtAt > 900) return; const t = document.elementFromPoint(e.clientX, e.clientY); if (t && t !== e.target) { e.stopImmediatePropagation(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, detail: 1 })); } }, true);
   const bar = now => {   // now: 탭 이름이 통째로 옮겨 갔으면 밑줄도 미끄러지지 않고 함께 옮긴다
     const T = $('tabs'), b = T && T.querySelector(':scope > [data-t][aria-pressed=true]'); if (!b || !b.offsetWidth) return; let l = T.querySelector(':scope > .ln'); const first = !l;
     if (first) { l = document.createElement('i'); l.className = 'ln'; l.setAttribute('aria-hidden', 'true'); l.style.transition = 'none'; T.append(l); new ResizeObserver(() => { l.style.transition = 'none'; bar(); l.offsetWidth; l.style.transition = ''; }).observe(T); }
@@ -228,6 +228,8 @@
     if (!window.HTMLDialogElement?.prototype.showModal) return;
     let P = null, by = null, kb = 0; const btn = [], unf = b => { if (kb) return b.focus({ preventScroll: true }); const a = document.activeElement; if (a && a !== B) a.blur(); };   // 손이나 마우스로 열었으면 초점을 돌려주지 않는다. 사파리는 돌려준 단추에 두꺼운 테두리를 그린다 (2026-12-28)
     const close = () => { if (!P) return; const p = P, b = by; P = by = null;  p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); unf(b); };
+    let hit6 = null; const got = (x, y) => { if (x || y) hit6 = [x, y, performance.now()]; };
+    addEventListener('click', e => { if (!hit6 || !e.isTrusted || P) return; const [x, y, t] = hit6; if (performance.now() - t > 500) return void (hit6 = null); if (Math.hypot(e.clientX - x, e.clientY - y) < 28) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     const quit = () => { turnN++; close(); };   // 고르고 기다리는 동안 그만두면 전공도 바꾸지 않는다
     const suffix = () => B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '');
     const open = (k, b, key) => {
@@ -240,22 +242,22 @@
       const c = d.querySelector('[aria-current]'); (key ? c : d).focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });   // 자판으로 열었을 때만 고른 줄에 테두리를 보인다
       d.addEventListener('close', () => { if (P === d) close(); }); d.addEventListener('cancel', e => { e.preventDefault(); quit(); });
       let tp = null; d.addEventListener('touchstart', e => { const t = e.touches[0]; tp = e.touches.length === 1 && e.target.closest('.pkg a') ? [t.clientX, t.clientY] : null; }, { passive: true });
-      d.addEventListener('touchend', e => { const t = e.changedTouches[0], a = e.target.closest('.pkg a'); if (tp && a && Math.hypot(t.clientX - tp[0], t.clientY - tp[1]) < 10 && e.cancelable) { e.preventDefault(); a.click(); } tp = null; });
+      d.addEventListener('touchend', e => { const t = e.changedTouches[0], a = e.target.closest('.pkg a'); if (tp && a && Math.hypot(t.clientX - tp[0], t.clientY - tp[1]) < 10 && e.cancelable) { e.preventDefault(); got(t.clientX, t.clientY); a.click(); } tp = null; });
       d.addEventListener('touchmove', e => { if (e.target === d || d.scrollHeight <= d.clientHeight + 1) e.preventDefault(); }, { passive: false });
       d.addEventListener('click', e => {
         if (d.dataset.out) return e.preventDefault();   // 이미 걷히는 중
         if (e.target.closest('[data-pkx]')) return quit(); const q = e.target.closest('a, .pky button');
         if (!q) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) quit(); return; }   // 창 바깥
-        const on = q.hasAttribute('aria-current');
+        got(e.clientX, e.clientY); const on = q.dataset.y != null ? +q.dataset.y === api.st.ci : q.getAttribute('href').split('.')[0] === api.D.id;
         const mark = () => { d.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); q.setAttribute('aria-current', 'true'); };
-        const loose6 = () => { const b = by; P = by = null; d.close(); d.inert = true; d.style.cssText += ';z-index:90;pointer-events:none;animation:none'; d.show(); b.setAttribute('aria-expanded', 'false'); unf(b); };
+        const loose6 = () => { const b = by; P = by = null; d.close(); d.setAttribute('aria-hidden', 'true'); d.style.cssText += ';z-index:90;animation:none';   /* 아직 덮고 있는 자리를 또 누른 것(빠르게 두 번 누름)은 뒤의 과목으로 넘기지 않는다 */ d.show(); b.setAttribute('aria-expanded', 'false'); unf(b); };
         const leave = ok => { if (P !== d || !ok || d.dataset.out) return; d.dataset.out = 1; if (calm.matches) return close(); requestAnimationFrame(() => requestAnimationFrame(() => { if (P !== d) return; loose6(); const end = () => { d.remove(); q6?.remove(); }; let q6 = null;
           if (PC) return d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.u, fill: 'forwards' }).finished.then(end, end);
           q6 = document.createElement('div'); q6.className = 'pkd'; q6.style.pointerEvents = 'none'; B.append(q6); d.classList.add('go'); q6.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' });
           d.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 340, easing: 'cubic-bezier(.3,.3,.2,1)', fill: 'forwards' }).finished.then(end, end); })); };
         if (q.dataset.y != null) { const s = $('yr'); if (on) return close(); if (PC) close(); else mark(); s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); if (!PC) leave(1); return; }
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (on) return quit(); mark(); swap(q.getAttribute('href').split('.')[0], q.href).then(leave); });
-      d.addEventListener('keydown', e => { const L = [...d.querySelectorAll('a, .pky button')], j = L.indexOf(document.activeElement), i = j < 0 ? L.findIndex(x => x.hasAttribute('aria-current')) : j, n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n != null) { e.preventDefault(); L[(n + L.length) % L.length].focus(); } });
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (on) return quit(); if (q.hasAttribute('aria-current')) return; mark(); swap(q.getAttribute('href').split('.')[0], q.href).then(leave); });
+      d.addEventListener('keydown', e => { const L = [...d.querySelectorAll('a, .pky button')], j = L.indexOf(document.activeElement), i = j < 0 ? L.findIndex(x => x.hasAttribute('aria-current')) : j, n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n != null) { e.preventDefault(); document.documentElement.classList.remove('ptr'); L[(n + L.length) % L.length].focus(); } });
     };
     for (const [k, t] of [['mj', '전공'], ['yr', '학번']]) {
       const s = $(k);
@@ -300,7 +302,7 @@
         if (s ? r.top < 150 || r.bottom > innerHeight - 8 : Math.abs(r.top - ANC.y) > 2) scrollTo({ top: scrollY + r.top - (s ? innerHeight / 2 : ANC.y), behavior: 'instant' }); };
       const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') { settle(); back(); } } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
       addEventListener('resize', () => { hold = performance.now() + 1500; if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); back(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
-    if (!PC) { let h = 0; new ResizeObserver(() => { const n = $('lgd').offsetHeight, X = window.CX6; if (!n || n === h) return; h = n; if (B.dataset.v === 'map' && X?.G7 && !X.F6.z && !X.F6.tz) { X.setF(); X.layF(); X.headF(); } }).observe($('lgd')); }
+    if (!PC) { let h = 0; new ResizeObserver(() => { const n = $('lgd').offsetHeight, X = window.CX6; if (!n || n === h) return; h = n; if (B.dataset.v === 'map' && X?.G7 && !X.F6.z && !X.F6.tz) { X.setF(); X.layF(); X.headF(); } else if (window.AV6) AV6.w = 1; }).observe($('lgd')); }
     qs = location.search; start();
     if (rk) redo(a, rk); else carry(a);
     if (location.hash === '#course') { const i = a.C().findIndex(x => x.k === 'req' && a.R().links.some(l => l.a === x) && a.R().links.some(l => l.b === x)); if (i >= 0) setTimeout(() => a.pick(i), 300); }
