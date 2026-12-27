@@ -7,13 +7,27 @@
   const inside = v => MV.includes(v);   // 전공 이름과 탭이 보이는 화면
 
   const parse = () => { const h = location.hash.slice(1); if (/^rules/.test(h)) return ['rules', h.slice(6)]; if (h === 'about') return ['about']; if (!home && MV.includes(h)) return [h]; return [home ? 'home' : 'map']; };
+  const ORD = ['home', 'about', 'rules', 'map', 'req', 'crs'];
   const show = () => {
+    const v = parse()[0], old = B.dataset.v; bar();
+    if (!old || old === v || !document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { draw(); return bar(); }
+    const H = document.documentElement, c = ORD.indexOf(v) > ORD.indexOf(old) ? 'vt-r' : 'vt-l', L = MV.includes(v) && MV.includes(old) ? ['top', 'mh', 'tabs'] : ['top'], name = on => ['top', 'mh', 'tabs'].forEach(k => { const e = $(k); if (!e) return; const r = e.getBoundingClientRect(); e.style.viewTransitionName = on && L.includes(k) && r.width && r.bottom > 0 ? k + 0 : ''; });
+    H.classList.remove('vt-r', 'vt-l'); H.classList.add(c); name(1); const t = VT = document.startViewTransition(() => { name(0); draw(); bar(); name(1); });
+    t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (VT === t) { name(0); H.classList.remove(c); } });
+  };
+  let VT = null;
+  const bar = () => {
+    const T = $('tabs'), b = T && T.querySelector(':scope > [data-t][aria-pressed=true]'); if (!b || !b.offsetWidth) return; let l = T.querySelector(':scope > .ln'); const first = !l;
+    if (first) { l = document.createElement('i'); l.className = 'ln'; l.setAttribute('aria-hidden', 'true'); l.style.transition = 'none'; T.append(l); new ResizeObserver(() => { l.style.transition = 'none'; bar(); l.offsetWidth; l.style.transition = ''; }).observe(T); }
+    l.style.left = b.offsetLeft + 'px'; l.style.width = b.offsetWidth + 'px'; l.style.top = b.offsetTop + b.offsetHeight - l.offsetHeight + 'px'; if (first) { l.offsetWidth; l.style.transition = ''; }
+  };
+  const draw = () => {
     let [v, k] = parse(); if (k && !C.ruleOf(k)) { k = ''; try { history.replaceState(history.state, '', '#rules'); } catch {} }   // 없는 규정 주소면 규정 목록이나 첫 규정
     const old = B.dataset.v, k0 = B.dataset.k || '', inM = MV.includes(v), top = fresh === location.hash; fresh = '';
     if (old === v && k0 === (k || '')) return scrollTo({ top: lastY, behavior: 'instant' });   // 주소 끝만 바뀌고 보던 화면이 그대로면 보던 높이 그대로 (#map은 그림의 이름이기도 해서 브라우저가 그리로 옮긴다)
     if (old) { pos[old + k0] = lastY; if (old === 'rules') op[k0] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open); }
     if (api && (api.st.sel || api.st.term) && (!PC || MV.includes(old) && old !== v)) api.shut();   // 다른 탭으로 가면 과목 칸을 닫는다
-    B.dataset.v = v; B.dataset.k = k || ''; if (old) { fadeIn(); if (inM && MV.includes(old) && old !== v) line(document.querySelector(`#tabs [data-t=${old}]`), document.querySelector(`#tabs [data-t=${v}]`)); }
+    B.dataset.v = v; B.dataset.k = k || '';
     if (inM || v === 'home') last = v;
     document.querySelectorAll('#menu [data-m]').forEach(a => a.toggleAttribute('data-on', a.dataset.m === (inside(v) || v === 'home' ? 'major' : v)));
     document.querySelectorAll('#menu .drop').forEach(d => d.classList.remove('open'));
@@ -25,6 +39,7 @@
     fit(); if (api && inM && (PC ? v === 'map' && old !== 'map' : !MV.includes(old))) api.render();   // 가려져 있던 동안 창 크기나 전공이 바뀌었을 수 있다
     const y = top ? 0 : pos[v + (k || '')]; if (v === 'rules' && !top && op[k || '']) document.querySelectorAll('#pane .ru details').forEach((d, i) => { d.open = !!op[k || ''][i]; });   // 규정에서 뒤로 오면 읽던 자리로
     scrollTo({ top: MV.includes(old) && inM && wide() ? scrollY : y || 0, behavior: 'instant' });
+    if (!PC && v === 'map') window.CX6?.headF?.();   // 떠 있는 학기 이름 줄을 지금 자리에 맞춘다 (숨어 있던 동안에는 자리를 잴 수 없다)
     if (y && inM && !wide() && scrollY < y - 1) { const stop = () => { go = 0; }; let go = 1, n = 0; addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('wheel', stop, { once: true, passive: true }); const f = () => { if (!go || B.dataset.v !== v) return; scrollTo({ top: y, behavior: 'instant' }); if (scrollY < y - 1 && ++n < 20) requestAnimationFrame(f); }; requestAnimationFrame(f); }
     lastY = scrollY;
   };
@@ -59,10 +74,8 @@
     if (calm.matches || document.hidden) { fn(); return settle(); }
     const at = () => new Map([...$('cards').querySelectorAll('[data-i]')].map(e => { const x = api.C()[e.dataset.i]; return [x.n + '|' + x.s, [e, e.getBoundingClientRect()]]; })), old = at(), seen = r => r.bottom > -80 && r.top < innerHeight + 80, go = (e, k, o) => FL.push(e.animate(k, { duration: T, easing: EZ, ...o }));
     FL.forEach(a => a.cancel()); FL = []; fn(); settle(); window.FL6 = performance.now() + T + 120;
-    for (const [k, [e, r]] of at()) { const o = old.get(k)?.[1]; if (!o || Math.hypot(o.left - r.left, o.top - r.top) > 240) { if (DUR.f) go(e, [{ opacity: 0 }, { opacity: 1 }]); }   // 새로 생긴 과목과 멀리 가는 과목은 바로 새 자리에
+    for (const [k, [e, r]] of at()) { const o = old.get(k)?.[1]; if (!o || Math.hypot(o.left - r.left, o.top - r.top) > 240) {}   // 새로 생긴 과목과 멀리 가는 과목은 바로 새 자리에
       else if ((seen(r) || seen(o)) && Math.abs(o.left - r.left) + Math.abs(o.top - r.top) > 2) go(e, [{ transform: `translate(${o.left - r.left}px,${o.top - r.top}px)` }, { transform: 'none' }]); }
-    if (DUR.f) $('cards').querySelectorAll('.pk,.tw,.bz,.bzt').forEach(e => go(e, [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { easing: 'linear' }));
-    if (DUR.f) go($('svg'), [{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { easing: 'linear' });   // DUR.f: 시험판에서 옛 방식(껐다 켜기)을 견줘 볼 때만. 방식을 정하면 지운다
     const me = FL; Promise.allSettled(me.map(a => a.finished)).then(() => { if (me === FL) { window.FL6 = 0; if (B.dataset.v === 'map') settle(); } });   // 자리를 다 잡은 뒤 한 번 더 맞춘다
   };
   const fit = () => { const m = $('s-map'); if (PC && m) m.classList.toggle('tight', m.clientWidth >= 940 && m.clientWidth < 1200); };
@@ -188,8 +201,8 @@
   };
   const picker = () => {
     if (!window.HTMLDialogElement?.prototype.showModal) return;
-    let P = null, by = null; const btn = [];
-    const close = () => { if (!P) return; const p = P, b = by; P = by = null; p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
+    let P = null, by = null, D = null; const btn = [];
+    const close = () => { if (!P) return; const p = P, b = by; P = by = null; D?.remove(); D = null; p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
     const suffix = () => B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '');
     const open = (k, b, key) => {
       close(); if (api.st.sel || api.st.term) api.shut();   // 창은 하나만: 과목 창이 열려 있으면 닫는다
@@ -205,8 +218,9 @@
         if (e.target.closest('[data-pkx]')) return close(); const q = e.target.closest('a, .pky button');
         if (!q) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); return; }   // 창 바깥
         const on = q.hasAttribute('aria-current');
-        if (q.dataset.y != null) { const s = $('yr'); close(); if (!on) { s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); } return; }
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const h = q.href; close(); if (!on) location.href = h; });
+        const mark = () => { d.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); q.setAttribute('aria-current', 'true'); if (!PC) { D = document.createElement('div'); D.className = 'pkd'; B.append(D); d.classList.add('go'); } };   // 걷힐 때 어두운 막을 따로 옅게 하려고 이때만 진짜 막(::backdrop)을 같은 색 판으로 바꾼다
+        if (q.dataset.y != null) { const s = $('yr'); if (on) return close(); if (PC) close(); else mark(); s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); return; }   // 휴대폰은 바뀐 뒤 turn이 창을 닫는다
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (on) return close(); mark(); location.href = q.href; });   // 창은 닫지 않는다. 새 전공 화면이 준비되면 이 화면과 함께 걷힌다 (먼저 닫으면 이전 전공이 0.13초쯤 다시 보여 세 번 끊겨 보였다)
       d.addEventListener('keydown', e => { const L = [...d.querySelectorAll('a, .pky button')], j = L.indexOf(document.activeElement), i = j < 0 ? L.findIndex(x => x.hasAttribute('aria-current')) : j, n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n != null) { e.preventDefault(); L[(n + L.length) % L.length].focus(); } });
     };
     for (const [k, t] of [['mj', '전공'], ['yr', '학번']]) {
@@ -215,7 +229,7 @@
       s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.parentElement.append(b); btn.push([b, s]);
       b.addEventListener('click', e => { e.preventDefault(); try { open(k, b, !e.detail); } catch (x) { console.error(x); document.querySelectorAll('.pkr').forEach(d => d.remove()); P = by = null; btn.forEach(([b, s]) => { b.remove(); s.removeAttribute('tabindex'); s.removeAttribute('aria-hidden'); }); } });
     }
-    addEventListener('resize', () => { if (PC) close(); }); addEventListener('hashchange', close); addEventListener('pageshow', close);
+    addEventListener('resize', () => { if (PC) close(); }); addEventListener('hashchange', close); addEventListener('pageshow', close); window.PKX = close;
   };
   window.READY = a => {
     api = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
@@ -268,22 +282,24 @@
   let mt = 0; const halt = () => { cancelAnimationFrame(mt); mt = 0; }; ['touchstart', 'wheel'].forEach(k => addEventListener(k, halt, { passive: true }));
   window.MT = y => { halt(); const a = scrollY, go = v => scrollTo({ top: v, behavior: 'instant' }); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return go(y); let t0 = 0; const f = t => { t0 = t0 || t - 16; const k = Math.min(1, (t - t0) / DUR.y); go(a + (y - a) * k * k * (3 - 2 * k)); mt = k < 1 ? requestAnimationFrame(f) : 0; }; mt = requestAnimationFrame(f); };
 
-  const morph = on => { if (on && scrollY > 120) on = 0;   // 내려 본 상태에서는 먼 거리를 미끄러지지 않게 그냥 바꾼다
-    const n = [['#top', 'top'], ['#tabs', 'tabs'], ['#mh', 'mh'], ['#lgd', 'lgd'], ['#map', 'map']];   // 학기 이름에 따로 이름을 붙이면 사파리에서 바뀌는 동안 일부가 사라진다. 로드맵과 한 덩어리로 옮긴다
-    for (const [q, k] of n) document.querySelectorAll(q).forEach((e, i) => { const r = on && e.getBoundingClientRect(); e.style.viewTransitionName = r && r.width && r.bottom > 0 && r.top < innerHeight ? k + i : ''; }); };
-  addEventListener('pageswap', e => { if (e.viewTransition && !home) morph(1); });
-  addEventListener('pagereveal', e => { if (e.viewTransition && !home) { morph(1); e.viewTransition.finished.finally(() => morph(0)); } });
-  addEventListener('pageshow', e => { if (e.persisted) morph(0); });
+  const morph = on => { const pk = !PC && document.querySelector('.pkr'); if (on && scrollY > 120 && !pk) on = 0;   // 내려 본 상태에서는 먼 거리를 미끄러지지 않게 그냥 바꾼다
+    const n = [['#top', 'top'], ['#tabs', 'tabs'], ['#mh', 'mh'], ['#lgd', 'lgd'], ['#map', 'map'], ['.pkd', 'dim'], ['.pkr', 'pick']];   // 학기 이름에 따로 이름을 붙이면 사파리에서 바뀌는 동안 일부가 사라진다. 로드맵과 한 덩어리로 옮긴다
+    for (const [q, k] of n) if (!(pk && /lgd|map/.test(k))) document.querySelectorAll(q).forEach((e, i) => { const r = on && e.getBoundingClientRect(); e.style.viewTransitionName = r && r.width && r.bottom > 0 && r.top < innerHeight ? k + i : ''; }); };
+  const only = () => { const t = $('top'), r = t.getBoundingClientRect(); if (r.bottom > 0) t.style.viewTransitionName = 'top0'; };
+  addEventListener('pageswap', e => { try { sessionStorage.setItem('from', B.dataset.page); } catch {} if (!e.viewTransition) return; if (home || /home\.html/.test(e.activation?.entry?.url || '')) only(); else morph(1); });
+  addEventListener('pagereveal', e => {
+    if (!e.viewTransition) return; let f = ''; try { f = sessionStorage.getItem('from') || ''; } catch {} const H = document.documentElement, c = home && f !== 'home' ? 'vt-out' : !home && f === 'home' ? 'vt-in' : '';
+    if (c) { H.classList.add(c); only(); } else if (!home) morph(1);
+    e.viewTransition.finished.finally(() => { morph(0); if (c) H.classList.remove(c); });
+  });
+  addEventListener('pageshow', e => { if (e.persisted) { morph(0); document.querySelectorAll('.dps a.go').forEach(a => a.classList.remove('go')); } });
+  if (home) document.addEventListener('click', e => { const a = e.target.closest('.dps a'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) a.classList.add('go'); });   // 누른 줄은 넘어갈 때까지 눌린 채로 둔다
 
   const turn = fn => {
-    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return fn();
+    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { window.PKX?.(); return fn(); }
     let ran = 0; const run = () => { if (!ran) { ran = 1; fn(); } }; morph(1); document.documentElement.classList.add('vty');
-    const t = document.startViewTransition(() => { morph(0); run(); morph(1); }); t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { run(); morph(0); document.documentElement.classList.remove('vty'); });
+    const t = document.startViewTransition(() => { morph(0); window.PKX?.(); run(); morph(1); }); t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { run(); morph(0); document.documentElement.classList.remove('vty'); });
   };
-  const line = (a, b) => { if (!PC || !a || !b || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(), c = getComputedStyle(b), h = parseFloat(c.borderBottomWidth); if (!p.width || !q.width || !h) return;
-    const l = document.createElement('i'); l.setAttribute('aria-hidden', 'true'); l.style.cssText = `position:fixed;z-index:60;pointer-events:none;height:${h}px;top:${q.bottom - h}px;background:${c.borderBottomColor}`; document.querySelectorAll('body>i[data-ln]').forEach(x => x.remove()); l.dataset.ln = ''; B.append(l);
-    b.style.borderBottomColor = 'transparent'; const end = () => { l.remove(); b.style.borderBottomColor = ''; }; l.animate([{ left: p.left + 'px', width: p.width + 'px' }, { left: q.left + 'px', width: q.width + 'px' }], { duration: DUR.t, easing: EZ, fill: 'both' }).finished.then(end, end); };
-  const fadeIn = () => { if (DUR.f && !matchMedia('(prefers-reduced-motion:reduce)').matches) $('stage')?.animate([{ opacity: .25 }, { opacity: 1 }], { duration: DUR.t, easing: 'linear' }); };
 
   let warmT = 0;
   const warm = () => {

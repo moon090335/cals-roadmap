@@ -94,12 +94,8 @@ window.MF = 0;
     requestAnimationFrame(() => {
       const G = document.querySelectorAll(key)[nth], n = on(G); if (!n || [...G.children].indexOf(n) !== at) return;
       const r1 = n.getBoundingClientRect(), o = G.children[was];
-      if (G.id === 'tabs') {   // 밑줄 하나가 미끄러진다
-        const l = document.createElement('i'); l.setAttribute('aria-hidden', 'true'); n.style.borderColor = 'transparent';
-        l.style.cssText = `position:fixed;z-index:60;pointer-events:none;height:${thick}px;top:${r1.bottom - thick}px;left:0;background:${line}`; document.body.append(l);
-        const done = () => { l.remove(); n.style.borderColor = ''; };
-        l.animate([{ left: r0.left + 'px', width: r0.width + 'px' }, { left: r1.left + 'px', width: r1.width + 'px' }], T).finished.then(done, done);
-      } else if (fill !== 'rgba(0, 0, 0, 0)') {   // 채운 색이 옛 칸에서 새 칸으로 밀려 들어간다
+      if (G.id === 'tabs') return;   // 탭의 밑줄은 shell.js의 bar가 옮긴다
+      if (fill !== 'rgba(0, 0, 0, 0)') {   // 채운 색이 옛 칸에서 새 칸으로 밀려 들어간다
         const d = r0.left - r1.left, img = `linear-gradient(${fill},${fill})`, k = (x, c) => ({ backgroundImage: img, backgroundRepeat: 'no-repeat', backgroundPosition: `${x}px 0`, color: c });
         const rest = getComputedStyle(n).backgroundColor; if (rest !== fill) return;
         n.animate([{ ...k(d, off), backgroundColor: 'transparent' }, { ...k(0, ink), backgroundColor: 'transparent' }], T);
@@ -280,7 +276,7 @@ window.ZOOM = (() => {
       MV.go(A, a, `${s} scale(1,1)`, `${t} scale(${W1 / w},${H1 / H})`, T, E); MV.go(A, b, `${s} scale(${w / W1},${H / H1})`, `${t} scale(1,1)`, T, E);
       MV.fade(A, a, [[0, 1], [.2, 1], [.36, 0], [1, 0]], T); MV.fade(A, b, eg ? [[0, 0], [.2, 0], [.36, 1], [1, 1]] : [[0, 0], [.17, 0], [.2, 1], [1, 1]], T); m.e.style.visibility = 'hidden';
     });
-    MV.fade(A, old, DUR.f ? [[0, 1], [.27, 0], [1, 0]] : [[0, 1], [.6, 0], [1, 0]], T); MV.fade(A, box, DUR.f ? [[0, 0], [.73, 0], [1, 1]] : [[0, 0], [.4, 1], [1, 1]], T); MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);
+    old.style.visibility = 'hidden';   // 나머지는 바로 새 모습으로 MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);
     if (h) { MV.go(A, h, ht[0], h.style.transform, T, E); MV.go(A, h.firstChild, ht[1], h.firstChild.style.transform, T, E); }
     Z = { g, V, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
   };
