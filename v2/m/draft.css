@@ -210,7 +210,7 @@ body.mo #pane .ru .lt thead{display:none}body.mo #pane .ru .lt tr{display:grid;g
 
 
 @media(min-width:901px){
- body.pc .page.rules{max-width:1440px}body.pc .page.rules .r2{grid-template-columns:256px minmax(0,1fr);gap:0 64px;margin-top:0}
+ body.pc .page.rules{max-width:var(--fw)}body.pc .page.rules .r2{grid-template-columns:256px minmax(0,1fr);gap:0 64px;margin-top:0}
  body.pc #pane .page.rules .r2>nav{top:72px;max-height:calc(100vh - 80px);padding:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
  body.pc .r2 .idx h2{margin:var(--s3) 0 0;padding:0 var(--s2) var(--s1);border:0;font:600 14px/1.4 var(--tx)!important;color:var(--mute)}
  body.pc .r2 .idx a{min-height:32px;padding:5px var(--s2);border:0;border-radius:var(--rad-s);font-size:15px;line-height:1.45}body.pc .r2 .idx a:hover{background:var(--wash)}
@@ -293,6 +293,8 @@ body.pc #pane .cr1 .rcw:not(.rcd){max-width:760px}
 @media(max-width:900px){body.pc #pane .cr1 .crw[data-crs="0"]>[data-sec="1"],body.pc #pane .cr1 .crw[data-crs="1"]>[data-sec="0"]{display:none}body.pc #pane .crt.q{display:none}
  body.pc #pane .cs1 .crt button[aria-pressed=true]{background:var(--major);border-color:var(--major);color:var(--hffffff);font-weight:600}}
 
+body.pc:not([data-v=rules],[data-v=about]) .drop[data-d=major]{display:none!important}body.pc:not([data-v=rules],[data-v=about]) .mi:has(.drop[data-d=major])>a::after{display:none}
+
 .legend .k-num{display:none}body.hn .legend .k-num{display:flex}
 .bx.off{background:none;box-shadow:none;border:1px dashed var(--h6d7977,var(--h6d7977))}
 .legend .tg.o2{width:auto;padding:0 3px;border-color:var(--h7d8987,var(--h7d8987));background:var(--hffffff,var(--hffffff));color:var(--ink);letter-spacing:-.03em}
@@ -337,7 +339,8 @@ html body :is(.segG,#sm6,.bz svg){transition-duration:.14s!important;transition-
 html body .ysw .bar1 i{transition-duration:.1s!important}
 
 
-html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - 1440px)/2 + var(--side)));padding-right:max(var(--side),calc((100% - 1440px)/2 + var(--side)))}
+:root{--fw:1440px}
+html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - var(--fw))/2 + var(--side)));padding-right:max(var(--side),calc((100% - var(--fw))/2 + var(--side)))}
 
 @media(min-width:1600px){html:not(.pr) body.pc{--nf:15.5px;--bf:13.5px;--tz:12px;--row:58px}html:not(.pr) body.pc .grid{row-gap:var(--gap)}}
 

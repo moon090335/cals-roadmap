@@ -127,6 +127,17 @@
   addEventListener('pointerdown', () => { mouse = true; esc = 0; }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') { if (mouse) { esc = performance.now() + 1500; setTimeout(loose, 0); } } else if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') { mouse = false; esc = 0; } }, true);
   addEventListener('focusin', e => { if (performance.now() < esc && e.target.matches(COURSE)) e.target.blur(); }, true);
+  let tabY = null;
+  addEventListener('keydown', e => { tabY = e.key === 'Tab' ? scrollY : null; }, true); addEventListener('pointerdown', () => { tabY = null; }, true);
+  addEventListener('focusin', e => {
+    const y0 = tabY, t = e.target; if (y0 === null || !t.getBoundingClientRect) return; tabY = null;
+    requestAnimationFrame(() => {
+      let q = t, pin = false; for (; q && q !== B; q = q.parentElement) { const p = getComputedStyle(q).position; if (p === 'fixed' || p === 'sticky') { pin = true; break; } }
+      let y = y0; if (!pin) { const r = t.getBoundingClientRect(), d = scrollY - y0, a = r.top + d, b = r.bottom + d, top = Math.max(0, ...['#top', '#tabs'].map(i => { const x = document.querySelector(i); return x && getComputedStyle(x).position === 'sticky' ? (parseFloat(getComputedStyle(x).top) || 0) + x.offsetHeight : 0; })) + 12, end = innerHeight - 12;
+        if (a < top) y = y0 + a - top; else if (b > end) y = y0 + Math.min(b - end, a - top); }
+      if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' });
+    });
+  }, true);
   const back = () => { const e = opener && (opener.isConnected ? opener : $('pane').querySelector(`[data-pick="${opener.dataset.pick}"]`)); opener = null; if (e) e.focus({ preventScroll: true }); };
   const hp = () => { try { return history.state && history.state.p || ''; } catch { return ''; } };
   let was = '', hs = location.hash, qs = location.search;
@@ -167,12 +178,42 @@
       const dd = m => document.querySelector(`#menu .drop[data-d="${m}"]`);
       if (dd('rules')) dd('rules').innerHTML = `<div class="in6">${C.G.map(([g, l]) => `<section><h3>${C.esc(g)}</h3>${l.map(x => `<a href="#rules-${x[0]}">${C.esc(x[1])}</a>`).join('')}</section>`).join('')}</div>`;
       dd('major').innerHTML = `<div class="in6 mjd">${CM.common.depts.map(d => `<section><h3>${C.esc(d.name)}</h3>${d.majors.map(i => CM.live.includes(i) ? `<a href="${i}.html">${C.esc(C.by(i).name)}</a>` : `<span>${C.esc(C.by(i).name)}</span>`).join('')}</section>`).join('')}</div>`;
-      document.querySelectorAll('#menu .mi').forEach(m => { let t; const d = m.querySelector('.drop'); if (!d) return; const off = () => d.dataset.d === 'rules' && document.body.dataset.v === 'rules' && innerWidth > 900;   // 왼쪽에 같은 목차가 있을 때
+      document.querySelectorAll('#menu .mi').forEach(m => { let t; const d = m.querySelector('.drop'); if (!d) return; const off = () => d.dataset.d === 'rules' ? B.dataset.v === 'rules' && innerWidth > 900 : !['rules', 'about'].includes(B.dataset.v);   // 왼쪽에 같은 목차가 있을 때, 전공 이름에서 고를 수 있을 때 (pick.css 끝)
         m.onmouseenter = () => { if (!off()) t = setTimeout(() => d.classList.add('open'), 60); }; m.onmouseleave = () => { clearTimeout(t); d.classList.remove('open'); }; const a0 = m.firstElementChild, vis = () => a0.setAttribute('aria-expanded', d.classList.contains('open')); vis(); new MutationObserver(vis).observe(d, { attributes: true, attributeFilter: ['class'] });
         m.addEventListener('click', () => { clearTimeout(t); d.classList.remove('open'); }); m.onfocusout = e => { if (!m.contains(e.relatedTarget)) d.classList.remove('open'); }; m.onkeydown = e => { if (e.key === 'Escape') d.classList.remove('open'); if (e.key === 'ArrowDown' && e.target === m.firstElementChild && !off()) { e.preventDefault(); d.classList.add('open'); d.querySelector('a').focus(); } }; });
     }
     addEventListener('hashchange', show); show(); if (PC && api) wire();
     let n0 = innerWidth > 900; if (PC) addEventListener('resize', () => { if (n0 !== innerWidth > 900) { n0 = !n0; if (B.dataset.v === 'rules') rules(B.dataset.k); } });
+  };
+  const picker = () => {
+    let P = null, D = null, by = null, W = null;
+    const items = () => [...P.querySelectorAll('a, .pky button')];
+    const close = back => { if (!P) return; P.remove(); D?.remove(); W?.destroy(); by.setAttribute('aria-expanded', 'false'); if (back) by.focus({ preventScroll: true }); P = D = by = W = null; };
+    const suffix = () => B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '');
+    const open = (k, b, key) => {
+      const same = by === b; close(); if (same) return; if (api.st.sel || api.st.term) api.shut();   // 창은 하나만: 과목 창이 열려 있으면 닫는다
+      const y = k === 'yr', id = api.D.id; by = b; P = document.createElement('div'); P.className = 'pkr' + (y ? ' y' : ''); P.tabIndex = -1; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', y ? '학번 고르기' : '전공 고르기');
+      P.innerHTML = (PC ? '' : `<div class="pkt">${y ? '학번' : '전공'} 고르기<button type="button" data-pkx>닫기</button></div>`) + (y ? `<div class="pky">${[...$('yr').options].map(o => `<button type="button" data-y="${o.value}"${o.selected ? ' aria-current="true"' : ''}>${C.esc(o.textContent)}</button>`).join('')}</div>`
+        : `<div class="pkg">${CM.common.depts.map(d => `<section><h3>${C.esc(d.name)}</h3>${d.majors.map(i => `<a href="${i}.html${suffix()}"${i === id ? ' aria-current="page"' : ''}>${C.esc(C.by(i).name)}</a>`).join('')}</section>`).join('')}</div>`);
+      if (PC) { const m = $('mh'), r = m.getBoundingClientRect(), a = b.getBoundingClientRect(), t = $('tabs').getBoundingClientRect().bottom + 6, w = y ? 0 : Math.min(640, innerWidth - 32); m.append(P); if (w) P.style.width = w + 'px'; P.style.top = t - r.top + 'px'; P.style.maxHeight = innerHeight - t - 12 + 'px'; P.style.left = Math.min(a.left - (y ? 0 : 14), innerWidth - P.offsetWidth - 16) - r.left + 'px'; }
+      else { P.setAttribute('aria-modal', 'true'); D = document.createElement('div'); D.className = 'pkd'; D.onclick = () => close(1); D.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); B.append(D, P); }
+      b.setAttribute('aria-expanded', 'true'); if (window.CloseWatcher) { W = new CloseWatcher(); W.onclose = () => { W = null; close(1); }; }   // 안드로이드의 뒤로 가기로도 닫힌다
+      const c = P.querySelector('[aria-current]'); c?.scrollIntoView({ block: 'nearest' }); (key && c || P).focus({ preventScroll: true });
+      P.addEventListener('click', e => { if (e.target.closest('[data-pkx]')) return close(1); const q = e.target.closest('a, .pky button'); if (!q) return;
+        if (q.dataset.y != null) { const s = $('yr'), on = q.hasAttribute('aria-current'); close(1); if (!on) { s.value = q.dataset.y; s.dispatchEvent(new Event('change', { bubbles: true })); } return; }
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); const on = q.hasAttribute('aria-current'), h = q.href; close(1); if (!on) location.href = h; });
+      P.addEventListener('keydown', e => { const L = items(), i = L.indexOf(document.activeElement), n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1, Home: 0, End: L.length - 1 }[e.key]; if (n != null) { e.preventDefault(); L[(n + L.length) % L.length].focus(); }
+        if (e.key === 'Tab' && !PC) { const F = [P.querySelector('[data-pkx]'), ...L], j = F.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1); e.preventDefault(); F[(j + F.length) % F.length].focus(); } });
+      if (PC) P.addEventListener('focusout', e => { const p = P; if (e.relatedTarget && p && !p.contains(e.relatedTarget) && e.relatedTarget !== by) close(); });
+    };
+    for (const [k, t] of [['mj', '전공'], ['yr', '학번']]) {
+      const s = $(k); s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); if (s.disabled || s.options.length < 2) continue;
+      const b = document.createElement('button'), name = () => b.setAttribute('aria-label', `${t} 바꾸기, 지금 ${s.selectedOptions[0]?.textContent || ''}`); b.type = 'button'; b.className = 'pkb'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); name(); s.addEventListener('change', name);
+      s.parentElement.append(b); b.addEventListener('click', e => { e.preventDefault(); open(k, b, !e.detail); });
+    }
+    document.addEventListener('pointerdown', e => { if (P && PC && !P.contains(e.target) && !e.target.closest('.pkb')) close(); }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && P) { e.stopPropagation(); e.preventDefault(); close(1); } }, true);
+    addEventListener('resize', () => { if (PC) close(); }); addEventListener('hashchange', () => close()); addEventListener('pageshow', () => close());
   };
   window.READY = a => {
     api = a; C = CONTENT(CM, a); heads(); legend(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
