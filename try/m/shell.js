@@ -154,8 +154,9 @@
     if (row && row.isConnected) scrollBy({ top: row.getBoundingClientRect().top - y0, behavior: 'instant' });
   };
   let mouse = false, esc = 0; const COURSE = '#cards [data-i],[data-pick]', loose = () => { const x = document.activeElement; if (x && x.matches(COURSE)) x.blur(); };
-  addEventListener('pointerdown', () => { mouse = true; esc = 0; }, true);
-  addEventListener('keydown', e => { if (e.key === 'Escape') { if (mouse) { esc = performance.now() + 1500; setTimeout(loose, 0); } } else if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') { mouse = false; esc = 0; } }, true);
+  const ptr = () => document.documentElement.classList.toggle('ptr', mouse);   // 마지막에 쓴 것이 손이나 마우스면 자판용 테두리를 그리지 않는다 (legend.css 끝)
+  addEventListener('pointerdown', () => { mouse = true; esc = 0; ptr(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (mouse) { esc = performance.now() + 1500; setTimeout(loose, 0); } } else if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') { mouse = false; esc = 0; ptr(); } }, true);
   addEventListener('focusin', e => { if (performance.now() < esc && e.target.matches(COURSE)) e.target.blur(); }, true);
   let tabY = null;
   addEventListener('keydown', e => { tabY = e.key === 'Tab' ? scrollY : null; }, true); addEventListener('pointerdown', () => { tabY = null; }, true);
@@ -219,12 +220,12 @@
   let pkSync = null;
   const picker = () => {
     if (!window.HTMLDialogElement?.prototype.showModal) return;
-    let P = null, by = null; const btn = [];
-    const close = () => { if (!P) return; const p = P, b = by; P = by = null;  p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
+    let P = null, by = null, kb = 0; const btn = [], unf = b => { if (kb) return b.focus({ preventScroll: true }); const a = document.activeElement; if (a && a !== B) a.blur(); };   // 손이나 마우스로 열었으면 초점을 돌려주지 않는다. 사파리는 돌려준 단추에 두꺼운 테두리를 그린다 (2026-12-28)
+    const close = () => { if (!P) return; const p = P, b = by; P = by = null;  p.close(); p.remove(); b.setAttribute('aria-expanded', 'false'); unf(b); };
     const quit = () => { turnN++; close(); };   // 고르고 기다리는 동안 그만두면 전공도 바꾸지 않는다
     const suffix = () => B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '');
     const open = (k, b, key) => {
-      close(); if (api.st.sel || api.st.term) api.shut();   // 창은 하나만: 과목 창이 열려 있으면 닫는다
+      close(); kb = key; if (api.st.sel || api.st.term) api.shut();   // 창은 하나만: 과목 창이 열려 있으면 닫는다
       const y = k === 'yr', id = api.D.id, d = document.createElement('dialog'); d.className = 'pkr' + (y ? ' y' : ''); d.setAttribute('aria-label', y ? '학번 고르기' : '전공 고르기');
       d.innerHTML = (PC ? '' : `<div class="pkt">${y ? '학번' : '전공'} 고르기<button type="button" data-pkx>닫기</button></div>`) + (y ? `<div class="pky">${[...$('yr').options].map(o => `<button type="button" data-y="${o.value}"${o.selected ? ' aria-current="true"' : ''}>${C.esc(o.textContent)}</button>`).join('')}</div>`
         : `<div class="pkg">${(PC ? [[0, 2], [2, 5], [5, 99]] : [[0, 4], [4, 99]]).map(([f, t]) => `<div>${CM.common.depts.slice(f, t).map(q => `<section><h3>${C.esc(q.name)}</h3>${q.majors.map(i => `<a href="${i}.html${suffix()}"${i === id ? ' aria-current="page"' : ''}>${C.esc(C.by(i).name)}</a>`).join('')}</section>`).join('')}</div>`).join('')}</div>`);
@@ -241,7 +242,7 @@
         if (!q) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) quit(); return; }   // 창 바깥
         const on = q.hasAttribute('aria-current');
         const mark = () => { d.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); q.setAttribute('aria-current', 'true'); };
-        const loose6 = () => { const b = by; P = by = null; d.close(); d.inert = true; d.style.cssText += ';z-index:90;pointer-events:none;animation:none'; d.show(); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); if (!b.matches(':focus-visible')) b.blur(); };
+        const loose6 = () => { const b = by; P = by = null; d.close(); d.inert = true; d.style.cssText += ';z-index:90;pointer-events:none;animation:none'; d.show(); b.setAttribute('aria-expanded', 'false'); unf(b); };
         const leave = ok => { if (P !== d || !ok || d.dataset.out) return; d.dataset.out = 1; if (calm.matches) return close(); requestAnimationFrame(() => requestAnimationFrame(() => { if (P !== d) return; loose6(); const end = () => { d.remove(); q6?.remove(); }; let q6 = null;
           if (PC) return d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.u, fill: 'forwards' }).finished.then(end, end);
           q6 = document.createElement('div'); q6.className = 'pkd'; q6.style.pointerEvents = 'none'; B.append(q6); d.classList.add('go'); q6.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' });
