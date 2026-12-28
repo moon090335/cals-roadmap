@@ -20,7 +20,7 @@
     if (map) B.dataset.v = 'map'; H.classList.add('pt'); H.dataset.pt = v; H.classList.toggle('pta', all);
     const top = n => (own ? `<b class="pmj">${esc(mj)}</b>${c ? `<span>${esc(c)}</span>` : ''}${n ? `<span class="v">${n}</span>` : ''}` : `<b>${n || '전공 고르기'}</b>`) + `<i>농생대 전공로드맵${ed ? ' ' + ed : ''}</i>`;
     const h = document.createElement('div'); h.id = 'pth'; h.className = 'pth'; h.innerHTML = top(NAME[v]); B.prepend(h);
-    const f = document.createElement('p'); f.id = 'ptf'; f.textContent = '농생대 학생회가 만든 안내 자료입니다. 졸업 및 수강 신청에 관한 세부 사항은 학과 사무실이나 수강 신청 사이트에서 확인해 주세요.'; B.append(f);
+    const f = document.createElement('p'); f.id = 'ptf'; f.textContent = '농업생명과학대학 학생회가 제작한 안내 자료입니다. 졸업 및 수강 신청에 관한 세부 사항은 학과 사무실이나 수강 신청 사이트에서 확인해 주세요.'; B.append(f);
     if (all) { const n = document.createElement('div'); n.id = 'bk'; f.after(n); }   // 나머지 장은 book.js가 채운다
     const land = map && PC, [pw, ph] = PG[land ? 'l' : 'p'], s = document.createElement('style'); s.id = 'pts'; const mb = 'font:8px "Roadmap Body",sans-serif;color:#5a6664';
     const T9 = !map || all, pg = (n, l, t) => `@page ${n}{size:A4 ${l ? 'landscape' : 'portrait'};margin:${l ? '10mm 8mm 10mm' : PC ? '11mm 10mm 13mm' : '11mm 14mm 13mm'};@bottom-left{content:${JSON.stringify(t ? [mj, c, map ? '' : NAME[v]].filter(Boolean).join(', ') : '')};${mb}}@bottom-right{content:${t ? "counter(page) ' / ' counter(pages)" : '""'};${mb}}}`;

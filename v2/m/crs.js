@@ -51,7 +51,7 @@ window.PART_CRS = U => {
     const C = api.C(), l = C.filter(x => x.s === q || (x.span > 1 && x.s === q - 1)).sort((a, b) => (a.r || 0) - (b.r || 0));
     return `<h3>${SEM(q)}</h3>${rows(l)}`;
   };
-  const ST = { open: '개설', temp: '일시 제한', block: '계속 제한', closed: '미개설', old: '2년 미개설' };
+  const ST = { open: '개설', temp: '개설, 일시\u00a0제한', block: '개설, 계속\u00a0제한', closed: '미개설', old: '2년\u00a0미개설' };
   const recTable = t => {
     const R = t.rows.map(r => r.map(k => k.t.trim()));
     if (/종전규정/.test(t.title)) {
@@ -61,7 +61,7 @@ window.PART_CRS = U => {
     let g = ''; const c = R[0].indexOf('교과목번호');
     return more(esc(t.title), `<table class="tb1 oc"><thead><tr>${R[0].slice(c).map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead>${R.slice(1).map(r => { const f = r.length === R[0].length, q = f ? r : [g, ...r]; g = q[0]; return `${f ? `<tbody><tr><th colspan="${q.length - 1}">${esc(g)}</th></tr>` : ''}<tr>${q.slice(c).map((k, i) => `<td${i ? '' : ' class="num"'}>${esc(k)}</td>`).join('')}</tr>`; }).join('')}</table>`);
   };
-  const limits = l => ul([['temp', '일시 제한: 수강신청 초반에는 정해진 학생만 신청할 수 있고, 나중에 제한이 풀리는 과목'], ['block', '계속 제한: 시간이 지나도 제한이 풀리지 않아 다른 학과 학생은 들을 수 없는 과목']].filter(k => l.some(x => x.st === k[0])).map(k => k[1]));
+  const limits = l => ul([['open', '개설: 이번 학기에 열리고, 수강 제한이 없는 과목'], ['temp', '개설, 일시 제한: 이번 학기에 열리며, 수강신청 초반에는 정해진 학생만 신청할 수 있고 나중에 제한이 풀리는 과목'], ['block', '개설, 계속 제한: 이번 학기에 열리지만, 시간이 지나도 제한이 풀리지 않아 다른 학과 학생은 들을 수 없는 과목']].filter(k => l.some(x => x.st === k[0])).map(k => k[1]));
   const recPC = l => {
     const g = x => full(x.note || ''), any = l.some(g), cr1 = l.some(x => x.credit), n = l.length; let k = n;
     if (n > 10) { k = Math.ceil(n / 2); for (const d of [0, 1, -1, 2, -2]) if (g(l[k + d] || {}) !== g(l[k + d - 1] || {})) { k += d; break; } }   // 되도록 학과가 바뀌는 곳에서 나눈다
