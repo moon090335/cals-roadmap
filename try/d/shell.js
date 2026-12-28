@@ -296,7 +296,7 @@
     const m = $('map'), y0 = B.dataset.v === 'map' && PC && scrollY < 120 ? m.getBoundingClientRect().top : null; if (url) { YS[yk()] = scrollY; zk(); } if (url) history.pushState(null, '', url);
     for (const s of document.querySelectorAll('style')) if (/^\s*html\{--mjl:/.test(s.textContent)) s.textContent = o.css;
     FL.forEach(a => a.cancel()); FL = []; rk = ''; low = {}; crsAt = null; opener = null; pos = Object.fromEntries(Object.entries(pos).filter(([k]) => /^rules/.test(k))); mem = {}; seen = null; qC = ''; kept = null; window.CRT = 0; B.dataset.page = id; scrollTo({ top: 0, behavior: 'instant' });
-    window.NOLK = 1; try { api.swap(o); window.HRESET?.(); ANC = null; T0 = null; C = CONTENT(CM, api); heads(); legend(); api.render(); } finally { window.NOLK = 0; } api.keep(); was = hp(); hs = location.hash; qs = location.search;
+    window.NOLK = 1; try { api.swap(o); window.HRESET?.(); ANC = null; T0 = null; C = window.PTC = CONTENT(CM, api); heads(); legend(); api.render(); } finally { window.NOLK = 0; } api.keep(); was = hp(); hs = location.hash; qs = location.search;
     goal = parse().join(); const [v, k] = parse(); if (v !== B.dataset.v || (k || '') !== (B.dataset.k || '')) draw(); else { v === 'rules' ? rules(k) : v === 'about' ? about() : major(v); title(v, k); } bar(1); if (v === 'map') again6(); if (!url && ZS[id]) { foldTo(ZS[id]); if (v === 'map' && ZS[id].z) zoomTo(ZS[id]); }
     if (y) scrollTo({ top: y, behavior: 'instant' });
     if (y0 !== null && v === 'map' && !calm.matches) { const d = Math.round(y0 - m.getBoundingClientRect().top); if (Math.abs(d) > 2 && Math.abs(d) < 160) { const O = { duration: DUR.y, easing: EZ }; m.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], O); if (d < 0) $('lgd').animate([{ clipPath: `inset(0 0 ${-d}px 0)` }, { clipPath: 'inset(0 0 0 0)' }], O); } }
@@ -305,7 +305,7 @@
   if (!home) addEventListener('popstate', e => { const i = away(); turnN++; if (!api) return; window.PKX?.(); if (!i) return void setTimeout(() => { if (away()) return; url6(); if (goal !== parse().join()) show(); });   // 주소의 학번(?c=)까지 다르면 브라우저가 hashchange를 보내지 않는다 (졸업요건에서 학번을 바꾼 뒤 뒤로 가기, 2026-12-28)
     e.stopImmediatePropagation(); YS[yk()] = lastY; zk(); if (history.state?.x) { try { history.replaceState(null, ''); } catch {} return history.back(); } const [v, k] = parse(); swap(i, '', YS[[i, v, k || '']] || 0); }, true);   // x: 앞 칸과 똑같아 보이는 칸 (mobile_patch.json)
   window.READY = a => {
-    api = a; window.API = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
+    api = a; window.API = a; C = window.PTC = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
     $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
     $('yr').onchange = e => { ANC = null; mem = {}; seen = null; const n = +e.target.value; flip(() => { api.setC('ci', n); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); }); try { localStorage.setItem('roadmap:pick', api.D.cohorts[n].label); } catch {} };
     if (PC) { const mode = () => { const w = $('s-map').clientWidth; return w < 940 ? 0 : w < 1200 ? 1 : 2; };   /* 두 단, 좁은 한 줄(tight), 한 줄: 경계를 지나면 바로 바꾼다. 늦게 바꾸면 배치가 두 번 뛴다 (2026-12-28) */ let m0 = null, rt, w1 = 0;
