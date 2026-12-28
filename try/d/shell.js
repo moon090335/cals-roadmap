@@ -78,7 +78,7 @@
   const still = fn => { const L = [...FL, ...$('map').getAnimations()].filter(a => a.playState === 'running').map(a => [a, a.currentTime]); L.forEach(([a]) => { a.currentTime = 1e6; }); try { fn(); } finally { L.forEach(([a, t]) => { a.currentTime = t; }); } };
   if (PC) { window.STILL6 = still; window.ROOM6 = () => { note(); still(room); }; }   // 화살표 계산(linkD)도 같은 까닭으로 STILL6 안에서 한다
   const room = () => {
-    const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, $('s-map').classList.contains('tight'), [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
+    const IH = window.PTH || innerHeight, R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, IH, $('s-map').clientWidth, api?.st.ci, one, $('s-map').classList.contains('tight'), [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
     if (k === rk) { if (!box.firstElementChild.dataset.low) sink(low); return; } rk = k;
     const put = (g, p) => { R.style.setProperty('--fitg', g + 'px'); R.style.setProperty('--fitp', p + 'px'); sink({}); low = tight(); sink(low); }; box.querySelectorAll('.dc,.bx').forEach(e => { e.style.top = ''; }); box.querySelectorAll('.tw,.pk').forEach(e => { e.style.height = ''; }); if (!one) return put(16, 1.5);   // 앞서 화살표를 맞추며 옮긴 자리를 지우고 재야 늘 같은 값이 나온다
     const x1 = box.getBoundingClientRect().left + box.clientWidth / 4 - 5, A = [...box.querySelectorAll('.dc,.bx,.bz')], end = () => {
@@ -86,7 +86,7 @@
       for (const e of A) { const r = at0(e); if (r.left > x1 || e.matches('.bz')) { m = Math.max(m, r.bottom); continue; } const l = e.matches('.bx') ? [...e.querySelectorAll('li')].map(at0) : null; Y.push(l ? [Math.min(...l.map(q => q.top)) - 12, Math.max(...l.map(q => q.bottom)) + 6, 1] : [r.top, r.bottom, 0]); }
       Y.sort((a, b) => a[0] - b[0]); const S = []; for (const q of Y) { const z = S.at(-1); if (z && q[0] < z[1] - 1) { z[1] = Math.max(z[1], q[1]); z[2] ||= q[2]; } else S.push([...q]); }
       let d = 0, on = 0; S.forEach((q, n) => { if (on) d += Math.max(0, q[0] - S[n - 1][1] - G); if (q[2]) on = 1; }); if (S.length) m = Math.max(m, S.at(-1)[1] - d); return m + box.getBoundingClientRect().top + scrollY; };
-    for (const [g, p] of [[22, 3], [20, 2.5], [18, 2], [16, 1.5], [14, 1], [13, .5], [12, 0], [11, 0]]) { if (g < 14 && box.querySelector('.bz')) break; put(g, p); if (end() <= innerHeight - 12) break; }   // 트랙이 있는 전공(바이오시스템)은 조금 넘치더라도 14px보다 좁히지 않는다 (2026-12-28 사용자)
+    for (const [g, p] of [[22, 3], [20, 2.5], [18, 2], [16, 1.5], [14, 1], [13, .5], [12, 0], [11, 0]]) { if (g < 14 && box.querySelector('.bz')) break; put(g, p); if (end() <= IH - (window.PTH ? 0 : 12)) break; }   // 트랙이 있는 전공(바이오시스템)은 조금 넘치더라도 14px보다 좁히지 않는다 (2026-12-28 사용자)
   };
   const settle = () => api.links();
   const flip = (fn, T = DUR.y) => {
@@ -305,7 +305,7 @@
   if (!home) addEventListener('popstate', e => { const i = away(); turnN++; if (!api) return; window.PKX?.(); if (!i) return void setTimeout(() => { if (away()) return; url6(); if (goal !== parse().join()) show(); });   // 주소의 학번(?c=)까지 다르면 브라우저가 hashchange를 보내지 않는다 (졸업요건에서 학번을 바꾼 뒤 뒤로 가기, 2026-12-28)
     e.stopImmediatePropagation(); YS[yk()] = lastY; zk(); if (history.state?.x) { try { history.replaceState(null, ''); } catch {} return history.back(); } const [v, k] = parse(); swap(i, '', YS[[i, v, k || '']] || 0); }, true);   // x: 앞 칸과 똑같아 보이는 칸 (mobile_patch.json)
   window.READY = a => {
-    api = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
+    api = a; window.API = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
     $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
     $('yr').onchange = e => { ANC = null; mem = {}; seen = null; const n = +e.target.value; flip(() => { api.setC('ci', n); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); }); try { localStorage.setItem('roadmap:pick', api.D.cohorts[n].label); } catch {} };
     if (PC) { const mode = () => { const w = $('s-map').clientWidth; return w < 940 ? 0 : w < 1200 ? 1 : 2; };   /* 두 단, 좁은 한 줄(tight), 한 줄: 경계를 지나면 바로 바꾼다. 늦게 바꾸면 배치가 두 번 뛴다 (2026-12-28) */ let m0 = null, rt, w1 = 0;

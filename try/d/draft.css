@@ -525,6 +525,29 @@ html:not(.pr) body.pc #cards .fr6 i{left:10px;transform:translateY(-55%);padding
 
 html:not(.pr) body.pc[data-page=hrd] #cards .bzt{visibility:hidden;height:0;padding:0;margin:0 0 -8px;font-size:0;line-height:0}
 
+#pth,#ptf{display:none}
+html.pt,html.pt body{background:var(--hffffff)!important;color-scheme:light;min-height:0!important;height:auto!important}
+html.pt body{width:var(--ptw)!important;max-width:none!important;margin:0 auto!important;padding:0!important;display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html.pt :is(#top,#mh,#tabs,#foot,.ptx,#side,#d,#say,#seg,.tip6,.pkr,.pkd,.jp,.jd,.q1,.rqn,.cs1,.idx,.hb,.skip){display:none!important}
+html.pt *,html.pt *::before,html.pt *::after{transition:none!important;animation:none!important}
+html.pt #pth{display:flex;align-items:baseline;gap:10px;padding:0 0 8px;margin:0 0 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+html.pt #pth b{font:var(--tw,400) 26px/1.15 var(--tt)}html.pt #pth b.pmj{color:var(--mjl,var(--major))}html.pt #pth i{margin-left:auto;font-style:normal;color:var(--mute)}html.pt #pth .v{font-weight:600}
+html.pt #ptf{display:block;margin:10px 0 0;font-size:11px;line-height:1.4;color:var(--mute)}
+html.pt #stage{display:block!important;width:auto!important;min-height:0!important;padding:0!important;margin:0!important}
+html.pt[data-pt=map] #stage{height:var(--pth);overflow:visible clip}html.pt[data-pt=map] body.pc :is(#s-map,#s-map>.w,#lgd){padding-left:0!important;padding-right:0!important}
+
+html.pt:not([data-pt=map]) #pane,html.pt:not([data-pt=map]) .page{padding:0!important;margin:0!important;max-width:none!important}
+html.pt .r2{display:block!important}html.pt #pane :is(p,ul,ol,table,dl,dd,section,div,details,article){max-width:none!important}html.pt #pane p:has(>a[href^="#rules"]:only-child){display:none!important}
+html.pt .tg2{display:block!important;border:0!important;background:none!important;height:auto!important;min-height:0!important;margin:0 0 4px!important;padding:0!important}
+html.pt .tg2 button{display:none!important}html.pt .tg2 button[aria-pressed=true]{display:inline!important;padding:0!important;border:0!important;background:none!important;color:var(--ink)!important;font-weight:600!important;min-height:0!important}
+html.pt details>summary{list-style:none;cursor:auto}html.pt details>summary :is(svg,i){display:none!important}html.pt details>summary::after,html.pt details>summary::before{display:none!important}
+html.pt :is(h2,h3,h4,summary,dt,h3+p,.tg2,.mj,.tb1 thead){break-after:avoid}html.pt :is(.ysw,.bar1,.bk1,.tb1){break-inside:avoid}html.pt :is(h2,h3,h4,tr,li,.sx section,figure,img){break-inside:avoid}html.pt p{orphans:2;widows:2}
+html.pt[data-pt=map] body.mo :is(#pth,#ptf){margin-left:var(--side)!important;margin-right:var(--side)!important}html.pt body.mo #pth b{font-size:19px}html.pt body.mo #pth{gap:6px;font-size:11px;white-space:nowrap}
+
+html.pt .fold>div:has(>table.btb){columns:2;column-gap:28px}html.pt table.btb{break-inside:auto!important}
+html.pt .cl button{background:none!important;box-shadow:none!important;outline:0!important}html.pt body.mo .fc :is(.s,.nm){letter-spacing:-.035em}
+@media print{html.pt body{zoom:var(--ptz)}}
+
 html :is(.dc,.fc).req{--c0:var(--RF);--f:var(--RT);--k0:var(--RE);--kl:var(--RL)}html :is(.dc,.fc).sel{--c0:var(--SF);--f:var(--ST);--k0:var(--SE);--kl:var(--SL)}html :is(.dc,.fc).gen{--c0:var(--GF);--f:var(--GT);--k0:var(--GE);--kl:var(--GL)}
 html .fc.qA{--c0:var(--AF);--f:var(--AT);--k0:var(--AE);--kl:var(--AL)}html .fc.qB{--c0:var(--BF);--f:var(--BT);--k0:var(--BE);--kl:var(--BL)}
 html :is(.dc,.fc):not(.off,.eg) .nm{color:var(--f)}html .dc:not(.off),html .fc:not(.off,.eg,.many) .l,html .fc.many .l .q{background:var(--U)}
