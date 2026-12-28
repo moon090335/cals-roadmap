@@ -16,7 +16,7 @@ window.PART_CRS = U => {
     return [...S].sort((p, q) => p.s - q.s || (p.r || 0) - (q.r || 0));
   };
   const marks = x => `${x.en ? '<i class="e" role="img" aria-label="영어강의">ⓔ</i>' : ''}${x.core ? '<i class="s" role="img" aria-label="중심 교과목">★</i>' : ''}`;
-  const state = x => [window.PCP && x.trq && `트랙 ${x.trq} 필수`, x.off && '미개설', (x.tags || []).includes('2년 미개설') && '2년 미개설', !window.PCP && x.trq && `트랙 ${x.trq} 필수`].filter(Boolean).map(t => `<span>${t}</span>`).join(' ');
+  const state = x => [window.PCP && x.trq && `트랙 ${x.trq} 필수`, x.off && '미개설', x.off && api.other(x) && '타과 개설', (x.tags || []).includes('2년 미개설') && '2년 미개설', !window.PCP && x.trq && `트랙 ${x.trq} 필수`].filter(Boolean).map(t => `<span>${t}</span>`).join(' ');
   const title = x => {
     if (!window.PCP) return esc(api.ti(x));
     const t = api.ti(x).replace(/ (\d+)$/, '\u00a0$1'), i = t.lastIndexOf(' ') + 1, m = marks(x);
@@ -36,14 +36,14 @@ window.PART_CRS = U => {
     const gcr = x.opts ? (/^수학/.test(api.ti(x)) ? '수학 영역 6학점 (1·2학기에 나눠 들음)' : /^과학/.test(api.ti(x)) ? '과학 영역 8학점' : /^컴퓨팅/.test(api.ti(x)) ? '컴퓨팅 영역 6학점' : '') : '';
     const ch = chain(x), flow = ch.length > 2 ? `<h4 class="flh">이어지는 순서</h4><ol class="flw">${ch.map(y => `<li><button data-pick="${C.indexOf(y)}"${y === x ? ' aria-current="true"' : ''}><small>${SEM(y.s)}</small><span>${esc(y.opts ? [...new Set(api.R().links.filter(l => l.a === y && ch.includes(l.b)).map(l => y.opts[l.ai]).filter(Boolean))].join(', ') || api.ti(y) : api.ti(y))}</span></button></li>`).join('')}</ol>` : '';
     const teach = /교직이수자 수강 시 교직으로 인정/.test(x.band || '') ? ['교직이수자가 들으면 교직 과목으로 인정합니다.', '그 밖의 학생이 들으면 전공필수·전공선택으로 인정합니다.'] : x.band && /교직이수자만/.test(x.band) ? ['교직이수자만 들을 수 있습니다.'] : [];
-    const note = (R.notice || []).filter(t => t.includes(`’${x.n}’`));
+    const note = (R.notice || []).filter(t => t.includes(`’${x.n}’`) || t.includes(`‘${x.n}’`));
     return `<p class="kd">${chip(x)}${kind.map(esc).join(', ')}</p><h3>${esc(api.ti(x))}</h3>${teach.map(t => `<p><b>※</b> ${esc(t)}</p>`).join('')}
     ${x.many ? '<p>전공의 기초이거나 학과 규정에 따라 졸업 전에 수강을 요구하는 전공선택입니다.</p>' : ''}${[...M, ...note].map(t => `<p><b>※</b> ${esc(full(t))}</p>`).join('')}
     ${x.opts ? `<p>${x.opts.map(esc).join('<br>')}</p><p class="mute">이 가운데 ${x.take}개를 골라 듣습니다.</p>` : ''}
     <dl class="info">${row('과목번호', x.c ? `<span class="num">${esc(x.c)}</span> <button class="cp2" data-copy="${esc(x.c)}">복사</button>${api.sugang(x).replace(/<small>가장 최근에 열린[^<]*<\/small>/, '')}` : x.k !== 'gen' && !x.opts ? '과목번호 없음' : '')}${row('학점', gcr || cr(x.cr))}${row('학기', seme)}
     ${row('선수과목', list(of(l => l.b === x && pre(l)).map(pre1)) + (of(l => l.b === x && pre(l)).length && !must && !aud ? `<small class="rc1">${seq ? '반드시 먼저' : '먼저 듣기 권장'}</small>` : ''))}${row('후수과목', list(of(l => l.a === x && pre(l)).map(l => go(l.b))))}
     ${row('통년 교과목', list(of(l => l.t === 'year').map(l => go(l.a === x ? l.b : l.a))))}${row('졸업논문', list(of(l => l.t === 'thesis').map(l => go(l.a === x ? l.b : l.a))))}
-    ${row('개설 학과', esc(x.by || ''))}${row(`${R.semester} 학기`, x.off ? '미개설' : '')}${row('최근 열린 학기', api.opened(x))}${row('수강 제한', x.lim && (x.lim === 'block' ? `다른 과 학생은 들을 수 없음 (${esc(R.semester)} 수강편람)` : `수강신청 초반에는 정해진 전공만 신청할 수 있음 (${esc(R.semester)} 수강편람)`))}</dl>
+    ${row('개설 학과', esc(x.by || ''))}${row(`${R.semester} 학기`, x.off ? (api.other(x) ? '이 전공에서는 미개설. 같은 번호의 다른 학과 강의가 있습니다' : '미개설') : '')}${row('최근 열린 학기', api.opened(x))}${row('수강 제한', x.lim && (x.lim === 'block' ? `다른 과 학생은 들을 수 없음 (${esc(R.semester)} 수강편람)` : `수강신청 초반에는 정해진 전공만 신청할 수 있음 (${esc(R.semester)} 수강편람)`))}</dl>
     ${aud ? `<p><b>수강 대상</b>: ${esc(aud)}</p>` : x.pre ? `<p>${must ? '<b>먼저 들어야 함</b>' : '먼저 듣기 권장'}: ${esc(x.pre.t)}</p>` : ''}${flow}${[x.note, ...(x.more || [])].filter(t => t && !(teach.length && t.includes('교직이수자'))).map(t => `<p class="mute">※ ${esc(t)}</p>`).join('')}
     ${x.full ? `<p class="desc">${esc(x.full)}</p>` : x.k !== 'gen' && !x.opts ? '<p class="mute">이 과목은 설명이 실려 있지 않습니다. 개설하는 학과에 확인하세요.</p>' : ''}`;
   };
@@ -76,7 +76,9 @@ window.PART_CRS = U => {
     const major = C.filter(x => x.k !== 'gen' && hit(words(x))), gen = n ? C.filter(x => x.k === 'gen' && hit(words(x))) : [];
     const own = [1, 2, 3, 4, 5, 6, 7, 8].map(s => { const l = major.filter(x => x.s === s); return l.length ? `<div class="sx"><h4>${SEM(s)}</h4>${rows(l)}</div>` : ''; }).join('');
     const rec = r.rows.filter(x => hit(flat([x.name, x.code, x.oldCode, x.note, ST[x.st]].filter(Boolean).join(' '))));
-    const found = n ? `<p class="cnt" role="status">${major.length + gen.length + rec.length ? `찾은 과목: 전공 ${major.length}개${gen.length ? `, 교양 ${gen.length}개` : ''}${r.rows.length ? `, 타 전공 인정 ${rec.length}개` : ''}` : '찾는 과목이 없습니다. 과목 이름의 일부나 과목번호로 다시 찾아보세요.'}</p>` : '';
+    const O9 = n && !major.length ? D.cohorts.filter((c, i) => i !== st.ci && c.roadmaps.some(m => m.items.some(x => x.kind !== 'gen' && flat(x.name + (x.code || '')).includes(n)))).map(c => c.label) : [];
+    const other9 = O9.length ? `<p class="ask">${esc(O9.join(', '))} 로드맵에는 있는 과목입니다. 위의 학번 칸에서 바꾸면 볼 수 있습니다.</p>` : '';
+    const found = n ? `<p class="cnt" role="status">${major.length + gen.length + rec.length ? `찾은 과목: 전공 ${major.length}개${gen.length ? `, 교양 ${gen.length}개` : ''}${r.rows.length ? `, 타 전공 인정 ${rec.length}개` : ''}` : '찾는 과목이 없습니다. 과목 이름의 일부나 과목번호로 다시 찾아보세요.'}</p>${other9}` : '';
     const none = !r.rows.length && !(r.tables || []).length;   // 목록이 없는 전공(산림환경, 스마트시스템)도 메뉴는 같게 두고, 없다고 알려 준다 (2026-12-28 사용자)
     const T9 = !n && CM.tips?.majors[D.id], tip = T9 ? `<section class="rq t9"><h3>${esc(by(D.id).short)} 선배들의 꿀팁</h3>${[['전공', T9.a], ['조언', T9.b]].map(([t, l]) => `<h4>${t}</h4><ul class="t">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="src">출처: ${esc(CM.tips.src)}</p></section>` : '';   // 켜는 곳: data/tips_majors.json
     return `<h2 class="vh1">과목정보</h2>${`<div class="jp tg2 crt${n ? ' q' : ''}" role="group" aria-label="볼 목록">${['전공 과목', '타 전공 인정교과목'].map((t, i) => `<button data-jp="${i}" aria-pressed="${(window.CRT || 0) === i}">${t}</button>`).join('')}</div>`}<div class="crw"${!n ? ` data-crs="${window.CRT || 0}"` : ''}>${found}<section class="rq" data-sec="0"><h3>전공 과목</h3>${own ? `<div class="sxs">${own}</div>` : '<p>찾는 전공 과목이 없습니다.</p>'}</section>

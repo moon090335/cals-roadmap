@@ -22,7 +22,7 @@ window.PART_REQ = U => {
   const { CM, api, K, LAW, live, esc, by, D, st, co, SEM, KIND, full, nb, ul, more, law } = U;
   const box = c => `<i class="bx ${c}"></i>`;
   const yrs = () => { const t = co().label || '', y = (t.match(/20\d\d/g) || []).map(Number); return [!y.length || /이전/.test(t) ? 0 : Math.min(...y), !y.length || /이후/.test(t) ? 9999 : Math.max(...y)]; };
-  const libTable = t => `<table class="tb1"><tbody>${t.rows.map(r => `<tr><th>${esc(r[0])}</th><td class="n">${r[1]}학점</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>`;
+  const libTable = t => `<table class="tb1"><tbody>${t.rows.map(r => LIBROW(r, esc)).join('')}</tbody></table>`;
   const libs = () => { const T = K.liberal.tables[K.liberal.major[D.id] || 'sci'], [a, b] = yrs(); return Object.keys(T).filter(k => k === 'new' ? b > 2024 : a < 2025).map(k => [k === 'new' ? '25학번부터' : '24학번까지', T[k]]); };
   let MUL = 0; try { MUL = +sessionStorage.getItem('mul') || 0; } catch {} window.SETMUL = n => { MUL = n; try { sessionStorage.setItem('mul', n); } catch {} };
   let MUL2 = 0; try { MUL2 = +sessionStorage.getItem('mul2') || 0; } catch {} window.SETMUL2 = n => { MUL2 = n; try { sessionStorage.setItem('mul2', n); } catch {} };
@@ -46,7 +46,7 @@ window.PART_REQ = U => {
     if (!Q.length) return `<section class="rq rr"><h3>졸업요건</h3>${head(Q)}<p>새로 생긴 학과라 전공 학점과 전공필수 학점, 3·4학년 과목은 아직 안내할 자료가 없습니다. 학과 사무실에서 확인하세요.</p>${libs().map(([t, b]) => more(`교양 ${b.total}학점 나눠 보기 (${t})`, libTable(b))).join('')}${ul([K.liberal.note])}<p><a href="#rules-credit">모든 전공에 적용되는 이수학점 기준 보기</a></p></section>`;
     const about2 = t => multi.test(t) || /^(변경 규정 선택 시|전필 교과목\()/.test(t);
     const ask = Q[0].choose, sel = RQ !== null && RQ < Q.length ? RQ : ask ? 0 : Q.length - 1;   // 규정을 골라도 되는 학번(응용생물학 2023학번 이전)은 로드맵과 같은 종전 규정을 먼저
-    const pick = Q.length > 1 ? `${ask ? `<p class="chs"><b>${esc(ask)}</b></p>` : ''}<div class="tg2" role="group" aria-label="${ask ? '적용할 규정' : '진입 학년'}">${Q.map((q, i) => `<button data-rq="${i}" aria-pressed="${i === sel}">${esc(q.label.replace(/ ?적용$/, '').replace('전공진입생', '진입생'))}</button>`).join('')}</div>` : '';
+    const two9 = co().pair, pick = two9 ? `<p class="chs"><b>${esc(two9[0])}</b></p><div class="tg2" role="group" aria-label="적용할 규정">${two9.slice(1).map(i => `<button data-ci="${i}" aria-pressed="${i === st.ci}">${esc(D.cohorts[i].requirements[0].label)}</button>`).join('')}</div><p class="mute c9n">고른 규정에 맞춰 로드맵, 표준이수형태, 과목정보가 함께 바뀝니다.</p>` : Q.length > 1 ? `${ask ? `<p class="chs"><b>${esc(ask)}</b></p>` : ''}<div class="tg2" role="group" aria-label="${ask ? '적용할 규정' : '진입 학년'}">${Q.map((q, i) => `<button data-rq="${i}" aria-pressed="${i === sel}">${esc(q.label.replace(/ ?적용$/, '').replace('전공진입생', '진입생'))}</button>`).join('')}</div>` : '';
     const diffs = !DIFF ? '' : D.cohorts.length > 1 || Q.length < 2 ? changes(sel) : Q.map((q, i) => `<div data-rv="${i}"${i === sel ? '' : ' hidden'}>${changes(i)}</div>`).join('');
     const html = `<h2 class="vh1">졸업요건</h2>${head(Q, diffs.includes('<section'))}${pick}` + Q.map((q, qi) => {
       const n1 = q.notes.filter(t => !about2(t)), n2 = q.notes.filter(about2), sp = k => (q.split || []).find(s => s.for.includes(k));
@@ -120,7 +120,7 @@ window.PART_REQ = U => {
   const wrap = t => t ? `<section class="rq rr ydiff"><h3>학번에 따라 달라지는 점</h3><p class="mute">학번별로 다른 것만 모았습니다. 「–」는 표준이수형태에 없거나 정해진 값이 없는 것입니다.</p>${t}</section>` : '';
   const changes = qi => {
     const C = D.cohorts;
-    if (C.length > 1) return wrap(table(C.map(c => ({ label: brief(c.label) + (c.requirements[0].choose ? ' 종전' : ''), q: main(c), plan: plan(c) })), st.ci, '내 학번'));
+    if (C.length > 1) return wrap(table(C.map(c => ({ label: brief(c.label) + (/종전|현행/.exec(c.label) || [''])[0].replace(/^/, c.pair ? ' ' : ''), q: main(c), plan: plan(c) })), st.ci, '내 학번'));
     const Q = co().requirements || [];
     return Q.length > 1 ? wrap(table(Q.map(q => ({ label: brief(q.label), q, plan: new Map() })), qi, '고른 기준')) : '';
   };

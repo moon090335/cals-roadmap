@@ -1,4 +1,20 @@
 window.DUR ??= { m: 220, y: 200, t: 160, u: 120, c: [.3, .1, .3, 1] };
+window.LIBROW = (r, esc) => { const L = r[3], one = c => `${c[0] ? c[0] + ' ' : ''}${c[2]}가지 중 택 ${c[3]}${c[1] ? ` (${c[1]}학점)` : ''}`;
+  return `<tr${L ? ' class="lb1"' : ''}><th>${esc(r[0])}</th><td class="n">${r[1]}학점</td><td>${L ? L.map(c => `<span class="lbs">${esc(one(c))}</span>`).join(' ') : esc(r[2])}</td></tr>` + (L ? `<tr class="lb2"><td colspan="3"><details class="pk9"><summary>고를 수 있는 과목 보기</summary>${L.map(c => `${c[0] ? `<b>${esc(c[0])}</b>` : ''}<ul>${c[4].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details></td></tr>` : ''); };
+window.TIE = (() => {
+  const J = '[가-힣]{1,4}(?![가-힣])', O = '(\\[<〈《「『｢“‘', C = ')\\]>〉》」』｣”’';
+  const RE = [
+    new RegExp(`[가-힣A-Za-z0-9]{0,8}[${O}][^\\s${O}${C}]{1,12}[${C}]+\\*?(?:${J}|[·・](?=\\S|$))?`, 'g'),   // 짧은 괄호 묶음과 조사
+    new RegExp(`[^\\s${O}${C}·・]{1,8}[${C}]+\\*?${J}`, 'g'),   // 긴 괄호의 끝과 조사
+    new RegExp(`[${O}]+[^\\s${O}${C}·・]{1,8}(?:[·・](?=\\S|$))?`, 'g'),   // 여는 괄호와 다음 말
+    /[가-힣A-Za-z0-9]{1,6}(?:[·・][가-힣A-Za-z0-9]{1,6}){1,3}/g,   // 가운뎃점으로 이은 짧은 말
+    /[^\s·・]{1,8}[·・](?=\S|$)/g,   // 길면 가운뎃점을 앞말에 붙인다
+    /[^\s]{0,4}\*(?:로|재)/g, /중 택 ?\d/g];
+  const D = { '&#60;': '<', '&#62;': '>', '&#38;': '&', '&#34;': '"', '&#39;': "'" }, E = { '<': '&#60;', '>': '&#62;', '&': '&#38;' };
+  const seg = s => { if (!/[가-힣]/.test(s) || !/[·・(<〈《「『｢“‘*\[]|&#6|중 택/.test(s)) return s; const t = s.replace(/&#(?:60|62|38|34|39);/g, m => D[m]); if (/&#?\w+;/.test(t)) return s;
+    const M = []; for (const r of RE) { r.lastIndex = 0; for (let m; m = r.exec(t);) if (m[0].length <= 14 && !M.some(([a, b]) => m.index < b && m.index + m[0].length > a)) M.push([m.index, m.index + m[0].length]); }
+    if (!M.length) return s; M.sort((a, b) => a[0] - b[0]); let o = '', p = 0; const e = x => x.replace(/[<>&]/g, c => E[c]); for (const [a, b] of M) { o += e(t.slice(p, a)) + `<span class="nw">${e(t.slice(a, b))}</span>`; p = b; } return o + e(t.slice(p)); };
+  return h => typeof h === 'string' ? h.replace(/(<(?:script|style|svg|button|option|select|summary)\b[\s\S]*?<\/(?:script|style|svg|button|option|select|summary)>|<[^>]*>)|([^<]+)/g, (m, tag, s) => tag ? m : seg(s)) : h; })();
 window.CONTENT = (CM, api) => {
   const K = CM.common, LAW = CM.law, live = i => CM.live.includes(i);
   const esc = t => String(t ?? '').replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
@@ -39,9 +55,12 @@ window.CONTENT = (CM, api) => {
 
   const U = { CM, api, K, LAW, live, esc, by, D, st, co, SEM, KIND, full, nb, ul, more, law, chip, rows };
   const { req } = PART_REQ(U), { course, semester, crs } = PART_CRS(U), { G, ruleOf, about } = PART_RUL(U);
-  return { esc, legend, course, semester, req, crs, G, ruleOf, about, majors, options, by, SEM };
+  G.forEach(g => g[1].forEach(x => { const h = x[2]; x[2] = () => TIE(h()); }));
+  return { esc, legend, course: (...a) => TIE(course(...a)), semester, req: () => TIE(req()), crs: (...a) => TIE(crs(...a)), G, ruleOf, about: about.map(([n, h]) => [n, TIE(h)]), majors, options, by, SEM };
 };
 document.addEventListener('click', e => {
+  const c9 = e.target.closest('[data-ci]'), y9 = c9 && document.getElementById('yr');   // 적용할 규정 단추: 학번 칸을 바꾸는 것과 같다. 보던 높이와 초점은 그대로
+  if (y9) { if (c9.getAttribute('aria-pressed') !== 'true') { const t = scrollY; y9.value = c9.dataset.ci; y9.onchange({ target: y9 }); const back = () => { scrollTo(0, t); document.querySelector(`[data-ci="${y9.value}"]`)?.focus({ preventScroll: true }); }; requestAnimationFrame(back); setTimeout(back, 200); } return; }
   const r = e.target.closest('[data-rq]');
   if (r) { window.SETRQ(+r.dataset.rq); document.querySelectorAll('[data-rq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rq === r.dataset.rq)); document.querySelectorAll('[data-rv]').forEach(b => { b.hidden = b.dataset.rv !== r.dataset.rq; }); }
   const m = e.target.closest('[data-mul]'), j = e.target.closest('[data-jp]');
