@@ -65,6 +65,7 @@ window.MF = 0;
   let p = 0, t0 = -1e9, rt = 0, hand = 0;
   const fit = () => { if (!p || window.KEEPING) return; const room = document.documentElement.scrollHeight - innerHeight - Math.max(0, scrollY) - KEEP; if (room <= 0) return; p = Math.max(0, p - room); S.paddingBottom = p ? p + 'px' : ''; };
   window.PADB = v => { if (v == null) return p; p = v; S.paddingBottom = v ? v + 'px' : ''; };   // 아래에 잠깐 붙잡아 둔 여백(px). 위로 올리면 fit이 조금씩 없앤다
+  window.HOLDY = y => { if (!B.classList.contains('open')) PADB(Math.max(0, Math.ceil(y + innerHeight - (document.documentElement.scrollHeight - p)))); };   // 화면이 짧아져도 높이 y를 지킬 만큼만 붙잡는다
   window.HOLD = open => {
     if (open) { t0 = performance.now(); p = 0; S.paddingBottom = ''; return; }
     if (!B.classList.contains('open')) return;
@@ -131,10 +132,10 @@ window.MF = 0;
     const keep = () => { if (l.isConnected) return; l.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px'; document.body.append(l); setTimeout(() => l.remove(), 400); };
     l.addEventListener('click', e => { if (e.target === l) { keep(); addEventListener('click', keep, { once: true }); } });
     if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
-    b.append(l);
+    if (b.matches('.Fb')) { l.style.zIndex = 'auto'; b.prepend(l); } else b.append(l);   // 로드맵의 빈 곳: 과목과 학기 이름 밑에 깐다
   };
   const io = new IntersectionObserver(L => L.forEach(x => x.isIntersecting ? cover(x.target) : has(x.target)?.remove()), { rootMargin: '150px' });
-  const seen = new WeakSet(), scan = () => document.querySelectorAll('button').forEach(b => { if (!seen.has(b)) { seen.add(b); io.observe(b); } else if (!has(b) && b.getClientRects().length) { io.unobserve(b); io.observe(b); } });
+  const seen = new WeakSet(), scan = () => document.querySelectorAll('button, #cards .Fb, #cards .Fb > .fy').forEach(b => { if (!seen.has(b)) { seen.add(b); io.observe(b); } else if (!has(b) && b.getClientRects().length) { io.unobserve(b); io.observe(b); } });
   let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
   addEventListener('DOMContentLoaded', scan); scan();
 })();
@@ -196,6 +197,7 @@ window.FOLD = (() => {
     if (!op) PADB(Math.max(0, Math.ceil(scrollY + innerHeight - document.documentElement.scrollHeight + pb)));   // 과목 창이 열려 있으면 이미 넉넉한 여백이 있다
     if (X.calm()) { X.lgF(); X.headF(); return; }
     const q = Q = { z, g: X.G7, A: [], add: [], st: [], y0, back: false, next: 0 }, A = q.A, s = svg(), t0 = read(s), top1 = MV.top(box), S = (e, k, v) => { q.st.push([e, k, e.style[k]]); e.style[k] = v; }, put = (e, zi) => { e.style.zIndex = zi; box.append(e); q.add.push(e); return e; };
+    for (const { e } of bl) if (e.matches('.tip6,#rmn,#foot')) { S(e, 'position', 'relative'); S(e, 'zIndex', 4); }   // 아래 안내글이 덮개에 잘려 보이지 않게
     S(box, 'overflow', 'clip visible'); const page = getComputedStyle(document.body).backgroundColor;
     for (const { e, on, r } of El) {
       const now = vis(e); if (!on && !now) continue; const t = e.style.transform;
@@ -203,7 +205,7 @@ window.FOLD = (() => {
         if (on) { S(e, 'visibility', 'visible'); const d = r.top - MV.top(e); A.push(e.animate([{ transform: `translateY(${d}px) ${t}` }, { transform: `translateY(${d}px) ${t}` }], { duration: T + MV.L, fill: 'both' })); } S(e, 'zIndex', 1); MV.fade(A, e, on ? OUT : IN, T); continue; }
       if (on !== now) { MV.fade(A, e, now ? IN : OUT, T); continue; }
       const p = e.getBoundingClientRect(), d = r.top - p.top;
-      if (Math.abs(d) > .3) { S(e, 'zIndex', 3); MV.go(A, e, `translateY(${d}px) ${t}`, `translateY(0px) ${t}`, T, E); }
+      if (Math.abs(d) > .3) { S(e, 'zIndex', 3); MV.go(A, e, `translateY(${d}px) ${t}`, `translateY(0px) ${t}`, T, E); } else if (e.matches('.fy')) S(e, 'zIndex', 3);   // 제자리에 있는 학기 이름도 접히는 띠의 덮개보다 위에
       if (e.matches('.bz') && Math.abs(r.height - p.height) > .5) {   // 접히는 띠: 큰 띠를 깔아 두고, 아래쪽을 바탕색 덮개가 따라 움직인다
         const H = Math.max(r.height, p.height), R = parseFloat(e.style.borderRadius) || 0, C = getComputedStyle(e).backgroundColor, x = p.left - box.getBoundingClientRect().left, y = p.top - top1, k = r.bottom - p.bottom;
         const big = put(MV.div(`left:${x}px;top:${y}px;width:${p.width}px;height:${H}px;background:${C};border-radius:${R}px`), 0), cov = put(MV.div(`left:${x}px;top:${y + p.height - R}px;width:${p.width}px;height:${H - Math.min(r.height, p.height) + R}px;background:linear-gradient(${page},${page}) 0 ${R}px no-repeat`), 2);
@@ -245,8 +247,8 @@ window.ZOOM = (() => {
   const end = () => {
     const X = CX6, F6 = X.F6, q = Z; Z = null; if (!q) return; const same = X.G7 === q.g, to = q.back ? q.from : q.to; let nx = q.next;
     if (F6.tz !== to && !nx) nx = [F6.tz, F6.tp]; F6.tz = to;
-    if (q.back) { F6.z = to; F6.p = q.pf; X.layF(); scrollTo({ top: q.y0, behavior: 'instant' }); }
-    F6.p = q.back ? q.pf : q.pt; MV.stop(q); q.ov.remove(); q.g.box.style.visibility = ''; for (const m of q.V) m.e.style.visibility = m.hid ? 'hidden' : ''; F6.id = 0;
+    if (q.back) { F6.z = to; F6.p = q.pf; X.layF(); if (!document.body.classList.contains('open')) PADB(q.p0); scrollTo({ top: q.y0, behavior: 'instant' }); }
+    F6.p = q.back ? q.pf : q.pt; MV.stop(q); q.ov.remove(); q.fo?.remove(); q.g.box.style.opacity = ''; for (const m of q.V) m.e.style.visibility = m.hid ? 'hidden' : ''; F6.id = 0;
     if (nx) X.goF(...nx); else { if (Math.abs(F6.p - F6.tp) > .01) X.runF(); else X.headF(); if (X.st.sel && same) X.seeF(); }
   };
   const go = (from, n, hit) => {   // hit = 누른 과목
@@ -264,13 +266,14 @@ window.ZOOM = (() => {
     const clash = m => V.filter(q => q !== m && q.c < m.c + m.w && m.c < q.c + q.w && (q[ya] - m[ya]) * (q[yb] - m[yb]) < 0).length;
     for (;;) { const w = V.filter(m => m !== hit).map(m => [clash(m), m]).sort((a, b) => b[0] - a[0])[0]; if (!w || !w[0]) break; V = V.filter(m => m !== w[1]); }
     V.unshift(...g.fr.filter(f => f.c + f.w - 1 >= P && f.c < P + N));   // 묶음 테두리도 과목과 함께 간다
-    const at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, R0 = V.map(m => at(m.e)), rb = at(box), old = box.cloneNode(true), sh0 = box.cloneNode(false), bl = MV.blocks('#top,#mh,#lgd,.tip6,#rmn,#foot'), tb = document.getElementById('tabs'), ty = MV.top(tb), h = document.querySelector('#seg .th6'), ht = h && [h.style.transform, h.firstChild.style.transform], fh = document.querySelector('#seg .fh');
+    const at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, R0 = V.map(m => at(m.e)), rb = at(box), old = box.cloneNode(true), sh0 = box.cloneNode(false), bl = MV.blocks('#top,#mh,#lgd,.tip6,#rmn,#foot'), tb = document.getElementById('tabs'), ty = MV.top(tb), h = document.querySelector('#seg .th6'), ht = h && [h.style.transform, h.firstChild.style.transform], fh = document.querySelector('#seg .fh'), fo = fh && (F6.tz = from, X.headF(), F6.tz = n, !fh.hidden) ? fh.cloneNode(true) : null;   // fo: 탭 줄에 붙어 있던 옛 학기 이름. 첫 장면에 사라지지 않고 옅어지게
     const clean = e => { for (const q of [e, ...e.querySelectorAll('[data-i],[data-s],[data-fold],[data-z]')]) { q.removeAttribute('data-fold'); q.tabIndex = -1; } return e; }, k0 = V.map(m => { const e = old.querySelector(m.fr ? `[data-fr="${m.e.dataset.fr}"]` : `[data-i="${m.e.dataset.i}"]`); const c = clean(e.cloneNode(true)); e.style.visibility = 'hidden'; return c; });
-    F6.z = n; F6.p = pt; F6.vz = F6.vp = F6.vy = 0; X.layF(); if (fh) fh.hidden = true; scrollTo({ top: y1, behavior: 'instant' });
-    const R1 = V.map(m => at(m.e)), sh1 = box.cloneNode(false), ov = MV.div(`position:absolute;left:0;top:0;width:${innerWidth}px;height:${Math.min(innerHeight + 140, document.documentElement.scrollHeight - scrollY)}px;z-index:15;overflow:hidden;pointer-events:none`), A = []; ov.inert = true;
+    F6.z = n; F6.p = pt; F6.vz = F6.vp = F6.vy = 0; X.layF(); if (fh) fh.hidden = true;
+    const p0 = PADB(); HOLDY(y1); scrollTo({ top: y1, behavior: 'instant' });
+    const R1 = V.map(m => at(m.e)), sh1 = box.cloneNode(false), c0 = at(document.getElementById('cards')), ov = MV.div(`position:absolute;left:${-c0[0]}px;top:${-c0[1]}px;width:${innerWidth}px;height:${Math.min(innerHeight + 140, document.documentElement.scrollHeight - scrollY)}px;z-index:15;overflow:hidden;pointer-events:none`), A = []; ov.inert = true;
     for (const q of [sh0, sh1]) q.style.cssText += ';position:absolute;left:0;top:0;width:0;height:0;margin:0;overflow:visible';
     old.style.cssText += `;position:absolute;left:${rb[0]}px;top:${rb[1]}px;width:${rb[2]}px;height:${rb[3]}px;margin:0`; clean(old); ov.append(old, sh1, sh0); document.getElementById('cards').append(ov);
-    { const o = ov.getBoundingClientRect(); ov.style.left = -o.left + 'px'; ov.style.top = -o.top + 'px'; }   // 화면 왼쪽 위에 맞춘다. position:fixed로 두면 사파리가 주소창 뒤를 단색으로 칠한다
+    { const o = ov.getBoundingClientRect(); ov.style.left = -c0[0] - o.left + 'px'; ov.style.top = -c0[1] - o.top + 'px'; }   // 화면 왼쪽 위에 맞춘다. 붙이기 전부터 그 자리에 두어야 한다: 잠깐이라도 오른쪽으로 넘치면 화면이 넓어지며 보던 높이가 깎여, 끝날 때 과목이 26px 튄다 (2026-12-28). position:fixed로 두면 사파리가 주소창 뒤를 단색으로 칠한다
     V.forEach((m, i) => {
       const [x, y, w, H] = R0[i], [X1, Y1, W1, H1] = R1[i], eg = m.fr || m.e.classList.contains('eg');
       const face = (sh, c, W, h) => { const d = MV.div(`width:${W}px;height:${h}px;transform-origin:0 0`); c.style.transform = 'none'; c.style.position = 'absolute'; c.style.left = c.style.top = 0; d.append(c); sh.append(d); return d; };
@@ -280,16 +283,16 @@ window.ZOOM = (() => {
     });
     { const L = g.L, st = k => k ? L[k].S : L[0].CW + L[0].GP, nb = at(box), lo = (R, i) => Math.min(...R.map(r => r[i])), hi = R => Math.max(...R.map(r => r[1] + r[3])), nw = clean(box.cloneNode(true));
       const sx = V.length ? st(n) / st(from) : 1, sy = V.length ? (hi(R1) - lo(R1, 1)) / (hi(R0) - lo(R0, 1)) : 1, bx = V.length ? lo(R1, 0) - sx * lo(R0, 0) : 0, by = V.length ? lo(R1, 1) - sy * lo(R0, 1) : 0;
-      const top = Math.max(Math.min(rb[1], nb[1]), X.stickF()), win = MV.div(`position:absolute;left:0;top:${top}px;width:100%;height:calc(100% - ${top}px);overflow:hidden`);   // 위쪽 기호 설명과 탭을 덮지 않게 로드맵 자리에서만 보인다
+      const top = Math.max(Math.min(rb[1], nb[1]), X.stickF()), win = MV.div(`position:absolute;left:0;top:${top}px;width:100%;height:${Math.max(0, Math.max(rb[1] + rb[3], nb[1] + nb[3]) - top)}px;overflow:hidden`);   // 위쪽 기호 설명과 탭, 아래쪽 바닥글을 덮지 않게 로드맵 자리에서만 보인다
       const lay = (e, r) => { e.style.cssText += `;position:absolute;left:${r[0]}px;top:${r[1] - top}px;width:${r[2]}px;height:${r[3]}px;margin:0;transform-origin:0 0;visibility:visible;overflow:visible`; win.append(e); };
       const f = (r, a, c, u, v) => `translate(${(a - 1) * r[0] + u}px,${(c - 1) * r[1] + v}px) scale(${a},${c})`;
-      lay(nw, nb); lay(old, rb); ov.prepend(win); box.style.visibility = 'hidden';
+      lay(nw, nb); lay(old, rb); ov.prepend(win); box.style.opacity = '0';   /* visibility로 숨기면 복사한 선이 빌려 쓰는 화살촉(marker)까지 사라진다 */
       MV.go(A, old, f(rb, 1, 1, 0, 0), f(rb, sx, sy, bx, by), T, E); MV.go(A, nw, f(nb, 1 / sx, 1 / sy, -bx / sx, -by / sy), f(nb, 1, 1, 0, 0), T, E);
       MV.fade(A, old, [[0, 1], [.08, 1], [.24, 0], [1, 0]], T); MV.fade(A, nw, [[0, 0], [.04, 0], [.2, 1], [1, 1]], T); }
-    X.headF(); if (fh && !fh.hidden) MV.fade(A, fh, [[0, 0], [.5, 0], [1, 1]], T);   // 탭 줄에 붙는 학기 이름은 끝나고 갑자기 나타나지 않게 뒤 절반에 배어 나온다
+    X.headF(); if (fo) { fh.after(fo); MV.fade(A, fo, [[0, 1], [.1, 1], [.45, 0], [1, 0]], T); } if (fh && !fh.hidden) MV.fade(A, fh, [[0, 0], [.2, 0], [.55, 1], [1, 1]], T);   // 탭 줄에 붙는 학기 이름은 끝나고 갑자기 나타나지 않게 뒤 절반에 배어 나온다
     MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);   // 제목, 기호 설명, 탭 줄은 과목과 같은 움직임으로 밀린다 (설명글 뒤에 붙어 안 불리던 것, 2026-12-28)
     if (h) { MV.go(A, h, ht[0], h.style.transform, T, E); MV.go(A, h.firstChild, ht[1], h.firstChild.style.transform, T, E); }
-    Z = { g, V, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
+    Z = { g, V, fo, p0, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
   };
   go.on = () => !!Z; return go;
 })();

@@ -377,10 +377,21 @@ html body :is(.segG,#sm6,.bz svg){transition-duration:var(--dy)!important;transi
 html body .ysw .bar1 i{transition-duration:var(--dt)!important;transition-timing-function:var(--de)!important}
 
 #cards.mz .sm{position:relative!important;top:auto!important}   
-html.ptr :is(.pkb,#tabs button,#menu a,.x,[data-shut],[data-pkx],.dps a,.idx a,.pkr a,.pky button,h2,h3):focus-visible{outline:none!important}   
+html.ptr :is(.pkb,#tabs button,#menu a,.x,[data-shut],[data-pkx],.dps a,.idx a,.pkr a,.pky button,.cr1 [data-pick],h2,h3):focus-visible{outline:none!important}   
 body.pc .legend .k-tz span{white-space:normal}   
 
 @media(forced-colors:active){html body :is(#tabs>button,#menu .mi>a){border-color:Canvas!important}html body #menu .mi>a[data-on]{border-bottom-color:Highlight!important}#tabs .ln{background:Highlight!important;forced-color-adjust:none}:is(.dc,.fc,.bz,.tgs,.legend .bx,.cl .bx,.pick .bx,.legend .tg){forced-color-adjust:none}:is(.dc,.fc):not(.off,.eg){outline:1px solid ButtonBorder}:is(.bar1,.bar1 i,.kl i,.trp .bx,.trk .bx){forced-color-adjust:none}:is(#tabs .seg button,.tg2 button,[data-rq],[data-mul],[data-jp])[aria-pressed=true],.pkr [aria-current],.idx a[aria-current]{outline:3px solid Highlight;outline-offset:-3px}}
+
+@keyframes vdn{from{transform:translateY(calc(-1*var(--vd,0px)))}}@keyframes vup{to{transform:translateY(calc(-1*var(--vd,0px)))}}
+html:is(.vt-r,.vt-l)::view-transition-new(top0):only-child,html:is(.vt-r,.vt-l)::view-transition-new(mh0):only-child{animation:vdn var(--dm) var(--de) both;background:var(--hffffff,var(--hffffff))}html:is(.vt-r,.vt-l)::view-transition-old(top0):only-child,html:is(.vt-r,.vt-l)::view-transition-old(mh0):only-child{animation:vup var(--dm) var(--de) both;opacity:1;background:var(--hffffff,var(--hffffff))}
+
+body.mo :is(.Fb,#seg button,#tabs>button,.bz button){-webkit-tap-highlight-color:transparent}
+
+@keyframes vt0{to{opacity:0}}@keyframes vt1{from{opacity:0}}
+html.vtd::view-transition-group(*),html.vtd::view-transition-old(*),html.vtd::view-transition-new(*){animation-delay:.07s!important}
+html.vtd::view-transition-old(tabs0){animation:vt0 .07s steps(1,end) both!important;animation-delay:0s!important;opacity:1}html.vtd::view-transition-new(tabs0){animation:vt1 .07s steps(1,end) both!important;animation-delay:0s!important}
+
+body.mo #foot{box-shadow:0 180px 0 var(--wash),0 340px 0 var(--wash)}
 
 
 :root{--fw:max(1440px,min(1840px,100vw - 64px))}
