@@ -391,6 +391,8 @@ body.mo :is(.Fb,#seg button,#tabs>button,.bz button){-webkit-tap-highlight-color
 html.vtd::view-transition-group(*),html.vtd::view-transition-old(*),html.vtd::view-transition-new(*){animation-delay:.07s!important}
 html.vtd::view-transition-old(tabs0){animation:vt0 .07s steps(1,end) both!important;animation-delay:0s!important;opacity:1}html.vtd::view-transition-new(tabs0){animation:vt1 .07s steps(1,end) both!important;animation-delay:0s!important}
 
+body.mo #foot{box-shadow:0 180px 0 var(--wash),0 340px 0 var(--wash)}
+
 
 :root{--fw:max(1440px,min(1840px,100vw - 64px))}
 html:not(.pr) body.pc :is(#top,#mh,#tabs,#stage,.in6){padding-left:max(var(--side),calc((100% - var(--fw))/2 + var(--side)));padding-right:max(var(--side),calc((100% - var(--fw))/2 + var(--side)))}

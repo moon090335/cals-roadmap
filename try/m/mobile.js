@@ -65,6 +65,7 @@ window.MF = 0;
   let p = 0, t0 = -1e9, rt = 0, hand = 0;
   const fit = () => { if (!p || window.KEEPING) return; const room = document.documentElement.scrollHeight - innerHeight - Math.max(0, scrollY) - KEEP; if (room <= 0) return; p = Math.max(0, p - room); S.paddingBottom = p ? p + 'px' : ''; };
   window.PADB = v => { if (v == null) return p; p = v; S.paddingBottom = v ? v + 'px' : ''; };   // 아래에 잠깐 붙잡아 둔 여백(px). 위로 올리면 fit이 조금씩 없앤다
+  window.HOLDY = y => { if (!B.classList.contains('open')) PADB(Math.max(0, Math.ceil(y + innerHeight - (document.documentElement.scrollHeight - p)))); };   // 화면이 짧아져도 높이 y를 지킬 만큼만 붙잡는다
   window.HOLD = open => {
     if (open) { t0 = performance.now(); p = 0; S.paddingBottom = ''; return; }
     if (!B.classList.contains('open')) return;
@@ -131,10 +132,10 @@ window.MF = 0;
     const keep = () => { if (l.isConnected) return; l.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px'; document.body.append(l); setTimeout(() => l.remove(), 400); };
     l.addEventListener('click', e => { if (e.target === l) { keep(); addEventListener('click', keep, { once: true }); } });
     if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
-    b.append(l);
+    if (b.matches('.Fb')) { l.style.zIndex = 'auto'; b.prepend(l); } else b.append(l);   // 로드맵의 빈 곳: 과목과 학기 이름 밑에 깐다
   };
   const io = new IntersectionObserver(L => L.forEach(x => x.isIntersecting ? cover(x.target) : has(x.target)?.remove()), { rootMargin: '150px' });
-  const seen = new WeakSet(), scan = () => document.querySelectorAll('button, #cards .Fb > .fy').forEach(b => { if (!seen.has(b)) { seen.add(b); io.observe(b); } else if (!has(b) && b.getClientRects().length) { io.unobserve(b); io.observe(b); } });
+  const seen = new WeakSet(), scan = () => document.querySelectorAll('button, #cards .Fb, #cards .Fb > .fy').forEach(b => { if (!seen.has(b)) { seen.add(b); io.observe(b); } else if (!has(b) && b.getClientRects().length) { io.unobserve(b); io.observe(b); } });
   let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
   addEventListener('DOMContentLoaded', scan); scan();
 })();
@@ -246,7 +247,7 @@ window.ZOOM = (() => {
   const end = () => {
     const X = CX6, F6 = X.F6, q = Z; Z = null; if (!q) return; const same = X.G7 === q.g, to = q.back ? q.from : q.to; let nx = q.next;
     if (F6.tz !== to && !nx) nx = [F6.tz, F6.tp]; F6.tz = to;
-    if (q.back) { F6.z = to; F6.p = q.pf; X.layF(); scrollTo({ top: q.y0, behavior: 'instant' }); }
+    if (q.back) { F6.z = to; F6.p = q.pf; X.layF(); if (!document.body.classList.contains('open')) PADB(q.p0); scrollTo({ top: q.y0, behavior: 'instant' }); }
     F6.p = q.back ? q.pf : q.pt; MV.stop(q); q.ov.remove(); q.fo?.remove(); q.g.box.style.opacity = ''; for (const m of q.V) m.e.style.visibility = m.hid ? 'hidden' : ''; F6.id = 0;
     if (nx) X.goF(...nx); else { if (Math.abs(F6.p - F6.tp) > .01) X.runF(); else X.headF(); if (X.st.sel && same) X.seeF(); }
   };
@@ -267,7 +268,8 @@ window.ZOOM = (() => {
     V.unshift(...g.fr.filter(f => f.c + f.w - 1 >= P && f.c < P + N));   // 묶음 테두리도 과목과 함께 간다
     const at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, R0 = V.map(m => at(m.e)), rb = at(box), old = box.cloneNode(true), sh0 = box.cloneNode(false), bl = MV.blocks('#top,#mh,#lgd,.tip6,#rmn,#foot'), tb = document.getElementById('tabs'), ty = MV.top(tb), h = document.querySelector('#seg .th6'), ht = h && [h.style.transform, h.firstChild.style.transform], fh = document.querySelector('#seg .fh'), fo = fh && (F6.tz = from, X.headF(), F6.tz = n, !fh.hidden) ? fh.cloneNode(true) : null;   // fo: 탭 줄에 붙어 있던 옛 학기 이름. 첫 장면에 사라지지 않고 옅어지게
     const clean = e => { for (const q of [e, ...e.querySelectorAll('[data-i],[data-s],[data-fold],[data-z]')]) { q.removeAttribute('data-fold'); q.tabIndex = -1; } return e; }, k0 = V.map(m => { const e = old.querySelector(m.fr ? `[data-fr="${m.e.dataset.fr}"]` : `[data-i="${m.e.dataset.i}"]`); const c = clean(e.cloneNode(true)); e.style.visibility = 'hidden'; return c; });
-    F6.z = n; F6.p = pt; F6.vz = F6.vp = F6.vy = 0; X.layF(); if (fh) fh.hidden = true; scrollTo({ top: y1, behavior: 'instant' });
+    F6.z = n; F6.p = pt; F6.vz = F6.vp = F6.vy = 0; X.layF(); if (fh) fh.hidden = true;
+    const p0 = PADB(); HOLDY(y1); scrollTo({ top: y1, behavior: 'instant' });
     const R1 = V.map(m => at(m.e)), sh1 = box.cloneNode(false), c0 = at(document.getElementById('cards')), ov = MV.div(`position:absolute;left:${-c0[0]}px;top:${-c0[1]}px;width:${innerWidth}px;height:${Math.min(innerHeight + 140, document.documentElement.scrollHeight - scrollY)}px;z-index:15;overflow:hidden;pointer-events:none`), A = []; ov.inert = true;
     for (const q of [sh0, sh1]) q.style.cssText += ';position:absolute;left:0;top:0;width:0;height:0;margin:0;overflow:visible';
     old.style.cssText += `;position:absolute;left:${rb[0]}px;top:${rb[1]}px;width:${rb[2]}px;height:${rb[3]}px;margin:0`; clean(old); ov.append(old, sh1, sh0); document.getElementById('cards').append(ov);
@@ -290,7 +292,7 @@ window.ZOOM = (() => {
     X.headF(); if (fo) { fh.after(fo); MV.fade(A, fo, [[0, 1], [.1, 1], [.45, 0], [1, 0]], T); } if (fh && !fh.hidden) MV.fade(A, fh, [[0, 0], [.2, 0], [.55, 1], [1, 1]], T);   // 탭 줄에 붙는 학기 이름은 끝나고 갑자기 나타나지 않게 뒤 절반에 배어 나온다
     MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);   // 제목, 기호 설명, 탭 줄은 과목과 같은 움직임으로 밀린다 (설명글 뒤에 붙어 안 불리던 것, 2026-12-28)
     if (h) { MV.go(A, h, ht[0], h.style.transform, T, E); MV.go(A, h.firstChild, ht[1], h.firstChild.style.transform, T, E); }
-    Z = { g, V, fo, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
+    Z = { g, V, fo, p0, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
   };
   go.on = () => !!Z; return go;
 })();
