@@ -23,7 +23,7 @@ window.PART_RUL = U => {
   const hi = A.greeting[0].match(/^(.*?!)\s*(.*)$/) || [0, '', A.greeting[0]];
   const about = [
     ['인사말', `${hi[1] ? `<strong class="hi0">${esc(hi[1]).replace(', ', ',<br>')}</strong>` : ''}<div class="cols">${p([hi[2], ...A.greeting.slice(1)])}</div>`],
-    ['유의사항', `<div class="cols">${ul(K.majorNotes)}</div>`],
+    ...(K.majorNotes.length ? [['유의사항', `<div class="cols">${ul(K.majorNotes)}</div>`]] : []),   // 인사말과 같은 문장뿐이라 뺌 (2026-12-29 사용자). 자료에 다시 적으면 나온다
     ['서울대학교 농업생명과학대학', `<div class="ph">${A.photos.map(x => `<img src="${esc(x[0])}" alt="${esc(x[1])}" width="1080" height="720" loading="lazy" decoding="async">`).join('')}</div><p class="mute">${esc(A.place)} (${esc(A.photoBy)})</p><div class="tw cols">${p(A.college)}</div><p class="ls">${K.home.links.map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}</p>`],
     ['개정 내용', `<p><b>${esc(A.history[0][0])} 개정판</b><br>${esc(A.history[0][1])}</p>${more(`지난 개정판 ${A.history.length - 1}개`, `<table class="tb1"><tbody>${A.history.slice(1).map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`)}`],
     ['감사의 말', p([].concat(A.thanks))],
