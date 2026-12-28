@@ -87,7 +87,7 @@ window.MF = 0;
   const still = matchMedia('(prefers-reduced-motion:reduce)'), GROUP = '#tabs, .tg2, .path, .seg, #rqs', T = { duration: DUR.t, easing: `cubic-bezier(${DUR.c})` };
   const on = g => g && g.querySelector(':scope > button[aria-pressed=true]');
   addEventListener('click', e => {
-    const b = e.target instanceof Element && e.target.closest('button, #cards [data-i], #cards [data-s], #cards .Fb, .dps a, #menu a, a.brand, summary'); if (!b || b.disabled) return;
+    const b = e.target instanceof Element && e.target.closest('button, #cards [data-i], #cards [data-s], #cards .Fb, a[href]:not([target]):not([href^="mailto:"]):not([href^="http"]), summary'); if (!b || b.disabled) return;
     if (e.isTrusted) navigator.vibrate?.(8);
     const g = b.parentElement.closest(GROUP), a = on(g); if (!a || a === b || b.parentElement !== g || still.matches) return;
     const key = g.id ? '#' + g.id : '.' + g.classList[0], nth = [...document.querySelectorAll(key)].indexOf(g);
@@ -137,7 +137,7 @@ window.MF = 0;
     if (b.matches('.Fb')) { l.style.zIndex = 'auto'; b.prepend(l); } else b.append(l);   // 로드맵의 빈 곳: 과목과 학기 이름 밑에 깐다
   };
   const io = new IntersectionObserver(L => L.forEach(x => x.isIntersecting ? cover(x.target) : has(x.target)?.remove()), { rootMargin: '150px' });
-  const seen = new WeakSet(), scan = () => document.querySelectorAll('button, #cards .Fb, #cards .Fb > .fy, .dps a, #menu a, a.brand, summary').forEach(b => { if (!seen.has(b)) { seen.add(b); io.observe(b); } else if (!has(b) && b.getClientRects().length) { io.unobserve(b); io.observe(b); } });
+  const seen = new WeakSet(), scan = () => document.querySelectorAll('button, #cards .Fb, #cards .Fb > .fy, a[href]:not([target]):not([href^="mailto:"]):not([href^="http"]), summary').forEach(b => { if (!seen.has(b)) { seen.add(b); io.observe(b); } else if (!has(b) && b.getClientRects().length) { io.unobserve(b); io.observe(b); } });
   let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
   addEventListener('DOMContentLoaded', scan); scan();
 })();

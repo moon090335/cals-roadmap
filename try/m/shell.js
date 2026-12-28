@@ -254,7 +254,7 @@
       const c = d.querySelector('[aria-current]'); (key ? c : d).focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });   // 자판으로 열었을 때만 고른 줄에 테두리를 보인다
       d.addEventListener('close', () => { if (P === d) close(); }); d.addEventListener('cancel', e => { e.preventDefault(); quit(); });
       let tp = null; d.addEventListener('touchstart', e => { const t = e.touches[0]; tp = e.touches.length === 1 && e.target.closest('.pkg a') ? [t.clientX, t.clientY] : null; }, { passive: true });
-      d.addEventListener('touchend', e => { const t = e.changedTouches[0], a = e.target.closest('.pkg a'); if (tp && a && Math.hypot(t.clientX - tp[0], t.clientY - tp[1]) < 10 && e.cancelable) { e.preventDefault(); got(t.clientX, t.clientY); a.click(); } tp = null; });
+      d.addEventListener('touchend', e => { const t = e.changedTouches[0], a = e.target.closest('.pkg a'); if (tp && a && !a.querySelector(':scope > .tap') && Math.hypot(t.clientX - tp[0], t.clientY - tp[1]) < 10 && e.cancelable) { e.preventDefault(); got(t.clientX, t.clientY); navigator.vibrate?.(8); a.click(); } tp = null; });
       d.addEventListener('touchmove', e => { if (e.target === d || d.scrollHeight <= d.clientHeight + 1) e.preventDefault(); }, { passive: false });
       d.addEventListener('click', e => {
         if (d.dataset.out) return e.preventDefault();   // 이미 걷히는 중
