@@ -47,7 +47,7 @@ window.BKIT = (box, M) => {
 };
 window.PROSE = (box, name, ed) => {
   box.classList.add('pz'); const K = BKIT(box, { name, ed }), { esc, el, clean, flow } = K, first = [];
-  const text = e => { const c = e.cloneNode(true); c.querySelectorAll('wbr').forEach(x => x.remove()); c.querySelectorAll('br').forEach(x => x.replaceWith(' ')); c.querySelectorAll('a.go').forEach(a => a.append(' (' + a.href + ')')); c.querySelectorAll('small,em').forEach(x => x.prepend(' ')); return c.textContent.replace(/\s+/g, ' ').replace(/ ?만든 사람들의 이름은 PDF 배포본에 있습니다\./, '').trim(); };
+  const text = e => { const c = e.cloneNode(true); c.querySelectorAll('wbr').forEach(x => x.remove()); c.querySelectorAll('br').forEach(x => x.replaceWith(' ')); c.querySelectorAll('a.go').forEach(a => a.append(' (' + a.href + ')')); c.querySelectorAll('small,em').forEach(x => x.prepend(' ')); return c.textContent.replace(/\s+/g, ' ').replace(/ ?만든 사람들의 이름은 「전체 인쇄」에서 볼 수 있습니다\./, '').trim(); };
   const pour = (T, h, o) => {
     let T0 = T, h0 = ''; if (T[0] === '=') { const g = el('div', 'pb gt', `<h3>${esc(T.slice(1))}</h3>`); g.dataset.t = T.slice(1); o.push({ e: g }); T0 = ''; }
     const add = it => { if (T0) { it.T = esc(T0); T0 = ''; } else if (!h0) it.s = 1; if (h0) { if (it.rows) it.h4 = esc(h0); else it.h = esc(h0); h0 = ''; } else if (it.p != null) it.on = 1; o.push(it); };
