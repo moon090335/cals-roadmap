@@ -14,11 +14,14 @@
   const show = () => {
     goal = parse().join(); offY = lastY; const v = parse()[0], old = B.dataset.v; bar();
     if (!old || old === v || !document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { draw(); return bar(); }
-    const H = document.documentElement, c = ORD.indexOf(v) > ORD.indexOf(old) ? 'vt-r' : 'vt-l', L = MV.includes(v) && MV.includes(old) ? PC ? ['top', 'tabs'] : ['top', 'mh', 'tabs'] : ['top'], name = on => ['top', 'mh', 'tabs'].forEach(k => { const e = $(k); if (!e) return; const r = e.getBoundingClientRect(); e.style.viewTransitionName = on && L.includes(k) && r.width && r.bottom > 0 ? k + 0 : ''; });
-    H.classList.remove('vt-r', 'vt-l'); H.classList.add(c); name(1); const t = VT = document.startViewTransition(() => { name(0); draw(); bar(); name(1); });
-    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (VT === t) { VT = null; name(0); H.classList.remove(c); } });
+    const H = document.documentElement, c = ORD.indexOf(v) > ORD.indexOf(old) ? 'vt-r' : 'vt-l', L = MV.includes(v) && MV.includes(old) ? PC ? ['top', 'tabs'] : ['top', 'mh', 'tabs'] : ['top'], name = on => ['top', 'mh', 'tabs'].forEach(k => { const e = $(k); if (!e) return; if (!PC && k === 'tabs') { e.style.position = e.style.top = ''; } const r = e.getBoundingClientRect();
+      if (!PC && k === 'tabs' && on && scrollY > 0) { e.style.position = 'relative'; e.style.top = '0px'; e.style.top = r.top - e.getBoundingClientRect().top + 'px'; } e.style.viewTransitionName = on && L.includes(k) && r.width && r.bottom > 0 ? k + 0 : ''; });
+    const ty = () => $('tabs')?.getBoundingClientRect().top || 0;   // 내려 본 채 바꾸면 화면 밖에 있던 윗줄과 전공 이름이 탭 줄과 함께 밀려 들어온다(--vd: 탭 줄이 옮겨 간 거리). 그냥 두면 앞 화면의 글 위에 바로 나타나 겹친다 (2026-12-28)
+    H.classList.remove('vt-r', 'vt-l', 'vtd'); H.classList.add(c); name(1); const y0 = ty(), s0 = scrollY, t = VT = document.startViewTransition(() => { name(0); draw(); bar(); name(1); H.style.setProperty('--vd', Math.abs(ty() - y0) + 'px');
+      H.classList.toggle('vtd', IOS && Math.abs(scrollY - s0) > 1); });   // 사파리는 옮긴 높이를 한두 장면 늦게 그려서, 새 화면이 옛 높이로 보였다가 훅 움직인다. 그동안은 옛 그림을 세워 두고 0.07초 뒤에 넘긴다 (legend.css 끝의 vtd)
+    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (VT === t) { VT = null; name(0); H.classList.remove(c, 'vtd'); } });
   };
-  let VT = null, vtAt = 0;
+  let VT = null, vtAt = 0; const IOS = CSS.supports('-webkit-touch-callout', 'none');
   const cut = () => { if (VT) { vtAt = performance.now(); try { VT.skipTransition(); } catch {} } }; ['touchstart', 'pointerdown', 'mousedown'].forEach(k => addEventListener(k, cut, { capture: true, passive: true }));
   addEventListener('click', e => { if (e.target !== document.documentElement || !e.isTrusted || performance.now() - vtAt > 900) return; const t = document.elementFromPoint(e.clientX, e.clientY); if (t && t !== e.target) { e.stopImmediatePropagation(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, detail: 1 })); } }, true);
   const bar = now => {   // now: 탭 이름이 통째로 옮겨 갔으면 밑줄도 미끄러지지 않고 함께 옮긴다
@@ -48,8 +51,12 @@
     if (y && inM && !wide() && scrollY < y - 1) { const stop = () => { go = 0; }; let go = 1, n = 0; const pg = B.dataset.page; addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('wheel', stop, { once: true, passive: true }); const f = () => { if (!go || B.dataset.v !== v || B.dataset.page !== pg) return; scrollTo({ top: y, behavior: 'instant' }); if (scrollY < y - 1 && ++n < 20) requestAnimationFrame(f); }; requestAnimationFrame(f); }
     lastY = scrollY;
   };
-  addEventListener('scroll', () => { const [v, k] = parse(); if (B.dataset.v && (v !== B.dataset.v || (k || '') !== (B.dataset.k || '') || away())) return; lastY = scrollY; }, { passive: true });
+  const own6 = v => { try { if (history.scrollRestoration !== v) history.scrollRestoration = v; } catch {} };
+  ['pointerdown', 'touchstart', 'keydown'].forEach(k => addEventListener(k, () => own6('manual'), { capture: true, passive: true })); addEventListener('pagehide', () => own6('auto'));
+  let popT = -1e9; addEventListener('popstate', () => { popT = performance.now(); }, true);
+  addEventListener('scroll', () => { const [v, k] = parse(), other = v !== B.dataset.v || (k || '') !== (B.dataset.k || ''); if (B.dataset.v && (other || away())) { if (other && performance.now() - popT < 300 && Math.abs(scrollY - lastY) > 1) scrollTo({ top: lastY, behavior: 'instant' }); return; } lastY = scrollY; }, { passive: true });
 
+  document.fonts?.load('400 16px "Roadmap Air"', '가').catch(() => {});   // 과목 이름 글꼴은 로드맵이 보일 때에야 받기 시작한다. 졸업요건 등으로 들어온 사람이 로드맵을 처음 열 때 글자가 바뀌며 상자가 움찔하지 않게 미리 받는다 (2026-12-28)
   let T0 = null, ANC = null;   // ANC: 내려 볼 때 맨 위에 보이던 과목 (창 크기가 바뀌면 그 자리에 둔다)
   const title = (v, k) => { if (T0 === null) T0 = document.title; const n = v === 'rules' ? (k && C && C.ruleOf(k) || {}).t || '공통이수규정' : { req: '졸업요건', crs: '과목정보', about: '소개' }[v]; document.title = n ? `${n} · ${T0}` : T0; };
   const openSide = v => { if (wide() && (v === 'req' || v === 'crs')) { side = v; B.classList.remove('full'); lab(); } };
@@ -68,7 +75,8 @@
     const N = [...$('lgd').querySelectorAll('.rmn')]; if (!N.length) return; const k = [innerWidth, innerHeight, [...document.fonts].filter(f => f.status === 'loaded').length].join(); if (N[0]._k === k) return; N[0]._k = k;
     const box = e => { const q = document.createRange(); q.selectNodeContents(e); return q.getBoundingClientRect(); }; N[0].style.marginTop = ''; const L = [...$('lgd').querySelectorAll('li')].map(box);
     if (L.some(a => { const b = box(N[0]); return a.width && a.right > b.left - 12 && a.bottom > b.top + 3; })) N[0].style.marginTop = '2px'; };
-  if (PC) window.ROOM6 = () => { note(); const L = [...FL, ...$('map').getAnimations()].filter(a => a.playState === 'running').map(a => [a, a.currentTime]); L.forEach(([a]) => { a.currentTime = 1e6; }); try { room(); } finally { L.forEach(([a, t]) => { a.currentTime = t; }); } };
+  const still = fn => { const L = [...FL, ...$('map').getAnimations()].filter(a => a.playState === 'running').map(a => [a, a.currentTime]); L.forEach(([a]) => { a.currentTime = 1e6; }); try { fn(); } finally { L.forEach(([a, t]) => { a.currentTime = t; }); } };
+  if (PC) { window.STILL6 = still; window.ROOM6 = () => { note(); still(room); }; }   // 화살표 계산(linkD)도 같은 까닭으로 STILL6 안에서 한다
   const room = () => {
     const R = document.documentElement, box = $('cards'), one = $('s-map').clientWidth >= 940, k = [innerWidth, innerHeight, api?.st.ci, one, $('s-map').classList.contains('tight'), [...document.fonts].filter(f => f.status === 'loaded').length, $('lgd').offsetHeight, box.firstElementChild?.childElementCount].join(); if (R.classList.contains('pr') || !box.firstElementChild) return;
     if (k === rk) { if (!box.firstElementChild.dataset.low) sink(low); return; } rk = k;
@@ -87,8 +95,9 @@
     if (calm.matches || document.hidden) { fn(); return settle(); }
     const at = () => new Map([...$('cards').querySelectorAll('[data-i]')].map(e => { const x = api.C()[e.dataset.i]; return [x.n + '|' + x.s, [e, e.getBoundingClientRect()]]; })), old = at(), seen = r => r.bottom > -80 && r.top < innerHeight + 80, go = (e, k, o) => FL.push(e.animate(k, { duration: T, easing: EZ, ...o }));
     FL.forEach(a => a.cancel()); FL = []; fn(); settle(); window.FL6 = performance.now() + T + 120;
-    for (const [k, [e, r]] of at()) { const o = old.get(k)?.[1]; if (!o || Math.hypot(o.left - r.left, o.top - r.top) > 240) {}   // 새로 생긴 과목과 멀리 가는 과목은 바로 새 자리에
+    for (const [k, [e, r]] of at()) { const o = old.get(k)?.[1]; if (!o || Math.hypot(o.left - r.left, o.top - r.top) > 240) {}   // 새로 생긴 과목과 멀리 가는 과목은 바로 새 자리에 (숨겼다 나타내면 반쯤 빈 순간이 생긴다)
       else if ((seen(r) || seen(o)) && Math.abs(o.left - r.left) + Math.abs(o.top - r.top) > 2) go(e, [{ transform: `translate(${o.left - r.left}px,${o.top - r.top}px)` }, { transform: 'none' }]); }
+    if (FL.length) go($('svg'), [{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { easing: 'linear' });
     const me = FL; Promise.allSettled(me.map(a => a.finished)).then(() => { if (me === FL) { window.FL6 = 0; if (B.dataset.v === 'map') settle(); } });   // 자리를 다 잡은 뒤 한 번 더 맞춘다
   };
   const fit = () => { const m = $('s-map'); if (PC && m) m.classList.toggle('tight', m.clientWidth >= 940 && m.clientWidth < 1200); };
@@ -299,7 +308,7 @@
     api = a; C = CONTENT(CM, a); heads(); legend(); picker(); const rk = again(); if (rk) { qC = rk.q || ''; if (rk.op) op = rk.op; }
     $('mj').onchange = e => { location.href = e.target.value + '.html' + (B.dataset.v === 'map' ? '' : '#' + B.dataset.v + (B.dataset.k ? '-' + B.dataset.k : '')); };
     $('yr').onchange = e => { ANC = null; mem = {}; seen = null; const n = +e.target.value; flip(() => { api.setC('ci', n); qs = location.search; legend(); major(B.dataset.v); title(B.dataset.v, B.dataset.k); }); try { localStorage.setItem('roadmap:pick', api.D.cohorts[n].label); } catch {} };
-    if (PC) { const mode = () => $('s-map').clientWidth >= 940; let m0 = null, rt, w1 = 0;
+    if (PC) { const mode = () => { const w = $('s-map').clientWidth; return w < 940 ? 0 : w < 1200 ? 1 : 2; };   /* 두 단, 좁은 한 줄(tight), 한 줄: 경계를 지나면 바로 바꾼다. 늦게 바꾸면 배치가 두 번 뛴다 (2026-12-28) */ let m0 = null, rt, w1 = 0;
       let hold = 0; addEventListener('scroll', () => { if (B.dataset.v !== 'map' || performance.now() < hold) return; ANC = null; if (scrollY < 40) return; for (const e of $('cards').querySelectorAll('.dc')) { const y = e.getBoundingClientRect().top; if (y > 150 && (!ANC || y < ANC.y)) ANC = { i: e.dataset.i, y }; } }, { passive: true });
       const back = () => { if (B.dataset.v !== 'map') return; hold = performance.now() + 400; const s = api.st.sel, e = $('cards').querySelector(s ? `[data-i="${api.C().indexOf(s)}"]` : ANC ? `[data-i="${ANC.i}"]` : 'none'), r = e && e.getBoundingClientRect(); if (!r) return;
         const low6 = innerHeight - (innerWidth <= 800 && !$('side').hidden ? $('side').offsetHeight : 0) - 8;   // 좁은 창에서는 과목 창이 아래를 덮는다
