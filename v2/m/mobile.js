@@ -246,7 +246,7 @@ window.ZOOM = (() => {
     const X = CX6, F6 = X.F6, q = Z; Z = null; if (!q) return; const same = X.G7 === q.g, to = q.back ? q.from : q.to; let nx = q.next;
     if (F6.tz !== to && !nx) nx = [F6.tz, F6.tp]; F6.tz = to;
     if (q.back) { F6.z = to; F6.p = q.pf; X.layF(); scrollTo({ top: q.y0, behavior: 'instant' }); }
-    F6.p = q.back ? q.pf : q.pt; MV.stop(q); q.ov.remove(); for (const m of q.V) m.e.style.visibility = m.hid ? 'hidden' : ''; F6.id = 0;
+    F6.p = q.back ? q.pf : q.pt; MV.stop(q); q.ov.remove(); q.g.box.style.visibility = ''; for (const m of q.V) m.e.style.visibility = m.hid ? 'hidden' : ''; F6.id = 0;
     if (nx) X.goF(...nx); else { if (Math.abs(F6.p - F6.tp) > .01) X.runF(); else X.headF(); if (X.st.sel && same) X.seeF(); }
   };
   const go = (from, n, hit) => {   // hit = 누른 과목
@@ -278,7 +278,16 @@ window.ZOOM = (() => {
       MV.go(A, a, `${s} scale(1,1)`, `${t} scale(${W1 / w},${H1 / H})`, T, E); MV.go(A, b, `${s} scale(${w / W1},${H / H1})`, `${t} scale(1,1)`, T, E);
       MV.fade(A, a, [[0, 1], [.2, 1], [.36, 0], [1, 0]], T); MV.fade(A, b, eg ? [[0, 0], [.2, 0], [.36, 1], [1, 1]] : [[0, 0], [.17, 0], [.2, 1], [1, 1]], T); m.e.style.visibility = 'hidden';
     });
-    old.style.visibility = 'hidden';   // 나머지는 바로 새 모습으로 MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);
+    { const L = g.L, st = k => k ? L[k].S : L[0].CW + L[0].GP, nb = at(box), lo = (R, i) => Math.min(...R.map(r => r[i])), hi = R => Math.max(...R.map(r => r[1] + r[3])), nw = clean(box.cloneNode(true));
+      const sx = V.length ? st(n) / st(from) : 1, sy = V.length ? (hi(R1) - lo(R1, 1)) / (hi(R0) - lo(R0, 1)) : 1, bx = V.length ? lo(R1, 0) - sx * lo(R0, 0) : 0, by = V.length ? lo(R1, 1) - sy * lo(R0, 1) : 0;
+      const top = Math.max(Math.min(rb[1], nb[1]), X.stickF()), win = MV.div(`position:absolute;left:0;top:${top}px;width:100%;height:calc(100% - ${top}px);overflow:hidden`);   // 위쪽 기호 설명과 탭을 덮지 않게 로드맵 자리에서만 보인다
+      const lay = (e, r) => { e.style.cssText += `;position:absolute;left:${r[0]}px;top:${r[1] - top}px;width:${r[2]}px;height:${r[3]}px;margin:0;transform-origin:0 0;visibility:visible;overflow:visible`; win.append(e); };
+      const f = (r, a, c, u, v) => `translate(${(a - 1) * r[0] + u}px,${(c - 1) * r[1] + v}px) scale(${a},${c})`;
+      lay(nw, nb); lay(old, rb); ov.prepend(win); box.style.visibility = 'hidden';
+      MV.go(A, old, f(rb, 1, 1, 0, 0), f(rb, sx, sy, bx, by), T, E); MV.go(A, nw, f(nb, 1 / sx, 1 / sy, -bx / sx, -by / sy), f(nb, 1, 1, 0, 0), T, E);
+      MV.fade(A, old, [[0, 1], [.08, 1], [.24, 0], [1, 0]], T); MV.fade(A, nw, [[0, 0], [.04, 0], [.2, 1], [1, 1]], T); }
+    X.headF(); if (fh && !fh.hidden) MV.fade(A, fh, [[0, 0], [.5, 0], [1, 1]], T);   // 탭 줄에 붙는 학기 이름은 끝나고 갑자기 나타나지 않게 뒤 절반에 배어 나온다
+    MV.slide(A, bl, T, E); MV.tabs(A, tb, ty, scrollY - y0, T, C4);   // 제목, 기호 설명, 탭 줄은 과목과 같은 움직임으로 밀린다 (설명글 뒤에 붙어 안 불리던 것, 2026-12-28)
     if (h) { MV.go(A, h, ht[0], h.style.transform, T, E); MV.go(A, h.firstChild, ht[1], h.firstChild.style.transform, T, E); }
     Z = { g, V, pf, pt, A, ov, from, to: n, y0, back: false, next: null }; const m = Z.m = ov.animate([{ outlineOffset: '0px' }, { outlineOffset: '0px' }], T + MV.L); A.push(m); m.onfinish = end; MV.start(Z, end); return true;
   };
