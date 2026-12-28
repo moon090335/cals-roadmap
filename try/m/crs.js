@@ -65,7 +65,7 @@ window.PART_CRS = U => {
   const recPC = l => {
     const g = x => full(x.note || ''), any = l.some(g), cr1 = l.some(x => x.credit), n = l.length; let k = n;
     if (n > 10) { k = Math.ceil(n / 2); for (const d of [0, 1, -1, 2, -2]) if (g(l[k + d] || {}) !== g(l[k + d - 1] || {})) { k += d; break; } }   // 되도록 학과가 바뀌는 곳에서 나눈다
-    const one = r => `<table class="tb1 rcp"><thead><tr>${any ? '<th>개설 학과</th>' : ''}<th>교과목번호</th><th>교과목명</th>${cr1 ? '<th>학점</th>' : ''}<th>2026-2</th></tr></thead><tbody>${r.map((x, i) => {
+    const one = r => `<table class="tb1 rcp"><thead><tr>${any ? '<th>개설 학과</th>' : ''}<th>교과목번호</th><th>교과목명</th>${cr1 ? '<th>학점</th>' : ''}<th>${esc(K.edition)}</th></tr></thead><tbody>${r.map((x, i) => {
       const top = !i || g(x) !== g(r[i - 1]); let s = 1; while (r[i + s] && g(r[i + s]) === g(x)) s++;
       return `<tr class="${x.st || ''}${top ? ' rcg' : ''}">${any && top ? `<th scope="rowgroup" rowspan="${s}">${esc(g(x))}</th>` : ''}<td class="num">${esc(x.code)}${x.oldCode ? `<br>(${esc(x.oldCode)})` : ''}</td><td>${esc(x.name)}</td>${cr1 ? `<td class="num">${esc(x.credit || '')}</td>` : ''}<td>${ST[x.st] || ''}</td></tr>`; }).join('')}</tbody></table>`;
     return `<div class="rcw${k < n ? ' rcd' : ''}">${one(l.slice(0, k))}${k < n ? one(l.slice(k)) : ''}</div>`;

@@ -362,6 +362,7 @@
     if (a) { const m = /^([a-z]+)\.html/.exec(a.getAttribute('href') || ''); if (m && m[1] !== 'home' && !CM.live.includes(m[1])) { e.preventDefault(); SAY('이 전공은 디자인을 확정한 뒤 추가합니다.'); } }
   });
   if (!PC && !home) document.addEventListener('click', e => { const h = !e.detail && !e.clientX && e.target.closest?.('#cards .fy'); if (!h) return; const s = +h.dataset.s; setTimeout(() => { const x = document.activeElement; if (x && x !== B && !x.closest('.fy')) return; const G = window.CX6 && CX6.G7, m = G && CX6.F6.tz && G.M.filter(m => !m.hid && m.c === s - G.s0).sort((a, b) => a.q1.r - b.q1.r)[0]; if (m) { const b = m.e.matches('button,[tabindex]') ? m.e : m.e.querySelector('button') || m.e; b.focus({ preventScroll: true }); } }, 420); }, true);
+  if (!PC && !home) document.addEventListener('click', e => { const h = !e.detail && !e.clientX && e.target.closest?.('#cards [data-i]'); if (!h) return; const i = h.dataset.i; const f = n => { const x = document.activeElement; if (B.dataset.v !== 'map' || x && x !== B) return; const g = h.isConnected ? h : document.querySelector(`#cards [data-i="${i}"]`); if (g) g.focus({ preventScroll: true }); if (document.activeElement === B && n < 6) setTimeout(f, 80, n + 1); }; setTimeout(f, 300, 0); }, true);
   if (home) { C = CONTENT(CM, null); start(); }
 
   let mt = 0; const halt = () => { cancelAnimationFrame(mt); mt = 0; }; ['touchstart', 'wheel'].forEach(k => addEventListener(k, halt, { passive: true }));

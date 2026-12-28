@@ -247,7 +247,7 @@ function block(s0,s1){
  let b='';for(let s=s0;s<=s1;s+=2){const c=s-s0+1,y=(s+1)/2;
   if(m){b+=`<div class="yb" style="grid-column:${c}/span 2;grid-row:1"><b>${y}학년</b><span>1학기</span><span>2학기</span></div>`;continue}
   if(y%2)b+=`<div class="stripe" style="grid-column:${c}/span 2;grid-row:1/${max+4}"></div>`;b+=`<div class="yr" style="grid-column:${c}/span 2;grid-row:1">${y}학년</div>`;const dt=!mm.matches&&!H.classList.contains('pr');for(const q of[s,s+1]){const on=dt&&st.term===q;if(on&&!st.sel)b=`<div class="tmb s${q%2?1:2}" style="grid-column:${q-s0+1};grid-row:3/${max+4}"></div>`+b;b+=`<div class="sm s${q%2?1:2}" style="grid-column:${q-s0+1};grid-row:2">${q%2?1:2}학기</div>`}if(dt&&s===s0)b+='<div class="hbar"></div>'}
- return`<div class="grid ${n===8?'':'g'+n}${m?' mini':''}" style="--n:${n}">${b}${h}</div>`}
+ return`<div class="grid ${n===8?'':'g'+n}${m?' mini':''}" style="--n:${n}${(q=>q?`;grid-template-rows:13px var(--smh) repeat(${q[1]-3},auto) 0px`:"")(window.PCP&&D.id==="hrd"&&h.match(/class="bzt[^>]*grid-row:(\d+)/))}">${b}${h}</div>`}
 const sg=x=>yr(x)+'\u2011'+(sem(x)%2?1:2),far=x=>next(x).filter(n=>yr(n)!==yr(x)||sem(n)===sem(x));
 const short=o=>{const[a,b]=o.split(', ');return nb(a)+(b?', '+(b.includes('연습')?'연습':b.includes('실험')?'실험':nb(b)):'')};
 function pcard(x,pos){
@@ -546,7 +546,7 @@ const headF=()=>{const h=$('seg').querySelector('.fh');if(!h||!G7||!ph())return;
  h.hidden=!on;if(!on)return;const k=[n,row,G7.VW,G7.s0,G7.nc].join();if(h.dataset.k!==k){h.dataset.k=k;h.firstChild.innerHTML=G7.hs.filter(q=>n||q.c>3===!!row).map(({c})=>{const e=c+G7.s0;return`<b style="left:${n?L.X+c*L.S:G7.PAD+(c%4)*(L.CW+L.GP)}px">${Math.ceil(e/2)}학년 ${e%2?1:2}학기</b>`}).join('')}h.firstChild.style.transform=n?`translateX(${-F6.p*L.S}px)`:''};
 function sayF(){const n=F6.tz,a=G7.s0+Math.round(F6.tp),b=Math.min(G7.s0+G7.nc-1,a+(n>1?1:3)),ys=[...new Set([Math.ceil(a/2),Math.ceil(b/2)])],In=s=>s>=a&&s<=b;
  if(n){const rq=cred('req',In),k=C.filter(x=>x.k==='sel'&&In(sem(x))).length,aft=cred('req',s=>s>b),name=a%2&&!(b%2)?(ys.length>1?`${ys[0]}·${ys[1]}학년`:`${ys[0]}학년`):`${hy(a)}~${hy(b)}`;$('sm6').innerHTML=`<span class="tx"><b>${name}</b> ${[rq&&`전필 ${rq}학점`,k&&`전선 후보 ${k}과목`].filter(Boolean).join(', ')||'교양'}${aft?` <span>그 뒤 전필 ${aft}</span>`:''}</span>${kb6()}`}
- else $('sm6').innerHTML='<em class="kl">'+[['background:var(--req)','전필'],['background:var(--sel-t);box-shadow:inset 0 0 0 1px var(--SL)','전선'],['background:var(--gen);box-shadow:inset 0 0 0 1px var(--gen-l)','교양'],C.some(x=>x.many)&&['background:var(--hffffff);box-shadow:inset 0 0 0 2px var(--req)','전필처럼'],C.some(x=>x.off)&&['border:1.4px dashed var(--h6d7977)',innerWidth<390?'미개설':'2026-2 미개설']].filter(Boolean).map(([s,t])=>`<span><i style="${s}"></i>${t}</span>`).join('')+'</em>'+kb6();
+ else $('sm6').innerHTML='<em class="kl">'+[['background:var(--req)','전필'],['background:var(--sel-t);box-shadow:inset 0 0 0 1px var(--SL)','전선'],['background:var(--gen);box-shadow:inset 0 0 0 1px var(--gen-l)','교양'],C.some(x=>x.many)&&['background:var(--hffffff);box-shadow:inset 0 0 0 2px var(--req)','전필처럼'],C.some(x=>x.off)&&['border:1.4px dashed var(--h6d7977)',innerWidth<390?'미개설':`${R.semester} 미개설`]].filter(Boolean).map(([s,t])=>`<span><i style="${s}"></i>${t}</span>`).join('')+'</em>'+kb6();
  for(const{e,c}of G7.hs)e.tabIndex=n&&(c+G7.s0<a||c+G7.s0>b)?-1:0;
  $('seg').querySelectorAll('[data-z]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.z===n));lgF()}
 function stepF(t){const G=[F6.tz,F6.tp,F6.ty];let a=F6.a;if(!a||a.G.some((v,i)=>v!==G[i]))a=F6.a={G,t:t-16,z:F6.z,p:F6.p,y:F6.y};const k=Math.min(1,(t-a.t)/DUR.y),u=1-(1-k)**3,rest=k>=1;F6.z=mix(a.z,F6.tz,u);F6.p=mix(a.p,F6.tp,u);if(F6.ty!=null)F6.y=mix(a.y,F6.ty,u);
@@ -674,7 +674,8 @@ function top7(){if(!G)return $('bar').remove();const n=i=>G.majors.find(m=>m.id=
  $('cs7').hidden=!R.cohort;$('css').innerHTML=(R.cohorts.length>1?R.cohorts:[R.cohort]).map((c,i)=>`<option value="${i}"${R.cohorts.length<2||i===st.ci?' selected':''}>${esc(c)}</option>`).join('')}
 const dk7=on=>{const d=$('dk');d.classList.toggle('all',on);const b=$('dkb');b.textContent=on?'기호 설명 접기':'기호 설명';b.setAttribute('aria-expanded',on)};
 function draw(){
-R=mix6(ph()?adapt(D,st.ci,st.ti):adaptD(D,st.ci,st.ti));C=R.courses;{const q=(window.ORD6??=JSON.parse(document.getElementById('ord')?.textContent||'[]'))[st.ci],k=q&&C.every(x=>x.id in q);C.forEach(x=>x.o=k?q[x.id]:x.y??0)}st.sel=null;st.p=0;st.rq=R.reqs.length-1;
+R=mix6(ph()?adapt(D,st.ci,st.ti):adaptD(D,st.ci,st.ti));C=R.courses;{const q=(window.ORD6??=JSON.parse(document.getElementById('ord')?.textContent||'[]'))[st.ci],k=q&&C.filter(x=>x.id in q).length>C.length/2;C.forEach(x=>x.o=k?q[x.id]:x.y??0);
+ if(k)for(const x of C.filter(x=>x.o==null).sort((a,b)=>(a.y??0)-(b.y??0))){const L=C.filter(z=>z.o!=null&&z.s===x.s),up=L.filter(z=>(z.y??0)<=(x.y??0)).sort((a,b)=>(b.y??0)-(a.y??0)||b.o-a.o)[0],nx=up?Math.min(...L.filter(z=>z.o>up.o).map(z=>z.o),up.o+1):0;x.o=up?(up.o+nx)/2:L.length?Math.min(...L.map(z=>z.o))-.5:x.y??0}}st.sel=null;st.p=0;st.rq=R.reqs.length-1;
 if(R.color)H.style.setProperty('--major',R.color);document.title=`${R.major} 전공로드맵 ${R.semester}`;
 pg.textContent=`@page{@bottom-left{content:${JSON.stringify([R.major,R.cohort,`${R.semester} 기준`].filter(Boolean).join(', '))};${mb};padding-left:1.35mm}@bottom-right{content:counter(page) ' / ' counter(pages);${mb};padding-right:2.1mm}}`;
 btns('coh',R.cohorts,st.ci,'c');btns('trk',R.both?[]:R.tracks.map(t=>'트랙 '+t),st.ti,'t');
