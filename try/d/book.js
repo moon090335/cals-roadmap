@@ -17,11 +17,16 @@ window.BKIT = (box, M) => {
 
   const dress = (e, it) => { if (it.h4) { e.prepend(el('h4', '', it.h4)); e.classList.add('hp'); } if (it.T) e.prepend(el('h3', '', it.T)); if (it.s) e.classList.add('sb'); };   // 규정: 큰 제목(T), 작은 제목(h4), 앞 글에 이어지는 문단(s)
   function cut(t, x, cols) { const H = [...(x.tHead?.rows[0]?.cells || [])].map(clean), o = []; let g = null; for (const r of [...x.tBodies].flatMap(b => [...b.rows])) { if (r.cells.length === 1) { o.push(g = [clean(r.cells[0]), []]); continue; } if (!g) o.push(g = [t, []]); g[1].push([...r.cells].map(clean)); } return o.map(([n, rows]) => ({ t: n, H, rows, cols })); }
-  function flow(title, n, L) {
+  const glue = t => t.replace(/([<〈《「『\[(])(?=[^\s\u2060])/g, '$1\u2060').replace(/ (?=[:;,.])/g, '\u00a0');   // 여는 괄호가 줄 끝에, 문장부호가 줄 머리에 남지 않게
+  function flow(title, n, L) { L.forEach(it => { if (it.p) it.p = glue(it.p); }); const G = [[]]; for (const it of L) { if ((it.np || it.pg || G.at(-1)[0]?.pg) && G.at(-1).length) G.push([]); G.at(-1).push(it); } G.forEach(g => { if (g[0]?.pg) { const b = slide(title); b.append(g[0].pg); for (const c of ['', 'd1', 'd2']) { b.classList.remove('d1', 'd2'); if (c) b.classList.add(c); if (hg(g[0].pg) <= b.H) break; } } else flow1(title, n, g); }); }   // pg 한 장을 통째로 쓰는 것
+  function flow1(title, n, L) {
+    const whole = it => { if (it.e) return it.e.cloneNode(true); let e; if (it.rows) e = block(it.t || '', table(it.H, it.rows, it.c || 'lst', it.cols)); else { e = el('div', 'pb ' + (it.on ? 'cp' : 'hp')); if (!it.on) e.append(el('h4', '', it.h)); const p = el('p', it.on ? 'cont' : ''); if (it.li) p.classList.add(it.li > 1 ? 'li2' : 'li'); if (it.src) p.classList.add('src'); p.textContent = it.p; e.append(p); } dress(e, it); return e; };
     const fill = (b, items, lim) => {
       b.replaceChildren(); const g = el('div', 'gf g' + n); b.append(g); let k = 0, col = el('div'); g.append(col); const full = () => hg(col) > lim, next = () => { if (++k >= n) return false; col = el('div'); g.append(col); return true; }; items = [...items];
       while (items.length) {
         const it = items[0], empty = !col.children.length;
+        if (it.nc && !it.on9 && !empty) { it.on9 = 1; if (!next()) { it.on9 = 0; return items; } it.on9 = 0; continue; }
+        if (it.kw || it.whole) { const g9 = [it]; while (g9.at(-1).kw && items[g9.length]) g9.push(items[g9.length]); const t9 = g9.map(whole), h0 = hg(col); col.append(...t9); const over = full(), h9 = hg(col) - h0; t9.forEach(e => e.remove()); if (over && h9 <= b.H) { if (empty || !next()) return items; continue; } }
         if (it.rows) {
           let m = it.rows.length, e; const mk = j => { e?.remove(); e = block(it.t ? it.t + (it.on ? ' <small>이어짐</small>' : '') : '', table(it.H, it.rows.slice(0, j), it.c || 'lst', it.cols)); dress(e, it); col.append(e); }; mk(m); if (full() && m > 1) { const y = col.getBoundingClientRect().top + lim, R = [...e.querySelector('tbody').rows]; m = Math.max(1, R.filter(r => r.getBoundingClientRect().bottom <= y).length); mk(m); while (full() && m > 1) mk(--m); }
           if (it.rows.length - m === 1 && m > 3) mk(--m);   // 한 줄만 넘어가지 않게
@@ -57,7 +62,8 @@ window.PROSE = (box, name, ed) => {
       else if (g === 'TABLE') { const H = e.tHead ? [...e.tHead.rows[0].cells].map(clean) : null, R = [...e.tBodies].flatMap(b => [...b.rows]), rows = R.map(r => [...r.cells].map(clean)), n = R[0] ? R[0].cells.length : 0, num = R[0] && [...R[0].cells].filter(c => c.matches('.n')).length > 1; add({ rows, H, c: num ? 'lst' + (/번호/.test(H?.[0] || '') ? ' l2' : '') : n === 2 ? 'gen k1 t2' : 'gen lib k1', cols: num ? (/번호/.test(H?.[0] || '') ? [92, 0, 48, 92, 84] : null) : n === 2 ? [104] : [128, 64] }); }
       else if (e.children.length) go(e); else { const t = text(e); if (t) add({ p: t }); } } };
     go(K.html(h)); };
-  return { first, end: K.end, add(title, L) { const o = [], n = box.children.length; L.forEach(([T, h]) => pour(L.length > 1 || T && T !== title ? T : '', h, o)); if (!o.length) return; FAST(() => flow(title, 2, o)); const G = [...box.querySelectorAll('.gt')]; if (G.length) G.forEach(g => first.push([g.dataset.t, g.closest('.bs')])); else first.push([title, box.children[n]]); },
+  const tie = o => o.forEach((it, i) => { const n = o[i + 1]; if (it.rows && it.rows.length <= 14) { it.whole = 1; if (n?.src) it.kw = 1; } if (n?.rows && n.rows.length <= 14 && it.p != null && (it.T || it.h) && it.p.length < 160) it.kw = 1; if (it.e && it.e.matches('.gt')) it.kw = 1; });
+  return { first, end: K.end, add(title, L, brk) { const o = [], n = box.children.length; L.forEach(([T, h]) => pour(L.length > 1 || T && T !== title ? T : '', h, o)); if (!o.length) return; tie(o); brk?.(o); FAST(() => flow(title, 2, o)); const G = [...box.querySelectorAll('.gt')]; if (G.length) G.forEach(g => first.push([g.dataset.t, g.closest('.bs')])); else first.push([title, box.children[n]]); },
     K };
 };
 window.BOOK = (box, A, O = {}) => FAST(() => {
@@ -65,7 +71,7 @@ window.BOOK = (box, A, O = {}) => FAST(() => {
 
   const T = html(C.req()), std = T.querySelector('.stdsec'), panels = q(T, '[data-rv]'), lib = new Map();
   const chs = T.querySelector(':scope > .chs'), law = q(T, '.ask').filter(e => /효력/.test(e.textContent)).map(clean).slice(0, 1), who = q(T, ':scope > .who').filter(e => !/고르세요/.test(e.textContent)).map(clean); std?.remove();
-  const LB = window.CM.common.liberal, NOTE = LB.note, plain = x => html(x).textContent.replace(/[\s※]/g, ''), REF = `교양 ${(o => o ? o.total + '학점' : '과목')(LB.tables[LB.major[D.id] || 'sci'].new)}의 영역별 이수 기준: 2부. 공통이수규정<a class="lbp" data-k="${LB.major[D.id] || 'sci'}"></a>`;
+  const LB = window.CM.common.liberal, NOTE = LB.note, plain = x => html(x).textContent.replace(/[\s※]/g, ''), REF = `교양 ${(o => o ? o.total + '학점' : '과목')(LB.tables[LB.major[D.id] || 'sci'].new)}의 영역별 이수 기준: 2부. 공통이수규정<a class="lbp" data-k="${LB.major[D.id] || 'sci'}" data-q="${[['new', /25학번부터/], ['old', /24학번까지/]].filter(([, r]) => q(T, 'summary').some(e => r.test(e.textContent))).map(x => x[0]).join(' ')}"></a>`;
   const requirement = (P, label) => {
     const S = [...P.querySelectorAll('section.rq')].filter(s => s !== std), h = s => s.querySelector('h3')?.textContent || '', g = S.find(s => /졸업/.test(h(s))), m = S.find(s => /복수|부전공/.test(h(s))), rest = S.filter(s => s !== g && s !== m && s.querySelector('h3'));
     const val = s => { const y = s?.querySelector('.ysw'); return y ? JSON.parse(y.dataset.v || '[]') : []; }, sq = k => `<i class="sq ${k}"></i>`, out = [];
@@ -83,15 +89,15 @@ window.BOOK = (box, A, O = {}) => FAST(() => {
       out.push(block('복수·부전공 이수학점 기준', T2, notes(ns))); if (ds.length) dup = block(h4?.textContent.trim() || '중복 인정', notes(ds)); }
     const etc = rest.length ? block('그 밖의 졸업 요건', table(null, rest.map(s => [h(s).replace(/ 수강 의무$/, ''), [...s.children].filter(e => !e.matches('h3')).map(clean).join('<br>')]), 'def k1', [150]), notes([...law, ...who])) : null;
     return { out, dup, etc, gen, label }; };
-  const libT = (t, x) => block(t, table(['영역', '학점', '이수 기준'], [...x.rows].map(r => [clean(r.cells[0]), clean(r.cells[1]).replace('학점', ''), clean(r.cells[2])]), 'lib k1', [128, 56]));
+  const libT = (t, x) => block(t, table(['영역', '학점', '이수 기준'], [...x.rows].filter(r => r.cells.length > 2).map(r => { const m = r.nextElementSibling?.matches('.lb2') && r.nextElementSibling; return [clean(r.cells[0]), clean(r.cells[1]).replace('학점', ''), m ? q(r, '.lbs').map((s, i) => `${clean(s)}: ${q(q(m, 'ul')[i], 'li').map(clean).join(', ')}`).join('<br>') : clean(r.cells[2])]; }), 'lib k1', [128, 56]));
   const bare = !panels.length && !T.querySelector('.ysw');
   if (bare) {   // 새로 생긴 학과: 안내 글과 교양 기준만 있다
     const s = T.querySelector('section.rq'), ds = s && s.querySelector('details'), b = slide('기본 이수 요건'); const L = s ? [...s.children].filter(e => (e.matches('ul') || e.matches('p') && !/효력/.test(e.textContent)) && !e.querySelector('a[href^="#rules"]')).flatMap(e => e.matches('ul') ? [...e.children].map(clean) : [clean(e)]) : [];
-    const D1 = s && O.lib !== false ? q(s, 'details').map(e => libT(e.querySelector('summary').textContent.trim().replace(/ ?나눠 보기/, ''), e.querySelector('table'))) : []; const N1 = O.lib === false ? [...L.filter(x => plain(x) !== plain(NOTE)), REF] : L, I1 = [block('안내', notes([...N1, ...law, ...(q(html(C.crs('')), '.crw > section')[1]?.querySelector('.rcp') ? [] : q(html(C.crs('')), '.crw > section:nth-child(2) > p').map(clean).map(t => '타 전공 인정교과목: ' + t))]))]; two(b, ...(D1.length ? [D1, I1] : [I1, []])); if (!D1.length) { const g = b.querySelector('.g2'); g.classList.add('solo'); g.style.gridTemplateColumns = '1fr 1fr'; } }
+    const D1 = s && O.lib !== false ? q(s, 'details').filter(e => e.querySelector('table')).map(e => libT(e.querySelector('summary').textContent.trim().replace(/ ?나눠 보기/, ''), e.querySelector('table'))) : []; const N1 = O.lib === false ? [...L.filter(x => plain(x) !== plain(NOTE)), REF] : L, I1 = [block('안내', notes([...N1, ...law, ...(q(html(C.crs('')), '.crw > section')[1]?.querySelector('.rcp') ? [] : q(html(C.crs('')), '.crw > section:nth-child(2) > p').map(clean).map(t => '타 전공 인정교과목: ' + t))]))]; two(b, ...(D1.length ? [D1, I1] : [I1, []])); if (!D1.length) { const g = b.querySelector('.g2'); g.classList.add('solo'); g.style.gridTemplateColumns = '1fr 1fr'; } }
   else {
     let G = null; const put = r => {
       const b = slide('기본 이수 요건', r.label), tr = (L, X) => { b.replaceChildren(); return two(b, L.filter(Boolean), X.filter(Boolean)); }, ok = ([a, c]) => a <= b.H && c <= b.H, one = lib.size === 1 ? [...lib].map(([t, x]) => { const k = libT(t, x); if (r.gen?.length) k.append(notes(r.gen)); return k; })[0] : null;
-      if (chs && panels.length) r.out[0].insertBefore(notes([clean(chs)]), r.out[0].children[1]);
+      if (chs) r.out[0].insertBefore(notes([clean(chs)]), r.out[0].children[1]);
       const W = [...(one ? [[[...r.out, r.dup], [one, r.etc]], [r.out, [one, r.dup, r.etc]]] : []), [r.out, [r.dup, r.etc]]]; let best = null;
       for (const [L9, size] of [[W.slice(0, -1), ['', 'd1', 'd2']], [W.slice(-1), ['', 'd1', 'd2']]]) { for (const c of size) { b.classList.remove('d1', 'd2'); if (c) b.classList.add(c); const z = L9.map(w => [w, tr(...w)]).filter(x => ok(x[1])).sort((x, y) => Math.abs(x[1][0] - x[1][1]) - Math.abs(y[1][0] - y[1][1])); if (z.length) { best = z[0][0]; break; } } if (best) break; }
       if (!best) best = W.at(-1); tr(...best); if (!best[1].includes(one)) G = r.gen; };
