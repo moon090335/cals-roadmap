@@ -4,15 +4,17 @@
   let U = null, M = null;
   const one = (c, W, h) => { c = c.trim().toLowerCase(); let m; if (/^(only )?(screen|all)$/.test(c)) return true; if (m = c.match(/^\((min|max)-(width|height):\s*([\d.]+)px\)$/)) { const v = m[2] === 'width' ? W : h; return m[1] === 'min' ? v >= +m[3] : v <= +m[3]; }
     if (/prefers-color-scheme/.test(c)) return /light/.test(c); if (/prefers-reduced-motion/.test(c)) return /reduce/.test(c); if (/hover|pointer|forced-colors/.test(c)) return false; return matchMedia(c).matches; };
+  const fits = (t, W, h) => t.split(',').some(q => q.split(/ and /i).every(c => one(c, W, h)));
   const freeze = (W, h) => {
     if (!M) { M = []; const go = L => { for (const r of L) { if (r.media && r.cssRules && !/print/.test(r.media.mediaText)) M.push([r.media, r.media.mediaText]); if (r.cssRules) go(r.cssRules); } }; for (const s of document.styleSheets) try { go(s.cssRules); } catch {} }
-    for (const [m, t] of M) m.mediaText = t.split(',').some(q => q.split(/ and /i).every(c => one(c, W, h))) ? 'all' : 'not all'; };
+    for (const [m, t] of M) m.mediaText = fits(t, W, h) ? 'all' : 'not all'; };
   const thaw = () => { M?.forEach(([m, t]) => { m.mediaText = t; }); M = null; };
   const set = (k, v) => H.style.setProperty(k, v), esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const NAME = { req: '졸업요건', crs: '과목정보', rules: '공통이수규정', about: '소개' };
   const on = () => {
     if (U || H.classList.contains('ptb')) return; const A = window.API, v0 = B.dataset.v, map = !!A && ['map', 'req', 'crs'].includes(v0), v = map ? 'map' : v0, all = map && PC && window.PTK === 'all', F = window.CX6 && CX6.F6, y = scrollY; U = { y, map, A, v0, det: [], cls: $('s-map')?.className, z0: F && [F.z, F.p, F.tz, F.tp] };
-    const ed = (document.querySelector('.brand span')?.textContent.match(/\d{4}-\d/) || [''])[0], own = A && !['rules', 'about'].includes(v), mj = own ? $('mn')?.textContent || A.R().major : '', c = own ? A.R().cohort || '' : '';
+    const ed = A?.R().semester || (document.querySelector('.brand span')?.textContent.match(/\d{4}-\d/) || [''])[0], own = A && !['rules', 'about'].includes(v), mj = own ? $('mn')?.textContent || A.R().major : '', c = own ? A.R().cohort || '' : '';
+    U.tt = document.title; if (own) document.title = [mj, c, NAME[v], '전공로드맵', ed].filter(Boolean).join(' ');   // PDF로 저장할 때의 파일 이름. 끝나면 되돌린다
     if (A) { U.st = { sel: A.st.sel, term: A.st.term, q: A.st.q }; if (map) Object.assign(A.st, { sel: null, term: 0, q: '' }); }
     if (map) B.dataset.v = 'map'; H.classList.add('pt'); H.dataset.pt = v; H.classList.toggle('pta', all);
     const top = n => (own ? `<b class="pmj">${esc(mj)}</b>${c ? `<span>${esc(c)}</span>` : ''}${n ? `<span class="v">${n}</span>` : ''}` : `<b>${n || '전공 고르기'}</b>`) + `<i>농생대 전공로드맵${ed ? ' ' + ed : ''}</i>`;
@@ -35,11 +37,11 @@
     window.PTX = 1;   // 종이의 폭 때문에 화면을 다시 그리지 않게 (web_draft.py의 render)
   };
   const off = () => {
-    if (!U) return; window.PTX = 0; window.PTK = ''; const u = U, A = u.A, F = window.CX6 && CX6.F6; U = null; window.PTH = 0; thaw(); $('bk')?.remove(); B.dataset.v = u.v0; H.classList.remove('pt', 'pta'); delete H.dataset.pt; ['--ptw', '--ptz', '--pth', '--ptp'].forEach(k => H.style.removeProperty(k)); ['pth', 'ptf', 'pts'].forEach(i => $(i)?.remove()); u.det.forEach(d => { d.open = false; });
+    if (!U) return; window.PTX = 0; window.PTK = ''; const u = U, A = u.A, F = window.CX6 && CX6.F6; U = null; document.title = u.tt; window.PTH = 0; thaw(); $('bk')?.remove(); B.dataset.v = u.v0; H.classList.remove('pt', 'pta'); delete H.dataset.pt; ['--ptw', '--ptz', '--pth', '--ptp'].forEach(k => H.style.removeProperty(k)); ['pth', 'ptf', 'pts'].forEach(i => $(i)?.remove()); u.det.forEach(d => { d.open = false; });
     if ($('s-map') && u.cls != null) $('s-map').className = u.cls; if (u.map) { Object.assign(A.st, u.st); if (F && u.z0) [F.z, F.p, F.tz, F.tp] = u.z0; A.render(); if (PC) A.links(); else { const again = () => { if (H.classList.contains('pt') || B.dataset.v !== 'map') return; const t = document.querySelector('.tp6'); if (t) t.hidden = false; window.NUM?.(); CX6.setF(); CX6.layF(); CX6.headF(); }; again(); setTimeout(again, 150); } }   // 휴대폰은 종이에 맞추며 바뀐 높이가 늦게 돌아온다. 한 번 더 맞춘다
     scrollTo({ top: u.y, behavior: 'instant' });
   };
-  addEventListener('beforeprint', on); addEventListener('afterprint', off); window.PT = { on, off, freeze };
+  addEventListener('beforeprint', on); addEventListener('afterprint', off); window.PT = { on, off, freeze, fits };
   const T = PC && $('tabs'); if (!T) return;
   const w = document.createElement('div'); w.className = 'ptm'; w.innerHTML = '<button type="button" aria-haspopup="true" aria-expanded="false">인쇄</button><div hidden><p></p><button type="button" data-k="map"><b>로드맵만</b><span>A4 한 쪽</span></button><button type="button" data-k="all"><b>이 전공 모두</b><span>로드맵, 졸업요건, 표준이수형태, 과목 개요</span></button></div>'; T.append(w);
   const b = w.firstChild, d = w.lastChild, F0 = d.children[1], open = o => { if (o) { const R = window.API?.R(); d.firstChild.textContent = R ? [R.major, R.cohort].filter(Boolean).join(' ') : ''; } d.hidden = !o; b.setAttribute('aria-expanded', o); };
