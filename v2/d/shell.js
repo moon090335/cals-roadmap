@@ -8,7 +8,7 @@
 
   const away = () => { const i = location.pathname.split('/').pop().replace('.html', ''); return !home && i !== B.dataset.page && CM.live.includes(i) ? i : ''; };   // 뒤로 가서 주소는 다른 전공인데 자료는 아직 앞 전공인 동안
   const parse = () => { const h = location.hash.slice(1); if (/^rules/.test(h)) return ['rules', h.slice(6)]; if (h === 'about') return ['about']; if (!home && MV.includes(h)) return [h]; return [home ? 'home' : 'map']; };
-  const ORD = ['about', 'rules', 'home', 'map', 'req', 'crs'];
+  const ORD = ['about', 'rules', 'home', 'map', 'req', 'crs'];   // 위 메뉴의 순서(소개, 공통이수규정, 전공이수규정). 화면이 넘어가는 방향이 메뉴와 같다 (2026-12-28 클라우드 세션 c09049b에서 옮김)
   let offY = null;   // 떠나는 화면의 높이. 그리는 것은 한 박자 뒤(View Transition)라, 그사이 브라우저가 갈 화면의 높이로 옮겨 놓은 값을 떠나는 화면의 것으로 적지 않게 먼저 잡아 둔다 (2026-12-28)
   let goal = '';   // 마지막으로 보이라고 한 화면
   const show = () => {
@@ -116,6 +116,7 @@
     else pane.innerHTML = two ? `<div class="page rules"><h1${lv} class="vh1">공통이수규정</h1><div class="r2"><nav aria-label="공통이수규정 목록">${index}</nav>${body || ''}</div></div>`
       : r ? `<div class="page rules one"><h1${lv}><a class="hb" href="#rules"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>공통이수규정</a></h1>${body}</div>` : `<div class="page rules"><h1${lv}>공통이수규정</h1>${index}</div>`;
     if (two) $('pane').querySelectorAll('.ru .fold').forEach(d => { d.open = true; });   // 컴퓨터는 자리가 넉넉하니 학칙 조문을 펼쳐 둔다
+    if (two) split2(pane.querySelector('.r2 .ru'));
     if (two && k) document.querySelectorAll('.idx a').forEach(a => a.hash === '#rules-' + k && a.setAttribute('aria-current', 'true'));
     if (f && !f.isConnected) say(r ? pane.querySelector('.ru h2') : [...pane.querySelectorAll('.idx a')].find(a => a.hash === k0));   // 자판으로 골라도 처음으로 돌아가지 않게
     kk = k || '';
@@ -125,14 +126,24 @@
     el.innerHTML = PC ? `<div class="cs1">${find}</div><div class="cr1"></div>` : `${find}<div class="cr1"></div>`; fill();
     el.querySelector('.q1').oninput = e => { qC = e.target.value; fill(); };
   };
+  const split2 = R => {
+    const K = [...R.children], at = K.findIndex(e => e.matches('h2')) + (K[K.findIndex(e => e.matches('h2')) + 1]?.matches('.mute') ? 2 : 1), end = K.at(-1).matches('.src') ? K.length - 1 : K.length; let L = K.slice(at, end); if (!L.length) return;
+    const hs = l => l.map(e => e.offsetHeight + 12), best = l => { const h = hs(l), sum = h.reduce((a, b) => a + b, 0); let k = 0, d = 1e9, a = 0; for (let i = 1; i < l.length; i++) { a += h[i - 1]; if (/^H\d$/.test(l[i - 1].tagName)) continue; const x = Math.abs(sum - 2 * a) - (l[i].matches('h5') ? sum * .12 : 0); if (x < d) { d = x; k = i; } } return [k, k ? Math.abs(sum - 2 * hs(l.slice(0, k)).reduce((a, b) => a + b, 0)) / sum : 1]; };
+    let [k, d] = best(L); const big = L.find(e => e.matches('dl') && e.children.length > 5);
+    if (d > .5 && big) { const T = [...big.children].filter(e => e.matches('dt')), n = document.createElement('dl'), all = [...big.children], y = big.getBoundingClientRect().top + big.offsetHeight / 2, m = T.find(t => t.getBoundingClientRect().top >= y) || T[Math.ceil(T.length / 2)]; n.append(...all.slice(all.indexOf(m))); n.className = big.className; big.after(n); L.splice(L.indexOf(big) + 1, 0, n); [k] = best(L); }
+    if (!k) return; const w = document.createElement('div'), x = document.createElement('div'), y = document.createElement('div'); w.className = 'ru2'; L[0].before(w); x.append(...L.slice(0, k)); y.append(...L.slice(k)); w.append(x, y);
+    const wide9 = e => { const r = e.getBoundingClientRect().right + 1; return [...e.querySelectorAll('table,dl,dd,td,p,li')].some(k => k.offsetHeight && k.getBoundingClientRect().right > r || k.scrollWidth > k.clientWidth + 1 && k.clientWidth); }, fit = () => { w.classList.remove('one'); if (wide9(x) || wide9(y)) w.classList.add('one'); };
+    fit(); let W0 = R.clientWidth; new ResizeObserver(() => { if (R.clientWidth !== W0) { W0 = R.clientWidth; fit(); } }).observe(R);
+  };
   const NAV = [[/졸업 이수학점/, '졸업 이수학점'], [/복수·부전공/, '복수·부전공'], [/외국어진행강좌/, '외국어진행강좌'], [/달라지는 점/, '학번별로 다른 점']];
   const reqNav = P => {
     const on = () => [...P.querySelectorAll('.rq')].filter(e => e.offsetHeight && e.querySelector('h3')); if (on().length < 3) return;
-    const n = document.createElement('nav'); n.className = 'rqn'; n.setAttribute('aria-label', '졸업요건 바로 가기'); let L = [], tx = '';
+    const n = document.createElement('nav'); n.className = 'rqn'; n.setAttribute('aria-label', '졸업요건 바로 가기'); let L = [], tx = '', pin = null;
     const fill = () => { L = on(); const N = L.map(e => { const t = e.querySelector('h3').textContent.trim(); return (NAV.find(([r]) => r.test(t)) || [, t])[1]; }); if (N.join() !== tx) { tx = N.join(); n.innerHTML = N.map((t, i) => `<button type="button" data-rn="${i}">${C.esc(t)}</button>`).join(''); } mark6(); };
-    const mark6 = () => { if (!P.isConnected) return removeEventListener('scroll', mark6); let k = 0; L.forEach((e, i) => { if (e.getBoundingClientRect().top < 150) k = i; }); if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) k = L.length - 1; [...n.children].forEach((b, i) => i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
-    n.addEventListener('click', e => { const b = e.target.closest('[data-rn]'), s = b && L[+b.dataset.rn]; if (!s) return; s.scrollIntoView({ block: 'start', behavior: calm.matches ? 'instant' : 'smooth' }); if (!e.detail) { const h = s.querySelector('h3'); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } });
+    const mark6 = () => { if (!P.isConnected) return removeEventListener('scroll', mark6); let k = 0; const Y = L.map(e => e.getBoundingClientRect().top); Y.forEach((y, i) => { if (y < 150 && y > Y[k] + 12) k = i; }); if (pin != null && Math.abs(Y[pin] - Y[k]) < 12) k = pin;   /* 두 칸이면 나란한 구역의 높이가 같다. 누른 쪽, 누른 것이 없으면 왼쪽 */ if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) k = L.length - 1; [...n.children].forEach((b, i) => i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
+    n.addEventListener('click', e => { const b = e.target.closest('[data-rn]'), s = b && L[+b.dataset.rn]; if (!s) return; pin = +b.dataset.rn; mark6(); s.scrollIntoView({ block: 'start', behavior: calm.matches ? 'instant' : 'smooth' }); if (!e.detail) { const h = s.querySelector('h3'); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } });
     P.addEventListener('click', e => { if (e.target.closest('[data-rq]')) requestAnimationFrame(fill); });
+    if (!P.querySelector(':scope>[data-rv]')) { const X = [...P.querySelectorAll(':scope>.rq:not(.stdsec)')], d = document.createElement('div'); d.dataset.rv = 0; X[0].before(d); d.append(...X); }
     P.prepend(n); fill(); addEventListener('scroll', mark6, { passive: true });
   };
   const major = v => {
@@ -254,7 +265,7 @@
       const c = d.querySelector('[aria-current]'); (key ? c : d).focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });   // 자판으로 열었을 때만 고른 줄에 테두리를 보인다
       d.addEventListener('close', () => { if (P === d) close(); }); d.addEventListener('cancel', e => { e.preventDefault(); quit(); });
       let tp = null; d.addEventListener('touchstart', e => { const t = e.touches[0]; tp = e.touches.length === 1 && e.target.closest('.pkg a') ? [t.clientX, t.clientY] : null; }, { passive: true });
-      d.addEventListener('touchend', e => { const t = e.changedTouches[0], a = e.target.closest('.pkg a'); if (tp && a && Math.hypot(t.clientX - tp[0], t.clientY - tp[1]) < 10 && e.cancelable) { e.preventDefault(); got(t.clientX, t.clientY); a.click(); } tp = null; });
+      d.addEventListener('touchend', e => { const t = e.changedTouches[0], a = e.target.closest('.pkg a'); if (tp && a && !a.querySelector(':scope > .tap') && Math.hypot(t.clientX - tp[0], t.clientY - tp[1]) < 10 && e.cancelable) { e.preventDefault(); got(t.clientX, t.clientY); navigator.vibrate?.(8); a.click(); } tp = null; });
       d.addEventListener('touchmove', e => { if (e.target === d || d.scrollHeight <= d.clientHeight + 1) e.preventDefault(); }, { passive: false });
       d.addEventListener('click', e => {
         if (d.dataset.out) return e.preventDefault();   // 이미 걷히는 중
@@ -284,7 +295,12 @@
   let turnN = 0;   // YS: 전공과 화면마다 보던 높이
   const text = i => { if (!PGS.has(i)) PGS.set(i, fetch(i + '.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).catch(e => { PGS.delete(i); throw e; })); return PGS.get(i); };
   const again6 = () => { if (PC) settle(); else if (window.CX6) { const t = document.querySelector('.tp6'); if (t) t.hidden = false; window.NUM?.(); CX6.setF(); CX6.layF(); CX6.headF(); } };
-  matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change', () => requestAnimationFrame(() => { if (!api) return; rk = ''; if (B.dataset.v === 'map') { api.render(); again6(); } }));
+  const DK = matchMedia('(prefers-color-scheme:dark)'), dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : DK.matches; }, TB = PC && document.querySelector('.thm');
+  const tone = () => { TB?.setAttribute('aria-checked', dark()); requestAnimationFrame(() => { if (!api) return; rk = ''; if (B.dataset.v === 'map') { api.render(); again6(); } }); };
+  DK.addEventListener?.('change', tone);
+  if (TB) { TB.setAttribute('aria-checked', dark()); const put = v => { const D = document.documentElement; if (v) D.dataset.theme = v; else delete D.dataset.theme; tone(); };
+    TB.onclick = () => { const v = dark() ? 'light' : 'dark', same = (v === 'dark') === DK.matches; try { same ? localStorage.removeItem('roadmap:theme') : localStorage.setItem('roadmap:theme', v); } catch {} put(same ? '' : v); };
+    addEventListener('storage', e => { if (e.key === 'roadmap:theme') put(e.newValue || ''); }); }
   const swap = async (id, url, y = 0) => {
     const me = ++turnN; let o;
     try {

@@ -486,8 +486,8 @@ html:not(.pr) body.pc #tabs.stuck .tmj{display:block}
 .rqn button:hover{background:var(--wash)}.rqn button[aria-current]{background:var(--wash);color:var(--major);font-weight:600}
 :root{--lnw:clamp(620px,41vw,700px)}
 @media(min-width:901px){
- html:not(.pr) body.pc #pane .r2 .ru{max-width:var(--lnw)}html:not(.pr) body.pc #pane .ru :is(p,ul.t,dd,.mute,.src,p.src){max-width:none}
- html:not(.pr) body.pc #pane .p-req .rq:not(.stdsec) :is(p,ul.t,.fold,.ysw,.yt,.mute){max-width:var(--lnw)}html:not(.pr) body.pc #pane .p-req .rq :is(.ysw,.fold) :is(p,ul.t){max-width:none}
+ html:not(.pr) body.pc #pane .r2 .ru{max-width:none}html:not(.pr) body.pc #pane .ru :is(p,ul.t,dd,.mute,.src,p.src){max-width:none}
+ html:not(.pr) body.pc #pane .p-req .rq:not(.stdsec) :is(p,ul.t,.fold,.ysw,.yt,.mute){max-width:none}html:not(.pr) body.pc #pane .p-req .rq :is(.ysw,.fold) :is(p,ul.t){max-width:none}
  html:not(.pr) body.pc #pane .p-req .stdsec :is(p,ul.t){max-width:var(--lnw)}
  
  html:not(.pr) body.pc #pane .p-req:has(>.rqn){display:grid;grid-template-columns:256px minmax(0,1fr);column-gap:var(--s7);align-items:start}
@@ -498,11 +498,11 @@ html:not(.pr) body.pc #tabs.stuck .tmj{display:block}
  html:not(.pr) body.pc #pane :is(.p-req,.p-req>[data-rv])>.rq,html:not(.pr) body.pc #pane .page.rules .r2{column-gap:var(--s7)}
 }
 
-html:not(.pr) body.pc #pane .p-req .sdw{max-width:1136px}
+html:not(.pr) body.pc #pane .p-req .sdw{max-width:none}
 
-@container(min-width:1080px){html:not(.pr) body.pc #pane .cr1 .sxs .cl button>span{grid-template-columns:minmax(0,17em) max-content;justify-content:start}}
+@media(min-width:901px){html:not(.pr) body.pc #pane .cr1 .sxs .cl button>span{grid-template-columns:minmax(0,17em) max-content;justify-content:start}}
 
-@media(min-width:901px){html:not(.pr) body.pc #pane .abs .cols{max-width:calc(80em + var(--s7))}}
+@media(min-width:901px){html:not(.pr) body.pc #pane .abs .cols{max-width:none}}
 @media(min-width:1600px){html:not(.pr) body.pc .dps{columns:4;column-gap:var(--s6)}}
 
 @media(max-width:900px){html:not(.pr) body.pc:not([data-v=map]) #tabs{margin-bottom:0}html:not(.pr) body.pc #stage #pane :is(.p-req,.p-crs,.rules,.about){padding-top:var(--s4)}
@@ -511,6 +511,27 @@ html:not(.pr) body.pc #pane .p-req .sdw{max-width:1136px}
 @media(max-height:700px){html:not(.pr) body.pc #stage #lgd .rmn{margin:2px 0;max-width:none;text-align:left}}
 
 @media(min-width:901px){html:not(.pr) body.pc #pane :is(.r2 .idx,.cs1 .jp){margin-left:-8px}}
+
+@media(min-width:901px){
+ html:not(.pr) body.pc #pane .r2 .ru,html:not(.pr) body.pc #pane .p-req{container:col/inline-size}
+ html:not(.pr) body.pc #pane .ru2>div>:first-child{margin-top:0}
+}
+@container col (min-width:848px){
+ html:not(.pr) body.pc #pane .ru2:not(.one){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s7);align-items:start}
+}
+
+@container col (min-width:1152px){
+ html:not(.pr) body.pc #pane .p-req:has(>.rqn)>[data-rv]:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto) 1fr;column-gap:var(--s7);align-items:start}
+ html:not(.pr) body.pc #pane .p-req:has(>.rqn)>[data-rv]>.rq{grid-column:2}html:not(.pr) body.pc #pane .p-req:has(>.rqn)>[data-rv]>h3+.rq,html:not(.pr) body.pc #pane .p-req:has(>.rqn)>[data-rv]>.rq:first-child{grid-column:1;grid-row:1/span 4}
+}
+@media(min-width:901px){html:not(.pr) body.pc #pane .cr1 :is(.sxs,.rcw,.rcw:not(.rcd)){max-width:none}}
+
+.thm{margin-left:auto;display:grid;grid-template-columns:32px 32px;flex:none;height:34px;padding:2px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--mute);cursor:pointer}
+.thm+.apr{margin-left:var(--s3)}
+.thm span{display:grid;place-items:center;border-radius:999px}.thm svg{width:18px;height:18px;display:block}
+.thm[aria-checked=false] span:first-child,.thm[aria-checked=true] span:last-child{background:var(--ink);color:var(--paper,var(--hffffff))}
+.thm:hover{border-color:var(--mute)}
+html.pt .thm{display:none!important}
 
 html:not(.pr):has(body.pc){--nf:14.5px}
 html:not(.pr) body.pc #tabs{align-items:center;min-height:48px;gap:20px}
