@@ -78,7 +78,7 @@ window.PART_REQ = U => {
       <section class="rq rr"><h3>학사과정 졸업 이수학점 기준</h3><p class="big"><b>${q.total}</b>학점 이상</p>
       ${main2}<p class="mute etn">일반선택 등: 전공·교양·일반선택 구분 없이 채우는 학점입니다.</p>${trkP}
       ${gap ? `<p class="ask">${esc(gap)}</p>` : ''}${ul(n1)}
-      ${libs().map(([t, b]) => more(`교양 ${b.total}학점 나눠 보기 (${t})`, libTable(b) + '<p><a href="#rules-liberal">교양 이수기준 전체 보기</a></p>')).join('')}${ul([K.liberal.note])}</section>
+      ${libs().map(([t, b]) => more(`교양 ${b.total}학점 나눠 보기 (${t})`, libTable(b) + `<p class="mute">${esc(K.liberal.note)}</p>` + '<p><a href="#rules-liberal">교양 이수기준 전체 보기</a></p>')).join('')}${libs().length ? '' : ul([K.liberal.note])}</section>
       <section class="rq rr"><h3>학사과정 <span class="nw">복수·부전공</span> 이수학점 기준</h3><p class="mute">다른 전공 학생이 이 전공을 이수할 때</p>${low}${ul(both)}
       <h4>중복 인정</h4>${ul(dup)}<p><a href="#rules-multi">복수·부전공 규정 전체 보기</a></p></section>
       <section class="rq rr"><h3>등록횟수</h3><p>${esc(q.terms.replace(/^등록횟수가? 8회 이상 16회 이하(인 자\.?)? \(단, 수업연한 단축 ?자는 6회 이상( 등록자)?\)/, '8회 이상 16회 이하 등록 (수업연한을 단축한 학생은 6회 이상)').replace(/\) (?=6학기)/, '). '))}</p></section>

@@ -1,6 +1,6 @@
 window.PART_CRS = U => {
   const { CM, api, K, LAW, live, esc, by, D, st, co, SEM, KIND, full, nb, ul, more, law, chip } = U;
-  const cr = c => { const a = (c || '').split('-'); return c ? `${a[0]}학점, 강의 ${a[1]}시간, 실험·실습 ${a[2]}시간 <span class="num">(${c})</span>` : ''; };
+  const cr = c => { const a = (c || '').split('-'); return c ? `${a[0]}학점 <span class="num">(${c})</span>` : ''; };
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
   const COND = /순서대로 수강|반드시[^.]*(이수|수강)|선수강교과목|수강신청 가능|수강 가능|동시 수강이 불가능|연속(적)?으로 수강|필수 이수|필수로 1회|대체|인정됨|전원 수강|재이수는/;
   const flat = t => String(t).replace(/[\s·・‧∙ㆍ.,()（）\-]/g, '').toLowerCase();
@@ -27,7 +27,7 @@ window.PART_CRS = U => {
     const C = api.C(), R = api.R(), go = y => `<button class="lk2" data-pick="${C.indexOf(y)}">${esc(api.ti(y))}<small>${SEM(y.s)}</small></button>`;
     const L = R.links.filter(l => l.a === x || l.b === x), of = (f) => L.filter(f), pre = l => l.t !== 'year' && l.t !== 'thesis';
     const list = l => l.length ? l.join('') : '';
-    const seme = SEM(x.s) + (x.span > 1 ? `, ${SEM(x.s + 1)}` : '') + (x.rec ? ', <b>이 학기 수강을 특히 권함</b>' : '');
+    const seme = SEM(x.s) + (x.span > 1 ? `, ${SEM(x.s + 1)}` : '') + (x.rec ? ', <b>해당 학기 수강을 특히 권함</b>' : '');
     const kind = [KIND[x.k], x.trq && `트랙 ${x.trq} 필수`, x.core && '전공을 대표하는 중심 교과목', x.many && '전공필수처럼 다수가 수강', x.isNew && '신규과목', x.en && '영어강의'].filter(Boolean);
     const M = musts(x), seq = M.some(t => /순서대로 수강하여야|선수강교과목/.test(t));
     const must = x.pre && x.pre.must && /선이수과목|반드시|학생들만이|선수강/.test(x.full || '');

@@ -108,8 +108,8 @@
   let kk = '';   // 바로 앞에 읽던 규정
   const rules = k => {
     const pane = $('pane'), f = pane.contains(document.activeElement) && document.activeElement, k0 = '#rules-' + kk, say = e => { if (!e) return; if (!e.matches('a')) { e.tabIndex = -1; e.style.outline = 'none'; } e.focus({ preventScroll: true }); };
-    const index = `<div class="idx">${C.G.map(([g, l]) => `<section><h2>${C.esc(g)}</h2>${l.map(x => `<a href="#rules-${x[0]}"${x[0] === k ? ' aria-current="true"' : ''}>${C.esc(x[1])}</a>`).join('')}</section>`).join('')}</div>`;
     const two = PC && innerWidth > 900; if (two && !k) k = 'credit';
+    const index = two ? `<div class="idx fo">${G6(k)}</div>` : `<div class="idx">${C.G.map(([g, l]) => `<section><h2>${C.esc(g)}</h2>${l.map(x => `<a href="#rules-${x[0]}"${x[0] === k ? ' aria-current="true"' : ''}>${C.esc(x[1])}</a>`).join('')}</section>`).join('')}</div>`;
     const r = k && C.ruleOf(k), body = r && `<article class="ru"><p class="mute">${C.esc(r.g)}</p><h2>${C.esc(r.t)}</h2>${r.h()}</article>`;
     const lv = home ? '' : ' aria-level="2"';   // 전공 화면에는 전공 이름이 가장 큰 제목이다 (평가 143번)
     if (two && pane.querySelector('.r2 .ru')) { pane.querySelector('.r2 .ru').outerHTML = body; pane.querySelectorAll('.idx a').forEach(a => a.removeAttribute('aria-current')); }   // 목록은 그대로 두고 글만 바꾼다 (고른 자리와 목록의 높이가 남는다)
@@ -117,17 +117,19 @@
       : r ? `<div class="page rules one"><h1${lv}><a class="hb" href="#rules"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>공통이수규정</a></h1>${body}</div>` : `<div class="page rules"><h1${lv}>공통이수규정</h1>${index}</div>`;
     if (two) $('pane').querySelectorAll('.ru .fold').forEach(d => { d.open = true; });   // 컴퓨터는 자리가 넉넉하니 학칙 조문을 펼쳐 둔다
     if (two) split2(pane.querySelector('.r2 .ru'));
-    if (two && k) document.querySelectorAll('.idx a').forEach(a => a.hash === '#rules-' + k && a.setAttribute('aria-current', 'true'));
+    if (two && k) document.querySelectorAll('.idx a').forEach(a => { if (a.hash !== '#rules-' + k) return; a.setAttribute('aria-current', 'true'); const d = a.closest('details'); if (d) d.open = true; });
     if (f && !f.isConnected) say(r ? pane.querySelector('.ru h2') : [...pane.querySelectorAll('.idx a')].find(a => a.hash === k0));   // 자판으로 골라도 처음으로 돌아가지 않게
     kk = k || '';
   };
+  const one6 = ([g, l], k) => `<a class="g1" href="#rules-${l[0][0]}"${l[0][0] === k ? ' aria-current="true"' : ''}>${C.esc(g.replace('농업생명과학대학 ', ''))}</a>`;
+  const G6 = k => { const at = C.G.findIndex(g => g[1].some(x => x[0] === k)); return C.G.map((g, i) => g[1].length < 2 ? one6(g, k) : `<details name="idx6"${i === (at < 0 ? 0 : at) ? ' open' : ''}><summary>${C.esc(g[0])}</summary>${g[1].map(x => `<a href="#rules-${x[0]}"${x[0] === k ? ' aria-current="true"' : ''}>${C.esc(x[1])}</a>`).join('')}</details>`).join(''); };
   const crsV = el => {
     const find = `<input class="q1" type="search" placeholder="과목명 또는 과목번호로 검색" aria-label="과목 검색" value="${C.esc(qC)}">`, fill = () => { const c = el.querySelector('.cr1'), s = el.querySelector('.cs1'); c.innerHTML = C.crs(qC); if (s) { s.querySelector('.jp')?.remove(); const j = c.querySelector('.jp'); if (j) s.append(j); } };
     el.innerHTML = PC ? `<div class="cs1">${find}</div><div class="cr1"></div>` : `${find}<div class="cr1"></div>`; fill();
     el.querySelector('.q1').oninput = e => { qC = e.target.value; fill(); };
   };
   const split2 = R => {
-    const K = [...R.children], at = K.findIndex(e => e.matches('h2')) + (K[K.findIndex(e => e.matches('h2')) + 1]?.matches('.mute') ? 2 : 1), end = K.at(-1).matches('.src') ? K.length - 1 : K.length; let L = K.slice(at, end); if (!L.length) return;
+    const K = [...R.children], at = K.findIndex(e => e.matches('h2')) + (K[K.findIndex(e => e.matches('h2')) + 1]?.matches('.mute') ? 2 : 1), end = K.at(-1).matches('.src') ? K.length - 1 : K.length; let L = K.slice(at, end); if (L[0]?.matches('p') && (/^Q\. /.test(L[0].textContent) || L[1]?.matches('h3,h4,h5'))) L.shift(); /* 물음과 첫 안내 한 줄은 두 칸 위에 둔다: 두 칸이 같은 높이에서 시작하게 */ if (!L.length) return;
     const hs = l => l.map(e => e.offsetHeight + 12), best = l => { const h = hs(l), sum = h.reduce((a, b) => a + b, 0); let k = 0, d = 1e9, a = 0; for (let i = 1; i < l.length; i++) { a += h[i - 1]; if (/^H\d$/.test(l[i - 1].tagName)) continue; const x = Math.abs(sum - 2 * a) - (l[i].matches('h5') ? sum * .12 : 0); if (x < d) { d = x; k = i; } } return [k, k ? Math.abs(sum - 2 * hs(l.slice(0, k)).reduce((a, b) => a + b, 0)) / sum : 1]; };
     let [k, d] = best(L); const big = L.find(e => e.matches('dl') && e.children.length > 5);
     if (d > .5 && big) { const T = [...big.children].filter(e => e.matches('dt')), n = document.createElement('dl'), all = [...big.children], y = big.getBoundingClientRect().top + big.offsetHeight / 2, m = T.find(t => t.getBoundingClientRect().top >= y) || T[Math.ceil(T.length / 2)]; n.append(...all.slice(all.indexOf(m))); n.className = big.className; big.after(n); L.splice(L.indexOf(big) + 1, 0, n); [k] = best(L); }
@@ -237,7 +239,7 @@
   const start = () => {
     if (PC) {
       const dd = m => document.querySelector(`#menu .drop[data-d="${m}"]`);
-      if (dd('rules')) dd('rules').innerHTML = `<div class="in6">${C.G.map(([g, l]) => `<section><h3>${C.esc(g)}</h3>${l.map(x => `<a href="#rules-${x[0]}">${C.esc(x[1])}</a>`).join('')}</section>`).join('')}</div>`;
+      if (dd('rules')) dd('rules').innerHTML = `<div class="in6 ru6">${C.G.filter(g => g[1].length > 1).map(([g, l]) => `<section><h3>${C.esc(g)}</h3><div>${l.map(x => `<a href="#rules-${x[0]}">${C.esc(x[1])}</a>`).join('')}</div></section>`).join('')}<section>${C.G.filter(g => g[1].length < 2).map(one6).join('')}</section></div>`;
       dd('major').innerHTML = `<div class="in6 mjd">${CM.common.depts.map(d => `<section><h3>${C.esc(d.name)}</h3>${d.majors.map(i => CM.live.includes(i) ? `<a href="${i}.html">${C.esc(C.by(i).name)}</a>` : `<span>${C.esc(C.by(i).name)}</span>`).join('')}</section>`).join('')}</div>`;
       document.querySelectorAll('#menu .mi').forEach(m => { let t; const d = m.querySelector('.drop'); if (!d) return; const off = () => d.dataset.d === 'rules' ? B.dataset.v === 'rules' && innerWidth > 900 : !['rules', 'about'].includes(B.dataset.v);   // 왼쪽에 같은 목차가 있을 때, 전공 이름에서 고를 수 있을 때 (pick.css 끝)
         m.onmouseenter = () => { if (!off()) t = setTimeout(() => d.classList.add('open'), 60); }; m.onmouseleave = () => { clearTimeout(t); d.classList.remove('open'); }; const a0 = m.firstElementChild, vis = () => a0.setAttribute('aria-expanded', d.classList.contains('open')); vis(); new MutationObserver(vis).observe(d, { attributes: true, attributeFilter: ['class'] });
