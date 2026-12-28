@@ -8,7 +8,7 @@
 
   const away = () => { const i = location.pathname.split('/').pop().replace('.html', ''); return !home && i !== B.dataset.page && CM.live.includes(i) ? i : ''; };   // 뒤로 가서 주소는 다른 전공인데 자료는 아직 앞 전공인 동안
   const parse = () => { const h = location.hash.slice(1); if (/^rules/.test(h)) return ['rules', h.slice(6)]; if (h === 'about') return ['about']; if (!home && MV.includes(h)) return [h]; return [home ? 'home' : 'map']; };
-  const ORD = ['home', 'about', 'rules', 'map', 'req', 'crs'];
+  const ORD = ['about', 'rules', 'home', 'map', 'req', 'crs'];
   let offY = null;   // 떠나는 화면의 높이. 그리는 것은 한 박자 뒤(View Transition)라, 그사이 브라우저가 갈 화면의 높이로 옮겨 놓은 값을 떠나는 화면의 것으로 적지 않게 먼저 잡아 둔다 (2026-12-28)
   let goal = '';   // 마지막으로 보이라고 한 화면
   const show = () => {
