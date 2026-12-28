@@ -31,7 +31,7 @@
   };
   const draw = () => {
     let [v, k] = parse(); if (k && !C.ruleOf(k)) { k = ''; try { history.replaceState(history.state, '', '#rules'); } catch {} }   // 없는 규정 주소면 규정 목록이나 첫 규정
-    const old = B.dataset.v, k0 = B.dataset.k || '', inM = MV.includes(v), top = fresh === location.hash, y9 = offY ?? lastY; fresh = ''; offY = null;
+    const old = B.dataset.v, k0 = B.dataset.k || '', inM = MV.includes(v), top = !!fresh && fresh === location.hash, y9 = offY ?? lastY; fresh = ''; offY = null;
     if (old === v && k0 === (k || '')) return scrollTo({ top: y9, behavior: 'instant' });   // 주소 끝만 바뀌고 보던 화면이 그대로면 보던 높이 그대로 (#map은 그림의 이름이기도 해서 브라우저가 그리로 옮긴다)
     if (old) { pos[old + k0] = y9; if (old === 'rules') op[k0] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open); }
     if (api && (api.st.sel || api.st.term) && (!PC || MV.includes(old) && old !== v)) api.shut();   // 다른 탭으로 가면 과목 칸을 닫는다

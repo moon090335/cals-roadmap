@@ -47,6 +47,7 @@ window.PROSE = (box, name, ed) => {
       if (e.matches('.ph') && e.querySelector('img')) { const m = el('div', 'pb', `<img class="fg" alt="" src="../d/${e.querySelector('img').getAttribute('src')}">`); o.push({ e: m }); continue; }
       if (e.matches('.hold,script,svg') || e.matches('p.mute') && /효력은/.test(e.textContent)) continue;
       if (/^H[1-4]$/.test(g)) { if (T0) sub(text(e)); else T0 = text(e); } else if (g === 'H5') { if (T0 || h0) sub(text(e)); else T0 = text(e); }
+      else if (g === 'DD' && e.querySelector('details')) { const c = e.cloneNode(true); c.querySelectorAll('details').forEach(x => x.remove()); const t = text(c); if (t) add({ p: t }); e.querySelectorAll(':scope > details').forEach(d => go({ children: [...d.children].filter(x => x.tagName !== 'SUMMARY') })); }   // 교양 영역처럼 설명 안에 세부 영역이 또 있는 것
       else if (g === 'P' || g === 'DD') { const t = text(e); if (t) add({ p: t, src: e.matches('.src') }); } else if (g === 'DT' || g === 'SUMMARY') sub(text(e));
       else if (/^[UO]L$/.test(g)) [...e.children].forEach((l, i) => add({ p: (g === 'OL' ? i + 1 + '. ' : '') + text(l), li: 1 }));
       else if (g === 'TABLE') { const H = e.tHead ? [...e.tHead.rows[0].cells].map(clean) : null, R = [...e.tBodies].flatMap(b => [...b.rows]), rows = R.map(r => [...r.cells].map(clean)), n = R[0] ? R[0].cells.length : 0, num = R[0] && [...R[0].cells].filter(c => c.matches('.n')).length > 1; add({ rows, H, c: num ? 'lst' + (/번호/.test(H?.[0] || '') ? ' l2' : '') : n === 2 ? 'gen k1 t2' : 'gen lib k1', cols: num ? (/번호/.test(H?.[0] || '') ? [92, 0, 48, 92, 84] : null) : n === 2 ? [104] : [128, 64] }); }
@@ -116,6 +117,8 @@ window.BOOK = (box, A, O = {}) => {
         if (n && hg(b.querySelector('.g2')) + hg(n) + 20 > b.H) { n.remove(); n.classList.remove('wide'); flow('타 전공 인정교과목', 2, [...n.children].map(li => ({ e: (u => { u.append(li); return u; })(el('ul', 'nt')) }))); } }
       else if (b) { const n = notes(N); n?.classList.add('lead'); if (n) b.append(n); }
       more.forEach(([t, y, l]) => { flow('타 전공 인정교과목', 2, [...(y ? cut(t, y, []) : []).map(c => ({ ...c, t })), ...(l.length ? [{ e: notes(l) }] : [])]); }); } }
+
+  { const T9 = O.desc !== false && window.CM.tips?.majors[D.id]; if (T9) { const co9 = M.cohort; if (O.all != null) M.cohort = O.all; const b = slide('선배들의 꿀팁'), ol = l => el('ol', 'hny', l.map(t => `<li>${esc(t)}</li>`).join('')); two(b, [block('전공', ol(T9.a))], [block('조언', ol(T9.b))]); const n = notes([`출처: ${esc(window.CM.tips.src)}`]); n.classList.add('wide'); b.append(n); M.cohort = co9; } }
 
   const L = (O.desc === false ? [] : Array.isArray(R.desc) ? R.desc : []).filter(d => d.full); if (O.all != null) M.cohort = O.all; if (L.length) flow('전공과목 개요', 2, L.map(d => ({ h: `<span>${esc(d.c)}</span>${esc(d.n)}<small>${esc(d.cr || '')}</small>`, p: d.full })));
   end();
