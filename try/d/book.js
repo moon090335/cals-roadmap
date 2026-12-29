@@ -50,13 +50,14 @@ window.BKIT = (box, M) => {
 };
 window.PROSE = (box, name, ed) => {
   box.classList.add('pz'); const K = BKIT(box, { name, ed }), { esc, el, clean, flow } = K, first = [];
-  const text = e => { const c = e.cloneNode(true); c.querySelectorAll('wbr').forEach(x => x.remove()); c.querySelectorAll('br').forEach(x => x.replaceWith(' ')); c.querySelectorAll('a.go').forEach(a => a.append(' (' + a.href + ')')); c.querySelectorAll('.ls a, a + a').forEach(a => { if (a.previousElementSibling?.matches('a')) a.prepend(', '); }); c.querySelectorAll('.nw1').forEach(x => { x.textContent = ' (' + x.textContent.trim() + ')'; }); c.querySelectorAll('small,em').forEach(x => x.prepend(' ')); return c.textContent.replace(/\s+/g, ' ').replace('각 전공 화면에 있습니다', '3부의 각 전공에 있습니다').trim(); };
+  const text = e => { const c = e.cloneNode(true); c.querySelectorAll('wbr').forEach(x => x.remove()); c.querySelectorAll('br').forEach(x => x.replaceWith(' ')); c.querySelectorAll('a.go').forEach(a => a.append(' (' + a.href + ')')); c.querySelectorAll('.ls a, a + a').forEach(a => { if (a.previousElementSibling?.matches('a')) a.prepend(', '); }); c.querySelectorAll('.nw1').forEach(x => x.remove()); c.querySelectorAll('small,em').forEach(x => x.prepend(' ')); return c.textContent.replace(/\s+/g, ' ').replace('각 전공 화면에 있습니다', '3부의 각 전공에 있습니다').trim(); };
   const pour = (T, h, o) => {
     let T0 = T, h0 = ''; if (T[0] === '=') { const g = el('div', 'pb gt', `<h3>${esc(T.slice(1))}</h3>`); g.dataset.t = T.slice(1); o.push({ e: g }); T0 = ''; }
     const add = it => { if (T0) { it.T = esc(T0); T0 = ''; } else if (!h0) it.s = 1; if (h0) { if (it.rows) it.h4 = esc(h0); else it.h = esc(h0); h0 = ''; } else if (it.p != null) it.on = 1; o.push(it); };
     const sub = t => { if (h0) { if (!T0) T0 = h0; else t = h0 + ', ' + t; } h0 = t; };
     const go = n => { for (const e of n.children) { const g = e.tagName;
       if (e.matches('.ph') && e.querySelector('img')) { const m = el('div', 'pb', `<img class="fg" alt="" src="../d/${e.querySelector('img').getAttribute('src')}">`); o.push({ e: m }); continue; }
+      if (e.matches('.ls') && e.querySelector('a')) { const d = el('div', 'pb hp'), p = el('p', 'ls9'); e.querySelectorAll('a').forEach(a => { const x = el('a', '', esc(a.textContent.trim())); x.href = a.href; p.append(x); }); d.append(p); o.push({ e: d }); continue; }   // 바깥 주소 모음: 글로 풀지 않고 누르면 열리게 (2026-12-29 사용자가 짚은 8쪽)
       if (e.matches('.hold,script,svg') || e.matches('p.mute') && /효력은/.test(e.textContent)) continue;
       if (/^H[1-4]$/.test(g)) { if (T0) sub(text(e)); else T0 = text(e); } else if (g === 'H5') { if (T0 || h0) sub(text(e)); else T0 = text(e); }
       else if (g === 'DD' && e.querySelector('details')) { const c = e.cloneNode(true); c.querySelectorAll('details').forEach(x => x.remove()); const t = text(c); if (t) add({ p: t }); e.querySelectorAll(':scope > details').forEach(d => go({ children: [...d.children].filter(x => x.tagName !== 'SUMMARY') })); }   // 교양 영역처럼 설명 안에 세부 영역이 또 있는 것
