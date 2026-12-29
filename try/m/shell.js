@@ -117,6 +117,7 @@
       : r ? `<div class="page rules one"><h1${lv}><a class="hb" href="#rules"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>공통이수규정</a></h1>${body}</div>` : `<div class="page rules"><h1${lv}>공통이수규정</h1>${index}</div>`;
     if (two) $('pane').querySelectorAll('.ru .fold').forEach(d => { d.open = true; });   // 컴퓨터는 자리가 넉넉하니 학칙 조문을 펼쳐 둔다
     if (k === 'areas' && pane.querySelector('.ru')) areas9(pane.querySelector('.ru'));
+    if (k === 'liberal' && pane.querySelector('.ru')) lib9(pane.querySelector('.ru'));
     if (two && PAIR.includes(k)) split2(pane.querySelector('.r2 .ru'));
     if (r) pane.querySelector('.ru').insertAdjacentHTML('beforeend', `<p class="mute law9">학생회가 정리한 안내입니다. ${C.law}</p>`);   // 제목 바로 밑에 있던 안내. 20개 화면에 되풀이되어 글 끝, 출처 다음으로 내림. 졸업요건에는 위에 한 줄만 둔다 (2026-12-29 사용자)
     if (two && k) document.querySelectorAll('.idx a').forEach(a => { if (a.hash !== '#rules-' + k) return; a.setAttribute('aria-current', 'true'); const d = a.closest('details'); if (d) d.open = true; });
@@ -132,18 +133,27 @@
     const lead = H[0].previousElementSibling, T = mk('div', 'ay9'); T.setAttribute('role', 'group'); T.setAttribute('aria-label', '학번'); H[0].before(T);
     const S = G.map(g => { const s = mk('section', 'ys9'); g.h.classList.add('vh1'); s.append(g.h, g.l);
       [...g.d.children].filter(e => e.matches('dt')).forEach((t, i) => { const dd = t.nextElementSibling, old = dd.querySelector('details'), sub = old.querySelector('dl'); old.remove();
-        const D = mk('details', 'ar9', mk('summary', '', mk('b', '', t.textContent), mk('span', 'ch9', ...[...sub.querySelectorAll('dt')].map(x => mk('i', '', x.textContent)))), mk('div', 'bd9', mk('p', '', ...dd.childNodes), sub)); D.open = !i; s.append(D); });
+        const D = mk('details', 'ar9', mk('summary', '', mk('b', '', t.textContent), mk('span', 'ch9', ...[...sub.querySelectorAll('dt')].map(x => mk('i', '', x.textContent)))), mk('div', 'bd9', mk('p', '', ...dd.childNodes), sub)); s.append(D); });   // 처음에는 모두 접혀 있다 (2026-12-29 사용자)
       g.d.remove(); return s; });
     T.after(...S); if (lead?.matches('p:not(.mute)')) { lead.classList.add('mute'); S.at(-1).after(lead); }
     const pick = k => { ay = k; S.forEach((s, i) => s.hidden = !G[i].h.textContent.includes(k)); [...T.children].forEach((b, i) => b.setAttribute('aria-pressed', !S[i].hidden)); };
     G.forEach(g => { const b = mk('button', '', g.h.textContent); b.type = 'button'; b.onclick = () => pick(/이전/.test(g.h.textContent) ? '이전' : '이후'); T.append(b); }); pick(ay);
+  };
+  let ly = '이후', lk = 0;
+  const lib9 = R => {
+    const mk = (t, c, ...x) => { const e = document.createElement(t); if (c) e.className = c; e.append(...x); return e; }, H = [...R.querySelectorAll(':scope>h5')], T = [], lead = H[0]?.previousElementSibling; if (!H.length) return;
+    H.forEach((h, i) => { const who = h.nextElementSibling; for (let d = who.nextElementSibling; d?.matches('details'); d = who.nextElementSibling) { const t = d.querySelector('summary').textContent, yr = /이전/.test(t) ? '이전' : '이후', s = mk('section', 'ys9 ly9', mk('h5', 'vh1', `${h.textContent}, ${t}`), mk('p', 'lh9', mk('b', '', t.split(', ')[1]), ' ', mk('span', '', ...[...who.childNodes].map(n => n.cloneNode(true)))), ...[...d.children].slice(1)); s.querySelectorAll('.pk9').forEach(e => e.open = PC); T.push({ i, yr, s }); d.remove(); } h.nextElementSibling.remove(); });
+    const row = (label, L, on) => { const g = mk('div', 'ay9', ...L.map(([t, v]) => { const b = mk('button', '', t); b.type = 'button'; b.dataset.v = v; b.onclick = () => { on(v); show(); }; return b; })); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label); return g; };
+    const Y = row('학번', [['2024학번 이전', '이전'], ['2025학번 이후', '이후']], v => { ly = v; }), K9 = row('계열', H.map((h, i) => [h.textContent.replace(/^.*\((.*)\)$/, '$1'), i]), v => { lk = +v; if (!T.some(x => x.i === lk && x.yr === ly)) ly = '이후'; });
+    const show = () => { T.forEach(x => x.s.hidden = !(x.i === lk && x.yr === ly)); [...Y.children].forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === ly); b.disabled = !T.some(x => x.i === lk && x.yr === b.dataset.v); }); [...K9.children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === lk)); };
+    H[0].before(mk('div', 'lk9', Y, K9), ...T.map(x => x.s)); H.forEach(h => h.remove()); lead?.matches('p:not(.mute)') && lead.remove(); show();
   };
   const crsV = el => {
     const find = `<input class="q1" type="search" placeholder="과목명 또는 과목번호로 검색" aria-label="과목 검색" value="${C.esc(qC)}">`, fill = () => { const c = el.querySelector('.cr1'), s = el.querySelector('.cs1'); c.innerHTML = C.crs(qC); if (s) { s.querySelector('.jp')?.remove(); const j = c.querySelector('.jp'); if (j) s.append(j); } };
     el.innerHTML = PC ? `<div class="cs1">${find}</div><div class="cr1"></div>` : `${find}<div class="cr1"></div>`; fill();
     el.querySelector('.q1').oninput = e => { qC = e.target.value; fill(); };
   };
-  const PAIR = ['liberal'];   // 견주어 보는 화면만 두 칸. 줄글은 한 단 (sizes.css 11번)
+  const PAIR = [];   // 견주어 보는 화면만 두 칸. 줄글은 한 단 (sizes.css 11번)
   const split2 = R => {
     const K = [...R.children], at = K.findIndex(e => e.matches('h2')) + (K[K.findIndex(e => e.matches('h2')) + 1]?.matches('.mute') ? 2 : 1), end = (e => { while (e > at && K[e - 1].matches('.src,.mute')) e--; return e; })(K.length) /* 출처와 모두에게 해당하는 끝 글은 두 칸 아래에 */; let L = K.slice(at, end); if (L[0]?.matches('p') && (/^Q\. /.test(L[0].textContent) || L[1]?.matches('h3,h4,h5'))) L.shift(); /* 물음과 첫 안내 한 줄은 두 칸 위에 둔다: 두 칸이 같은 높이에서 시작하게 */ if (!L.length) return;
     const hs = l => l.map(e => e.offsetHeight + 12), best = l => { const h = hs(l), sum = h.reduce((a, b) => a + b, 0); let k = 0, d = 1e9, a = 0; for (let i = 1; i < l.length; i++) { a += h[i - 1]; if (/^H\d$/.test(l[i - 1].tagName)) continue; const x = Math.abs(sum - 2 * a) - (l[i].matches('h5') ? sum * .12 : 0); if (x < d) { d = x; k = i; } } return [k, k ? Math.abs(sum - 2 * hs(l.slice(0, k)).reduce((a, b) => a + b, 0)) / sum : 1]; };

@@ -650,6 +650,23 @@ html:not(.pr) body.pc #menu .ru6 a.g1{font-size:18px;font-weight:600;color:var(-
  
 @media(min-width:1180px){html:not(.pr) body.pc #pane .ru :is(p.law9,p.src),html:not(.pr) body.pc #pane .ru:has(>h5+table)>p{max-width:var(--rdt)}html:not(.pr) body.pc #pane .ru details.ar9.ar9{max-width:var(--rdt)}}
 
+#pane .lk9{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin:var(--s3) 0 var(--s4)}#pane .lk9 .ay9{display:flex;max-width:none;margin:0}#pane .lk9 .ay9 button{padding:0 var(--s4);white-space:nowrap}#pane .lk9 .ay9 button:not(:first-child,:last-child){border-right:0}#pane .lk9 .ay9 button:disabled{color:var(--mute);opacity:.55;cursor:default}
+html body #pane .ru .ly9>.lh9{margin:0 0 var(--s2);max-width:none;color:var(--mute)}#pane .ly9 .lh9 b{margin-right:var(--s2);color:var(--ink);font-size:18px;font-weight:600}#pane .ly9 .lh9 a{color:inherit}
+body.mo #pane .lk9 .ay9{width:100%}body.mo #pane .lk9 .ay9 button{flex:1 1 auto;padding:0 var(--s2);font-size:14px}
+
+@media(min-width:901px){
+ html:not(.pr) body.pc #pane .page.rules .r2>nav{overflow:visible;max-height:none;padding-bottom:var(--s4)}
+ html:not(.pr) body.pc #pane .page.rules .r2 .idx.fo a:is(:hover,:focus,:focus-visible){margin-left:0;margin-right:0}html:not(.pr) body.pc #pane .page.rules .r2 .idx.fo details>a:is(:hover,:focus,:focus-visible){padding-left:28px!important}
+}
+@media(min-width:901px) and (max-height:780px){html:not(.pr) body.pc #pane .page.rules .r2>nav{position:static}}
+#pane .ru>section.ys9{margin:0;padding:0;border:0}#pane .ru .ys9+p.mute{margin-top:var(--s4)}
+
+@media(min-width:1180px){
+ html:not(.pr) body.pc #pane .ru .ly9 table.lt{max-width:var(--rdt);width:100%}
+ html:not(.pr) body.pc #pane .ly9 tr.lb2>td{padding-left:240px;padding-bottom:var(--s4)}
+ html:not(.pr) body.pc #pane .ly9 .pk9>summary{min-height:32px}html:not(.pr) body.pc #pane .ly9 .pk9 ul{margin-bottom:var(--s3)}
+}
+
 html:not(.pr):has(body.pc){--nf:14.5px}
 html:not(.pr) body.pc #tabs{align-items:center;min-height:48px;gap:20px}
 html:not(.pr) body.pc #tabs>#mh{padding:0!important;gap:12px;margin-right:12px;flex:none}
