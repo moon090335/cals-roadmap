@@ -20,8 +20,8 @@ window.BKIT = (box, M) => {
   const glue = t => t.replace(/([<〈《「『\[(])(?=[^\s\u2060])/g, '$1\u2060').replace(/ (?=[:;,.])/g, '\u00a0');   // 여는 괄호가 줄 끝에, 문장부호가 줄 머리에 남지 않게
   function flow(title, n, L) { L.forEach(it => { if (it.p) it.p = glue(it.p); }); const G = [[]]; for (const it of L) { if ((it.np || it.pg || G.at(-1)[0]?.pg) && G.at(-1).length) G.push([]); G.at(-1).push(it); } G.forEach(g => { if (g[0]?.pg) { const b = slide(title); b.append(g[0].pg); for (const c of ['', 'd1', 'd2', 'd3']) { b.classList.remove('d1', 'd2', 'd3'); if (c) b.classList.add(c); if (hg(g[0].pg) <= b.H) break; } } else flow1(title, n, g); }); }   // pg 한 장을 통째로 쓰는 것
   function flow1(title, n, L) {
-    const a = flow2(title, n, [...L], ''), z = a.at(-1)?.querySelector('.gf'); if (a.length < 2 || !z || [...z.children].reduce((s, c) => s + hg(c), 0) / n > z.parentNode.H * .35) return;
-    a.forEach(s => s.remove()); const b = flow2(title, n, [...L], 'sq9'); if (b.length < a.length) return; b.forEach(s => s.remove()); flow2(title, n, [...L], ''); }
+    const a = flow2(title, n, [...L], ''), z = a.at(-1)?.querySelector('.gf'); r9 = z ? [...z.children].reduce((s, c) => s + hg(c), 0) / n / z.parentNode.H : 1; if (a.length < 2 || r9 > .35) return;
+    a.forEach(s => s.remove()); for (const c of r9 < .2 ? ['sq9', 'sq9 sq8'] : ['sq9']) { const b = flow2(title, n, [...L], c); if (b.length < a.length) return; b.forEach(s => s.remove()); } flow2(title, n, [...L], ''); }
   function flow2(title, n, L, tight) { const made = [];
     const whole = it => { if (it.e) return it.e.cloneNode(true); let e; if (it.rows) e = block(it.t || '', table(it.H, it.rows, it.c || 'lst', it.cols)); else { e = el('div', 'pb ' + (it.on ? 'cp' : 'hp')); if (!it.on) e.append(el('h4', '', it.h)); const p = el('p', it.on ? 'cont' : ''); if (it.li) p.classList.add(it.li > 1 ? 'li2' : 'li'); if (it.src) p.classList.add('src'); p.textContent = it.p; e.append(p); } dress(e, it); return e; };
     const fill = (b, items, lim) => {
@@ -43,7 +43,7 @@ window.BKIT = (box, M) => {
           if (!a) { p.textContent = it.p; items.shift(); continue; } items[0] = { p: it.p.slice(a).trim(), on: 1, li: it.li ? 2 : 0 }; if (!next()) return items; continue; }
         col.append(it.e); if (full() && !empty) { it.e.remove(); if (!next()) return items; continue; } items.shift(); }
       return items; };
-    while (L.length) { const b = slide(title); if (tight) b.classList.add(tight); made.push(b.closest('.bs')); const rest = fill(b, L, b.H); if (!rest.length) { const s9 = [...b.querySelector('.gf').children].reduce((a, c) => a + hg(c), 0); let lo = Math.max(40, s9 / n - 30), hi = Math.min(b.H, s9 / n + 260); if (fill(b, L, hi).length) hi = b.H; for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; fill(b, L, m).length ? lo = m : hi = m; } fill(b, L, hi); } L = rest; } return made; }
+    while (L.length) { const b = slide(title); if (tight) b.classList.add(...tight.split(' ')); made.push(b.closest('.bs')); const rest = fill(b, L, b.H); if (!rest.length) { const s9 = [...b.querySelector('.gf').children].reduce((a, c) => a + hg(c), 0); let lo = Math.max(40, s9 / n - 30), hi = Math.min(b.H, s9 / n + 260); if (fill(b, L, hi).length) hi = b.H; for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; fill(b, L, m).length ? lo = m : hi = m; } fill(b, L, hi); } L = rest; } return made; }
 
   const end = () => q(box, '.bs').forEach(s => { s.querySelector('ol').innerHTML = [...(M.pre || []), ...secs].map(t => `<li${t === s.dataset.t ? ' class="on"' : ''}>${esc(t).replace(/, (?=[Ⅰ-Ⅹ]\.)/g, '<br>')}</li>`).join(''); });
   return { esc, el, hg, q, html, slide, block, table, notes, clean, two, cut, flow, end };
@@ -117,6 +117,10 @@ window.BOOK = (box, A, O = {}) => FAST(() => {
       const cw = Math.max(0, ...q(b, '.ln > span:first-child').map(e => e.scrollWidth)); if (cw > 118) b.style.setProperty('--cw', cw + 8 + 'px');   // 옛 번호와 새 번호를 함께 적은 과목
       const wide = () => q(b, '.ln > span:nth-child(2)').some(e => e.scrollWidth > e.clientWidth + 1), fit = () => hg(tb) + (n?.isConnected ? hg(n) + 18 : 0) <= b.H; let ok = 0;
       for (const [c, L9] of [['', [28, 26, 24.5, 23]], ['d1', [23, 22, 21, 20, 19]]]) { if (c) b.classList.add(c); if (wide()) b.classList.add('nar'); for (const h of L9) { b.style.setProperty('--lh', h + 'px'); if (ok = fit()) break; } if (ok) break; }
+      const T9 = tb.tBodies[0]; if (!ok && n && T9.rows.length > 2) {   // 주석이 길어 한 장에 안 들어가면 마지막 학년을 주석과 함께 다음 장으로 넘긴다. 주석만 남는 장이 없게 (2026-12-29 사용자 「1번 맨 위 3개는 수정」)
+        b.classList.remove('d1'); const b2 = slide('표준이수형태', t), t2 = tb.cloneNode(true), c9 = b.style.getPropertyValue('--cw'); last = T9.lastElementChild; [...t2.tBodies[0].rows].slice(0, -1).forEach(r => r.remove()); last.remove(); b2.append(t2, n); if (c9) b2.style.setProperty('--cw', c9); if (b.classList.contains('nar')) b2.classList.add('nar');
+        for (const h of [28, 26, 24.5, 23]) { b.style.setProperty('--lh', h + 'px'); b2.style.setProperty('--lh', h + 'px'); if (ok = hg(tb) <= b.H && hg(t2) + hg(n) + 18 <= b2.H) break; }
+        if (!ok) { b2.closest('.bs').remove(); T9.append(last); } }   // 주석만으로 한 장이 차면(바시공 2022학번) 아래처럼 표와 주석을 나눈다
       if (!ok && n) { n.remove(); b.classList.remove('d1'); for (const h of [28, 26, 24.5, 23, 21.5, 20]) { b.style.setProperty('--lh', h + 'px'); if (fit()) break; } flow('표준이수형태', 2, [...n.children].map(li => { const u = el('ul', 'nt'); u.append(li); return { e: u }; })); } });
     const M = q(std, 'details').map(d => [d.querySelector('summary').textContent.trim(), d.querySelector('table'), q(d, 'li').map(clean)]); if (M.length) flow('교과목 이수 구분', 3, M.flatMap(([t, x, l]) => [...(x ? cut(t, x, [0, 74, 44]) : []), ...(l.length ? [{ e: notes(l.map(v => v.replace(/^※ ?/, ''))) }] : [])])); }
   { const K = html(C.crs('')), s = q(K, '.crw > section')[1];
