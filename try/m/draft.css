@@ -367,7 +367,8 @@ html:not(.pr) body.pc .dc:is(.me,.hl)::after{content:"";position:absolute;inset:
 
 @keyframes sdR{from{opacity:0;transform:translateX(20px)}}@keyframes sdL{from{opacity:0;transform:translateX(-20px)}}@keyframes sdD{from{opacity:0;transform:translateY(-4px)}}@keyframes sdU{from{opacity:0;transform:translateY(20px)}}
 @media(prefers-reduced-motion:no-preference){body.pc.float #side{animation:sdR .12s cubic-bezier(.2,.7,.2,1)}body.pc.float.lft #side{animation-name:sdL}body.pc .drop.open{animation:sdD .12s cubic-bezier(.2,.7,.2,1)}}
-@media(prefers-reduced-motion:no-preference) and (max-width:800px){body.pc.float #side,body.pc.float.lft #side{animation-name:sdU}}
+@media(prefers-reduced-motion:no-preference){body.pc.low.float #side,body.pc.low.float.lft #side{animation-name:sdU}}
+html.now6 :is(#side,#d,#d *,#side *){animation:none!important;transition:none!important}html.held6 #side{animation:none!important}   
 
 html:not(.pr) body.pc #cards :is(.dc,.c,.pk,.tw).dim{opacity:.28}
 @media(prefers-color-scheme:dark){html:not(.pr,[data-theme=light]) body.pc #cards :is(.dc,.c,.pk,.tw).dim{opacity:.46}html:not(.pr,[data-theme=light]) body.pc #svg.sel :is(.lk,.nb):not(.on){opacity:.34}}
@@ -482,10 +483,15 @@ html:not(.pr) body.pc #cards .dc .nm b{letter-spacing:-.035em}
 @media(max-width:339px){body.mo .brand{font-size:13px}body.mo .brand span{font-size:10px}}   
 
 
-@media(min-width:701px) and (max-width:800px){body.pc.float #side,body.pc.float.lft #side{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:min(46vh,400px);border:0;border-top:2px solid var(--ink);box-shadow:0 -16px 32px -16px rgba(20,50,48,.35)}body.pc.float{padding-bottom:min(46vh,400px)}}
+@media(min-width:701px){body.pc.low.float #side,body.pc.low.float.lft #side{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:min(46vh,400px);border:0;border-top:2px solid var(--ink);box-shadow:0 -16px 32px -16px rgba(20,50,48,.35)}body.pc.low.float{padding-bottom:min(46vh,400px)}
+ body.pc.low.float .sb1:has(>.sp9){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s7);align-items:start}body.pc.low.float .sb1>.sp9>:first-child{margin-top:0}body.pc.low.float .sb1>.sp9>.info>div{grid-template-columns:7em minmax(0,1fr)}}
+body.mo{min-width:320px}
+html:not(.pr) body.pc #stage{overflow-x:clip}   
+@media(min-width:701px) and (max-width:760px){html:not(.pr) body.pc #tabs>button{white-space:nowrap;flex:none}html:not(.pr) body.pc #tabs .yrl span{display:none}html:not(.pr) body.pc #tabs>#mh h1{font-size:22px}html:not(.pr) body.pc #tabs>#mh{gap:8px}}
 
 
 html:not(.pr) body.pc:not([data-page=home],[data-v=rules],[data-v=about]){--nav:103px}
+@media(min-width:701px){html:not(.pr) body.mo #tabs .seg{visibility:hidden}}
 html:not(.pr) body.pc #tabs{position:sticky;top:56px;z-index:29;background:var(--hffffff,var(--hffffff))}
 html:not(.pr) body.pc #tabs .tmj{display:none;margin-left:auto;align-self:center;font-weight:600;color:var(--major);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html:not(.pr) body.pc #tabs.stuck .tmj{display:block}
