@@ -681,6 +681,10 @@ html:not(.pr) body.pc #pane .abs>section>.fold{max-width:var(--lw)}html:not(.pr)
 html:not(.pr) body.pc #pane .abs .cols p{margin-bottom:1.5em}html:not(.pr) body.pc #pane .abs .cols>:last-child{margin-bottom:0}html:not(.pr) body.pc #pane .abs .cols+.ls{margin-top:var(--s4)}
 html:not(.pr) body.mo #pane .abs p:not(.mute,.ls){font-size:16px;line-height:1.75;letter-spacing:-.01em;word-spacing:.05em}html:not(.pr) body.mo #pane .abs .cols p{margin-bottom:20px}html:not(.pr) body.mo #pane .abs .cols>:last-child{margin-bottom:var(--s3)}
 
+body.pc #menu .mi:has(.drop)>a[data-on]{border-bottom-color:transparent;background:linear-gradient(var(--major),var(--major)) left bottom/calc(100% - 17px) 3px no-repeat border-box}
+
+@media screen{html:not(.pt,.pr){scrollbar-gutter:stable}@supports not (scrollbar-gutter:stable){html:not(.pt,.pr){overflow-y:scroll}}}
+
 html:not(.pr):has(body.pc){--nf:14.5px}
 html:not(.pr) body.pc #tabs{align-items:center;min-height:48px;gap:20px}
 html:not(.pr) body.pc #tabs>#mh{padding:0!important;gap:12px;margin-right:12px;flex:none}
