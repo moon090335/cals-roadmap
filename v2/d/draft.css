@@ -675,6 +675,12 @@ body.mo #pane .lk9 .ay9{width:100%}body.mo #pane .lk9 .ay9 button{flex:1 1 auto;
  html:not(.pr) body.pc #pane .ly9 .pk9>summary{min-height:32px}html:not(.pr) body.pc #pane .ly9 .pk9 ul{margin-bottom:var(--s3)}
 }
 
+html:not(.pr) body.pc #pane .abs{--big:clamp(17px,.42vw + 11.95px,20px);--fsb:var(--big);--lw:min(calc(var(--big)*45),max(calc(var(--big)*42.2),76%))}
+html:not(.pr) body.pc #pane .abs :is(.cols p,p:not(.mute,.ls)){font-size:var(--big);line-height:1.85;max-width:var(--lw);word-spacing:.06em}
+html:not(.pr) body.pc #pane .abs>section>.fold{max-width:var(--lw)}html:not(.pr) body.pc #pane .abs>section>.fold .tb1{max-width:none}html:not(.pr) body.pc #pane .abs .tb1 td{word-spacing:.06em}
+html:not(.pr) body.pc #pane .abs .cols p{margin-bottom:1.5em}html:not(.pr) body.pc #pane .abs .cols>:last-child{margin-bottom:0}html:not(.pr) body.pc #pane .abs .cols+.ls{margin-top:var(--s4)}
+html:not(.pr) body.mo #pane .abs p:not(.mute,.ls){font-size:16px;line-height:1.75;letter-spacing:-.01em;word-spacing:.05em}html:not(.pr) body.mo #pane .abs .cols p{margin-bottom:20px}html:not(.pr) body.mo #pane .abs .cols>:last-child{margin-bottom:var(--s3)}
+
 html:not(.pr):has(body.pc){--nf:14.5px}
 html:not(.pr) body.pc #tabs{align-items:center;min-height:48px;gap:20px}
 html:not(.pr) body.pc #tabs>#mh{padding:0!important;gap:12px;margin-right:12px;flex:none}
