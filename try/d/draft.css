@@ -685,6 +685,19 @@ body.pc #menu .mi:has(.drop)>a[data-on]{border-bottom-color:transparent;backgrou
 
 @media screen{html:not(.pt,.pr){scrollbar-gutter:stable}@supports not (scrollbar-gutter:stable){html:not(.pt,.pr){overflow-y:scroll}}}
 
+@container col (min-width:820px){
+ html:not(.pr) body.pc #pane .ru>h2+details.fold[open]>summary,html:not(.pr) body.pc #pane .ru>h2+details.fold~details.fold[open]>summary{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:2px var(--s2);align-items:start}
+ html:not(.pr) body.pc #pane .ru details.fold[open]>summary>.nw1{grid-column:1;grid-row:2;margin:0;justify-self:start}
+ html:not(.pr) body.pc #pane .ru>h2+details.fold[open]>summary::after,html:not(.pr) body.pc #pane .ru>h2+details.fold~details.fold[open]>summary::after{grid-column:2;grid-row:1;justify-self:end}
+}
+
+@media(min-width:1180px){html:not(.pr) body.pc #pane .ru.ru:has(>h5+table+h5+table)>p{max-width:none}}
+@media(min-width:1430px){
+ html:not(.pr) body.pc #pane .ru.ru:has(>h5+table+h5+table){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:56px}
+ html:not(.pr) body.pc #pane .ru.ru:has(>h5+table+h5+table)>details{grid-column:2;grid-row:6;max-width:none;margin-top:var(--s3)}
+ html:not(.pr) body.pc #pane .ru.ru:has(>h5+table+h5+table)>:is(.src,.law9){max-width:none}
+}
+
 html:not(.pr):has(body.pc){--nf:14.5px}
 html:not(.pr) body.pc #tabs{align-items:center;min-height:48px;gap:20px}
 html:not(.pr) body.pc #tabs>#mh{padding:0!important;gap:12px;margin-right:12px;flex:none}

@@ -669,6 +669,19 @@ body.pc #menu .mi:has(.drop)>a[data-on]{border-bottom-color:transparent;backgrou
 
 @media screen{html:not(.pt,.pr){scrollbar-gutter:stable}@supports not (scrollbar-gutter:stable){html:not(.pt,.pr){overflow-y:scroll}}}
 
+@container col (min-width:820px){
+ html:not(.pr) body.pc #pane .ru>h2+details.fold[open]>summary,html:not(.pr) body.pc #pane .ru>h2+details.fold~details.fold[open]>summary{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:2px var(--s2);align-items:start}
+ html:not(.pr) body.pc #pane .ru details.fold[open]>summary>.nw1{grid-column:1;grid-row:2;margin:0;justify-self:start}
+ html:not(.pr) body.pc #pane .ru>h2+details.fold[open]>summary::after,html:not(.pr) body.pc #pane .ru>h2+details.fold~details.fold[open]>summary::after{grid-column:2;grid-row:1;justify-self:end}
+}
+
+@media(min-width:1180px){html:not(.pr) body.pc #pane .ru.ru:has(>h5+table+h5+table)>p{max-width:none}}
+@media(min-width:1430px){
+ html:not(.pr) body.pc #pane .ru.ru:has(>h5+table+h5+table){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:56px}
+ html:not(.pr) body.pc #pane .ru.ru:has(>h5+table+h5+table)>details{grid-column:2;grid-row:6;max-width:none;margin-top:var(--s3)}
+ html:not(.pr) body.pc #pane .ru.ru:has(>h5+table+h5+table)>:is(.src,.law9){max-width:none}
+}
+
 .pth,#ptf{display:none}
 .ptm{position:relative;margin-left:auto;align-self:center}#tabs .ptm>button{min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rad);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}#tabs .ptm>button:is(:hover,[aria-expanded=true]){background:var(--wash)}
 .ptm>div{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:230px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--hffffff,var(--hffffff));box-shadow:0 8px 24px rgba(0,0,0,.14)}#tabs .ptm>div>button{display:block;width:100%;min-height:0;padding:9px 12px;border:0;border-radius:6px;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}#tabs .ptm>div>button:is(:hover,:focus-visible){background:var(--wash)}
