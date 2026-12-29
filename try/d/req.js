@@ -33,7 +33,7 @@ window.PART_REQ = U => {
     : Q.length > 1 ? '입학하거나 전공에 진입한 해에 따라 기준이 다릅니다. 아래에서 내게 맞는 것을 고르세요.'
     : co().label ? `${co().label} 기준입니다. 그 전 학번은 학과 사무실에서 확인하세요.`
     : '이 전공은 학번에 따라 나눈 안내가 없습니다. 지금 신입생 기준이라 입학한 해에 따라 다를 수 있으니 학과 사무실에서 확인하세요.';
-  const head = (Q, jump) => `<p class="ask">학칙, 교과과정 해설, 농생대 규정을 정리한 안내입니다. ${law}</p>${Q.length ? `<p class="ask who">${esc(who(Q))}${jump ? ' <button class="jd" data-jd>학번에 따라 달라지는 점 보기</button>' : ''}</p>` : ''}${ASOF ? `<p class="mute">${esc(asof())}.</p>` : ''}`;
+  const head = (Q, jump) => `<p class="ask">졸업요건의 ${law}</p>${Q.length ? `<p class="ask who">${esc(who(Q))}${jump ? ' <button class="jd" data-jd>학번에 따라 달라지는 점 보기</button>' : ''}</p>` : ''}${ASOF ? `<p class="mute">${esc(asof())}.</p>` : ''}`;
   let RQ = null; window.SETRQ = n => { RQ = n; };
   const sw = (id, sides, at, legend, one, texts) => {
     const i = one ? 0 : at, v = sides[i][1], keys = [...new Set(sides.flatMap(x => Object.keys(x[1].seg)))];
@@ -78,7 +78,7 @@ window.PART_REQ = U => {
       <section class="rq rr"><h3>학사과정 졸업 이수학점 기준</h3><p class="big"><b>${q.total}</b>학점 이상</p>
       ${main2}<p class="mute etn">일반선택 등: 전공·교양·일반선택 구분 없이 채우는 학점입니다.</p>${trkP}
       ${gap ? `<p class="ask">${esc(gap)}</p>` : ''}${ul(n1)}
-      ${libs().map(([t, b]) => more(`교양 ${b.total}학점 나눠 보기 (${t})`, libTable(b) + '<p><a href="#rules-liberal">교양 이수기준 전체 보기</a></p>')).join('')}${ul([K.liberal.note])}</section>
+      ${libs().map(([t, b]) => more(`교양 ${b.total}학점 나눠 보기 (${t})`, libTable(b) + `<p class="mute">${esc(K.liberal.note)}</p>` + '<p><a href="#rules-liberal">교양 이수기준 전체 보기</a></p>')).join('')}${libs().length ? '' : ul([K.liberal.note])}</section>
       <section class="rq rr"><h3>학사과정 <span class="nw">복수·부전공</span> 이수학점 기준</h3><p class="mute">다른 전공 학생이 이 전공을 이수할 때</p>${low}${ul(both)}
       <h4>중복 인정</h4>${ul(dup)}<p><a href="#rules-multi">복수·부전공 규정 전체 보기</a></p></section>
       <section class="rq rr"><h3>등록횟수</h3><p>${esc(q.terms.replace(/^등록횟수가? 8회 이상 16회 이하(인 자\.?)? \(단, 수업연한 단축 ?자는 6회 이상( 등록자)?\)/, '8회 이상 16회 이하 등록 (수업연한을 단축한 학생은 6회 이상)').replace(/\) (?=6학기)/, '). '))}</p></section>

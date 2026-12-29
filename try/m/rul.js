@@ -16,18 +16,18 @@ window.PART_RUL = U => {
   const ways = K.rules.multi, way = r => `<section><h3>${esc(r.n)}<small>${esc(r.cr.replace(/^(\d+) /, '$1학점 '))}</small></h3><dl>${[['내용', r.what], ['중복 인정', r.dup], ['신청 자격', r.who]].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></section>`;
   G.forEach(g => g[1].forEach(x => { if (x[0] === 'multi') { const old = x[2]; x[2] = () => { const h = old(), i = h.indexOf('<table class="st">'), j = h.indexOf('</table>', i) + 8; return h.slice(0, i) + `<div class="ways">${ways.rows.map(way).join('')}</div>` + h.slice(j) + more('단일전공(심화)으로 이수할 때', R.multi.single.map(t => `<p>${esc(t)}</p>`).join('') + '<p>농생대 각 전공의 단일전공 학점은 전공마다 졸업요건에 있습니다.</p>') + more('학생설계전공의 교과과정', R.multi.design.map(t => `<p class="${/^\d\./.test(t) ? 'ho' : ''}">${esc(t)}</p>`).join('')) + R.multi.kinds.map(([k, l]) => more(`${k} ${l.length}개`, tab(['전공', '주관'], l))).join('') + more('졸업증서와 재학연한', R.multi.notes.map(t => `<p>${esc(t)}</p>`).join('')) + from(['snu']); }; } }));
   K.rules.areas.lead = K.rules.areas.lead.replace('은 아래 ', '은 ');   // 이 화면에서는 아래가 아니라 목록에 있다
-  G.forEach(g => g[1].forEach(x => { const h = x[2]; x[2] = () => `<p class="mute">학생회가 정리한 안내입니다. ${law}</p>` + h().replace('전공별 이수학점은 위의 표에 있습니다.', D ? '전공별 이수학점은 각 전공의 졸업요건에 있습니다. <a href="#req">이 전공의 졸업요건 보기</a>' : '전공별 이수학점은 각 전공의 졸업요건에 있습니다.'); }));
+  G.forEach(g => g[1].forEach(x => { const h = x[2]; x[2] = () => h().replace('전공별 이수학점은 위의 표에 있습니다.', D ? '전공별 이수학점은 각 전공의 졸업요건에 있습니다. <a href="#req">이 전공의 졸업요건 보기</a>' : '전공별 이수학점은 각 전공의 졸업요건에 있습니다.'); }));
   const ruleOf = k => { for (const [g, l] of G) for (const x of l) if (x[0] === k) return { g, t: x[1], h: x[2] }; };
 
   const A = K.about, p = l => l.map(t => `<p>${esc(t)}</p>`).join('');
+  const hi = A.greeting[0].match(/^(.*?!)\s*(.*)$/) || [0, '', A.greeting[0]];
   const about = [
-    ['인사말', `<div class="cols">${p(A.greeting)}</div>`],
-    ['유의사항', `<div class="cols">${ul(K.majorNotes)}</div>`],
+    ['인사말', `${hi[1] ? `<strong class="hi0">${esc(hi[1]).replace(', ', ',<br>')}</strong>` : ''}<div class="cols">${p([hi[2], ...A.greeting.slice(1)])}</div>`],
+    ...(K.majorNotes.length ? [['유의사항', `<div class="cols">${ul(K.majorNotes)}</div>`]] : []),   // 인사말과 같은 문장뿐이라 뺌 (2026-12-29 사용자). 자료에 다시 적으면 나온다
     ['서울대학교 농업생명과학대학', `<div class="ph">${A.photos.map(x => `<img src="${esc(x[0])}" alt="${esc(x[1])}" width="1080" height="720" loading="lazy" decoding="async">`).join('')}</div><p class="mute">${esc(A.place)} (${esc(A.photoBy)})</p><div class="tw cols">${p(A.college)}</div><p class="ls">${K.home.links.map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}</p>`],
     ['개정 내용', `<p><b>${esc(A.history[0][0])} 개정판</b><br>${esc(A.history[0][1])}</p>${more(`지난 개정판 ${A.history.length - 1}개`, `<table class="tb1"><tbody>${A.history.slice(1).map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`)}`],
     ['감사의 말', p([].concat(A.thanks))],
-    ['문의', `<p>${esc(A.contactLead)}</p><p><a class="ml" href="mailto:${esc(K.contact)}">${esc(K.contact)}</a></p>`],
-    ['만든 사람들', '<p class="hold">이름을 싣기로 한 분들의 동의를 받은 뒤 채울 자리입니다.</p>']];
+    ['문의', `<p>${esc(A.contactLead)}</p><p><a class="ml" href="mailto:${esc(K.contact)}">${esc(K.contact)}</a></p>`]];   // 「만든 사람들」 칸은 뺌: 이름을 싣지 않기로 함 (2026-12-29 사용자). 단체 이름은 전체 인쇄 끝에만
 
   return { G, ruleOf, about };
 };

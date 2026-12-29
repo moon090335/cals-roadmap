@@ -39,7 +39,7 @@ window.CONTENT = (CM, api) => {
       ['tz', has(x => /^교직이수자 수강 시/.test(x.band || '')), '<i class="bx tz"></i>', '교직이수자는 교직, 그 밖에는 전필·전선으로 인정'], ['new', has(x => x.new), box('new'), '신규과목'],
       ['pre', L.some(x => x.t !== 'year' && x.t !== 'thesis'), ln(0, 1), '권장 선 이수 교과목'], ['year', L.some(x => x.t === 'year'), '<svg width="20" height="8" viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4H20" stroke="var(--h8b9795)" stroke-width="4"/></svg>', '통년 교과목'], ['th', L.some(x => x.t === 'thesis'), ln(1, 1, 1), '졸업논문 교과목'],
       ['en', has(x => x.en), '<b class="e">ⓔ</b>', '영어강의 교과목'], ...['A', 'B'].map(t => ['t' + t, has(x => x.trackReq === t), window.PCP ? `<b class="tg ${t.toLowerCase()}">${t} 필수</b>` : box('t' + t.toLowerCase()), `트랙 ${t} 필수인 전공선택`]),
-      ['off', has(x => x.closed), box('off'), window.PCP ? '이번 학기에 열리지 않는 과목' : '미개설'], ['old', !!D && !!window.PCP && api.C().some(x => (x.tags || []).includes('2년 미개설')), '<b class="tg o2">2년 미개설</b>', '최근 2년 동안 열리지 않은 과목'],
+      ['off', has(x => x.closed), window.PCP ? '<b class="tg of">미개설</b>' : box('off'), window.PCP ? '이번 학기에 열리지 않는 과목' : '미개설'], ['old', !!D && !!window.PCP && api.C().some(x => (x.tags || []).includes('2년 미개설')), '<b class="tg o2">2년 미개설</b>', '최근 2년 동안 열리지 않은 과목'],
       ['num', D, '<svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><circle cx="10" cy="7" r="6.2" fill="currentColor"/><text x="10" y="10.2" text-anchor="middle" font-size="9" font-weight="700" fill="var(--hffffff,var(--hffffff))">1</text></svg>', window.PCP ? '같은 번호끼리 이어지는 화살표' : '번호끼리 이어짐'], ['core', has(x => x.core), '<b class="s">★</b>', '전공을 대표하는 중심 교과목'], ['rec', has(x => x.rec), box('rec'), '권장이수학기 수강을 특히 권하는 전공필수'], ['many', has(x => x.many), box('many'), '전공필수처럼 다수가 수강하는 전공선택']];
     const g = k => /^(gen|req|sel|te|tz|new|rec|many)$/.test(k) ? 'lb' : /^(pre|year|th|num)$/.test(k) ? 'll' : 'ls';
     const N = [...((api && api.R().notice) || []), ...(D && D.id === 'smsys' ? ['새로 생긴 학과라 3·4학년 과목은 아직 안내할 자료가 없습니다. 학과 사무실에서 확인하세요.'] : [])];
@@ -56,7 +56,7 @@ window.CONTENT = (CM, api) => {
   const U = { CM, api, K, LAW, live, esc, by, D, st, co, SEM, KIND, full, nb, ul, more, law, chip, rows };
   const { req } = PART_REQ(U), { course, semester, crs } = PART_CRS(U), { G, ruleOf, about } = PART_RUL(U);
   G.forEach(g => g[1].forEach(x => { const h = x[2]; x[2] = () => TIE(h()); }));
-  return { esc, legend, course: (...a) => TIE(course(...a)), semester, req: () => TIE(req()), crs: (...a) => TIE(crs(...a)), G, ruleOf, about: about.map(([n, h]) => [n, TIE(h)]), majors, options, by, SEM };
+  return { esc, legend, course: (...a) => TIE(course(...a)), semester, req: () => TIE(req()), crs: (...a) => TIE(crs(...a)), G, ruleOf, law, about: about.map(([n, h]) => [n, TIE(h)]), majors, options, by, SEM };
 };
 document.addEventListener('click', e => {
   const c9 = e.target.closest('[data-ci]'), y9 = c9 && document.getElementById('yr');   // 적용할 규정 단추: 학번 칸을 바꾸는 것과 같다. 보던 높이와 초점은 그대로

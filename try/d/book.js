@@ -47,7 +47,7 @@ window.BKIT = (box, M) => {
 };
 window.PROSE = (box, name, ed) => {
   box.classList.add('pz'); const K = BKIT(box, { name, ed }), { esc, el, clean, flow } = K, first = [];
-  const text = e => { const c = e.cloneNode(true); c.querySelectorAll('wbr').forEach(x => x.remove()); c.querySelectorAll('br').forEach(x => x.replaceWith(' ')); c.querySelectorAll('a.go').forEach(a => a.append(' (' + a.href + ')')); c.querySelectorAll('small,em').forEach(x => x.prepend(' ')); return c.textContent.replace(/\s+/g, ' ').replace(/ ?만든 사람들의 이름은 「전체 인쇄」에서 볼 수 있습니다\./, '').trim(); };
+  const text = e => { const c = e.cloneNode(true); c.querySelectorAll('wbr').forEach(x => x.remove()); c.querySelectorAll('br').forEach(x => x.replaceWith(' ')); c.querySelectorAll('a.go').forEach(a => a.append(' (' + a.href + ')')); c.querySelectorAll('small,em').forEach(x => x.prepend(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); };
   const pour = (T, h, o) => {
     let T0 = T, h0 = ''; if (T[0] === '=') { const g = el('div', 'pb gt', `<h3>${esc(T.slice(1))}</h3>`); g.dataset.t = T.slice(1); o.push({ e: g }); T0 = ''; }
     const add = it => { if (T0) { it.T = esc(T0); T0 = ''; } else if (!h0) it.s = 1; if (h0) { if (it.rows) it.h4 = esc(h0); else it.h = esc(h0); h0 = ''; } else if (it.p != null) it.on = 1; o.push(it); };
@@ -79,7 +79,7 @@ window.BOOK = (box, A, O = {}) => FAST(() => {
     if (g) {
       const V = val(g), tot = g.querySelector('.big b')?.textContent || '', name = k => (g.querySelector(`.bk1 [data-li=${k}]`)?.textContent || '').replace(/[\d\s]+$/, '').trim(), one = name('sel') === '전공', has = k => V.some(v => v[1].leg[k] != null), K = ['gen', ...(has('req') ? ['req'] : []), ...(has('sel') && !one ? ['sel'] : [])];
       const NM = { gen: '교양', req: '전공필수', sel: '전공선택' }, rows = V.map(([n, v]) => [n, tot, ...K.map(k => v.leg[k] ?? '–'), v.n, v.leg.etc ?? '–']), same = rows.length > 1 && rows[0].slice(1).join() === rows[1].slice(1).join();
-      const pre = [], post = []; let after = 0; for (const e of g.children) { if (e.matches('details')) { const t = e.querySelector('summary').textContent.trim().replace(/ ?나눠 보기/, ''); lib.set(t, e.querySelector('table')); after = 1; continue; } if (e.matches('p:not(.big)')) pre.push(clean(e)); if (e.matches('ul')) (after ? post : pre).push(...[...e.children].map(clean)); }
+      const pre = [], post = []; let after = 0; for (const e of g.children) { if (e.matches('details')) { const t = e.querySelector('summary').textContent.trim().replace(/ ?나눠 보기/, ''); lib.set(t, e.querySelector('table')); after = 1; const n = e.querySelector('p.mute'), x = n && clean(n); if (x && !post.includes(x)) post.push(x); /* 접는 칸 안의 연습 과목 설명은 한 번만 */ continue; } if (e.matches('p:not(.big)')) pre.push(clean(e)); if (e.matches('ul')) (after ? post : pre).push(...[...e.children].map(clean)); }
       if (O.lib === false) { gen = post.filter(x => plain(x) !== plain(NOTE)); pre.push(...gen, REF); gen = null; lib.clear(); } else gen = post; const T1 = V.length ? table(['', '졸업', ...K.map(k => sq(k) + NM[k]), '전공 계', '일반선택 등'], same ? [['단일전공<br>다른 전공 병행', ...rows[0].slice(1)]] : rows, 'num k1', [118]) : null;
       out.push(block('졸업 이수학점 기준', T1, notes(pre))); }
     if (m) {
@@ -122,7 +122,7 @@ window.BOOK = (box, A, O = {}) => FAST(() => {
       const b = x || !bare ? slide('타 전공 인정교과목') : null;
       if (x) {
         const H = [...x.tHead.rows[0].cells].map(clean), big = H.length === 5, rows = []; let dep = ''; for (const r of X.flatMap(x => [...x.tBodies]).flatMap(t => [...t.rows])) { const c = [...r.cells]; if (big && c[0].tagName === 'TH') dep = clean(c.shift()); rows.push([dep, ...c.map(clean), r.className.replace(/ ?rcg/, '')]); }
-        const mk = L => { let d0 = null; const t = table(H, L.map(r => { const o = [...(big ? [r[0] === d0 ? '' : r[0]] : []), ...r.slice(1, 5)]; d0 = r[0]; return o; }), 'rec' + (big ? ' dep' : ''), big ? [118, 116, 0, 48, 78] : [122, 0, 56, 80]); [...t.tBodies[0].rows].forEach((r, i) => { r.className = L[i][5] + (big && i && L[i][0] !== L[i - 1][0] ? ' nw' : ''); }); return t; };
+        const mk = L => { let d0 = null; const t = table(H, L.map(r => { const o = [...(big ? [r[0] === d0 ? '' : r[0]] : []), ...r.slice(1, 5)]; d0 = r[0]; return o; }), 'rec' + (big ? ' dep' : ''), big ? [118, 116, 0, 48, 78] : [122, 0, 56, 80]); [...t.tBodies[0].rows].forEach((r, i) => { r.className = L[i][5] + (big && i && L[i][0] !== L[i - 1][0] ? ' nw' : ''); if (/temp|block/.test(L[i][5])) r.lastElementChild.innerHTML = r.lastElementChild.innerHTML.replace(/, ?/, ',<br>'); /* 「개설, 계속 제한」은 칸이 좁아 두 줄로 */ }); return t; };
         const cutAt = rows.length > 7 ? Math.ceil(rows.length / 2) : rows.length, z = two(b, [mk(rows.slice(0, cutAt))], cutAt < rows.length ? [mk(rows.slice(cutAt))] : []), n = notes(N); if (cutAt === rows.length) b.querySelector('.g2').classList.add('solo');
         for (const c of ['', 'd1', 'd2']) { b.classList.remove('d1', 'd2'); if (c) b.classList.add(c); n?.remove(); if (n) { n.classList.add('wide'); b.append(n); } if (hg(b.querySelector('.g2')) + (n ? hg(n) + 20 : 0) <= b.H) break; }
         if (n && hg(b.querySelector('.g2')) + hg(n) + 20 > b.H) { n.remove(); n.classList.remove('wide'); flow('타 전공 인정교과목', 2, [...n.children].map(li => ({ e: (u => { u.append(li); return u; })(el('ul', 'nt')) }))); } }
