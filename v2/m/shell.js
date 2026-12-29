@@ -117,7 +117,9 @@
       : r ? `<div class="page rules one"><h1${lv}><a class="hb" href="#rules"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>공통이수규정</a></h1>${body}</div>` : `<div class="page rules"><h1${lv}>공통이수규정</h1>${index}</div>`;
     if (two) $('pane').querySelectorAll('.ru .fold').forEach(d => { d.open = true; });   // 컴퓨터는 자리가 넉넉하니 학칙 조문을 펼쳐 둔다
     if (k === 'areas' && pane.querySelector('.ru')) areas9(pane.querySelector('.ru'));
+    if (k === 'liberal' && pane.querySelector('.ru')) lib9(pane.querySelector('.ru'));
     if (two && PAIR.includes(k)) split2(pane.querySelector('.r2 .ru'));
+    if (r) pane.querySelector('.ru').insertAdjacentHTML('beforeend', `<p class="mute law9">학생회가 정리한 안내입니다. ${C.law}</p>`);   // 제목 바로 밑에 있던 안내. 20개 화면에 되풀이되어 글 끝, 출처 다음으로 내림. 졸업요건에는 위에 한 줄만 둔다 (2026-12-29 사용자)
     if (two && k) document.querySelectorAll('.idx a').forEach(a => { if (a.hash !== '#rules-' + k) return; a.setAttribute('aria-current', 'true'); const d = a.closest('details'); if (d) d.open = true; });
     if (f && !f.isConnected) say(r ? pane.querySelector('.ru h2') : [...pane.querySelectorAll('.idx a')].find(a => a.hash === k0));   // 자판으로 골라도 처음으로 돌아가지 않게
     kk = k || '';
@@ -131,18 +133,27 @@
     const lead = H[0].previousElementSibling, T = mk('div', 'ay9'); T.setAttribute('role', 'group'); T.setAttribute('aria-label', '학번'); H[0].before(T);
     const S = G.map(g => { const s = mk('section', 'ys9'); g.h.classList.add('vh1'); s.append(g.h, g.l);
       [...g.d.children].filter(e => e.matches('dt')).forEach((t, i) => { const dd = t.nextElementSibling, old = dd.querySelector('details'), sub = old.querySelector('dl'); old.remove();
-        const D = mk('details', 'ar9', mk('summary', '', mk('b', '', t.textContent), mk('span', 'ch9', ...[...sub.querySelectorAll('dt')].map(x => mk('i', '', x.textContent)))), mk('div', 'bd9', mk('p', '', ...dd.childNodes), sub)); D.open = !i; s.append(D); });
+        const D = mk('details', 'ar9', mk('summary', '', mk('b', '', t.textContent), mk('span', 'ch9', ...[...sub.querySelectorAll('dt')].map(x => mk('i', '', x.textContent)))), mk('div', 'bd9', mk('p', '', ...dd.childNodes), sub)); s.append(D); });   // 처음에는 모두 접혀 있다 (2026-12-29 사용자)
       g.d.remove(); return s; });
     T.after(...S); if (lead?.matches('p:not(.mute)')) { lead.classList.add('mute'); S.at(-1).after(lead); }
     const pick = k => { ay = k; S.forEach((s, i) => s.hidden = !G[i].h.textContent.includes(k)); [...T.children].forEach((b, i) => b.setAttribute('aria-pressed', !S[i].hidden)); };
     G.forEach(g => { const b = mk('button', '', g.h.textContent); b.type = 'button'; b.onclick = () => pick(/이전/.test(g.h.textContent) ? '이전' : '이후'); T.append(b); }); pick(ay);
+  };
+  let ly = '이후', lk = 0;
+  const lib9 = R => {
+    const mk = (t, c, ...x) => { const e = document.createElement(t); if (c) e.className = c; e.append(...x); return e; }, H = [...R.querySelectorAll(':scope>h5')], T = [], lead = H[0]?.previousElementSibling; if (!H.length) return;
+    H.forEach((h, i) => { const who = h.nextElementSibling; for (let d = who.nextElementSibling; d?.matches('details'); d = who.nextElementSibling) { const t = d.querySelector('summary').textContent, yr = /이전/.test(t) ? '이전' : '이후', s = mk('section', 'ys9 ly9', mk('h5', 'vh1', `${h.textContent}, ${t}`), mk('p', 'lh9', mk('b', '', t.split(', ')[1]), ' ', mk('span', '', ...[...who.childNodes].map(n => n.cloneNode(true)))), ...[...d.children].slice(1)); s.querySelectorAll('.pk9').forEach(e => e.open = PC); T.push({ i, yr, s }); d.remove(); } h.nextElementSibling.remove(); });
+    const row = (label, L, on) => { const g = mk('div', 'ay9', ...L.map(([t, v]) => { const b = mk('button', '', t); b.type = 'button'; b.dataset.v = v; b.onclick = () => { on(v); show(); }; return b; })); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label); return g; };
+    const Y = row('학번', [['2024학번 이전', '이전'], ['2025학번 이후', '이후']], v => { ly = v; }), K9 = row('계열', H.map((h, i) => [h.textContent.replace(/^.*\((.*)\)$/, '$1'), i]), v => { lk = +v; if (!T.some(x => x.i === lk && x.yr === ly)) ly = '이후'; });
+    const show = () => { T.forEach(x => x.s.hidden = !(x.i === lk && x.yr === ly)); [...Y.children].forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === ly); b.disabled = !T.some(x => x.i === lk && x.yr === b.dataset.v); }); [...K9.children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === lk)); };
+    H[0].before(mk('div', 'lk9', Y, K9), ...T.map(x => x.s)); H.forEach(h => h.remove()); lead?.matches('p:not(.mute)') && lead.remove(); show();
   };
   const crsV = el => {
     const find = `<input class="q1" type="search" placeholder="과목명 또는 과목번호로 검색" aria-label="과목 검색" value="${C.esc(qC)}">`, fill = () => { const c = el.querySelector('.cr1'), s = el.querySelector('.cs1'); c.innerHTML = C.crs(qC); if (s) { s.querySelector('.jp')?.remove(); const j = c.querySelector('.jp'); if (j) s.append(j); } };
     el.innerHTML = PC ? `<div class="cs1">${find}</div><div class="cr1"></div>` : `${find}<div class="cr1"></div>`; fill();
     el.querySelector('.q1').oninput = e => { qC = e.target.value; fill(); };
   };
-  const PAIR = ['liberal'];   // 견주어 보는 화면만 두 칸. 줄글은 한 단 (sizes.css 11번)
+  const PAIR = [];   // 견주어 보는 화면만 두 칸. 줄글은 한 단 (sizes.css 11번)
   const split2 = R => {
     const K = [...R.children], at = K.findIndex(e => e.matches('h2')) + (K[K.findIndex(e => e.matches('h2')) + 1]?.matches('.mute') ? 2 : 1), end = (e => { while (e > at && K[e - 1].matches('.src,.mute')) e--; return e; })(K.length) /* 출처와 모두에게 해당하는 끝 글은 두 칸 아래에 */; let L = K.slice(at, end); if (L[0]?.matches('p') && (/^Q\. /.test(L[0].textContent) || L[1]?.matches('h3,h4,h5'))) L.shift(); /* 물음과 첫 안내 한 줄은 두 칸 위에 둔다: 두 칸이 같은 높이에서 시작하게 */ if (!L.length) return;
     const hs = l => l.map(e => e.offsetHeight + 12), best = l => { const h = hs(l), sum = h.reduce((a, b) => a + b, 0); let k = 0, d = 1e9, a = 0; for (let i = 1; i < l.length; i++) { a += h[i - 1]; if (/^H\d$/.test(l[i - 1].tagName)) continue; const x = Math.abs(sum - 2 * a) - (l[i].matches('h5') ? sum * .12 : 0); if (x < d) { d = x; k = i; } } return [k, k ? Math.abs(sum - 2 * hs(l.slice(0, k)).reduce((a, b) => a + b, 0)) / sum : 1]; };
@@ -169,10 +180,12 @@
     if (PC) sideV();
   };
 
+  const LOW6 = () => { const m = $('s-map'), w = m && m.clientWidth || document.documentElement.clientWidth - 48, l = PC && w < 940; B.classList.toggle('low', l); return l; };
+  let stood = null;   // [과목, 왼쪽인가]: 창 크기가 바뀌는 동안에는 띄운 쪽을 지키고, 누른 과목이 가려질 때만 옮긴다
   const sideV = () => {
     const s = $('side'); if (!s.hasAttribute('aria-label')) s.setAttribute('aria-label', '과목 정보'); const sel = api.st.sel, t = api.st.term, one = sel || t; // 누른 상자의 실제 화면 위치를 재서 덜 가리는 쪽에 띄운다 (800 이하는 sizes.css가 아래에서 띄운다)
-    const box = () => (B.dataset.v === 'map' && hit && $('cards').querySelector(hit)) || (B.dataset.v === 'crs' && $('pane').querySelector('.cr1 button[data-on]')) || null;
-    let r = box()?.getBoundingClientRect(); B.classList.toggle('lft', !!r && Math.max(0, 400 - r.left) < Math.max(0, r.right - (innerWidth - 400)));
+    const box = () => (B.dataset.v === 'map' && (hit || sel) && $('cards').querySelector(hit || `[data-i="${api.C().indexOf(sel)}"]`)) || (B.dataset.v === 'crs' && $('pane').querySelector('.cr1 button[data-on]')) || null;
+    let r = box()?.getBoundingClientRect(); const low = LOW6(), cl = r ? Math.max(0, 400 - r.left) : 0, cr = r ? Math.max(0, r.right - (document.documentElement.clientWidth - 400)) : 0, keep = !low && stood && stood[0] === one && !(stood[1] ? cl : cr), lft = keep ? stood[1] : !!r && cl < cr; B.classList.toggle('lft', lft); stood = one && !low ? [one, lft] : null; if (!one) document.documentElement.classList.remove('held6');
     crsSide(one); mark(!!one);
     B.classList.toggle('wide', wide()); B.classList.toggle('float', !!one && (!wide() || B.classList.contains('full')));
     if (!wide() && !one || B.classList.contains('full') && !one) { if (!s.hidden && B.dataset.v === 'crs') back(); s.hidden = true; return; }
@@ -180,9 +193,10 @@
     if (ob && seen && seen !== 'x') mem[seen] = { top: ob.scrollTop, op: [...ob.querySelectorAll('details')].map(d => d.open) };   // 읽던 자리와 펼친 것을 기억
     s.innerHTML = (one ? `<div class="sh1"><button data-shut>${wide() && !B.classList.contains('full') ? side === 'req' ? '졸업요건으로 돌아가기' : '과목정보로 돌아가기' : '닫기'}</button></div>` : `<div class="sh1 tabs2" role="group" aria-label="옆에 볼 내용"><button data-side="req" aria-pressed="${side === 'req'}">졸업요건</button><button data-side="crs" aria-pressed="${side === 'crs'}">과목정보</button></div>`) + '<div class="sb1"></div>';
     const b = s.querySelector('.sb1'); if (one) b.innerHTML = sel ? C.course(sel) : C.semester(t); else side === 'req' ? b.innerHTML = C.req() : crsV(b);
+    const inf = one && sel && b.querySelector(':scope>.info'); if (inf && inf.nextElementSibling) { const K = [...b.children], n = K.indexOf(inf) + 1; for (const L of [K.slice(0, n), K.slice(n)]) { const w = document.createElement('div'); w.className = 'sp9'; w.append(...L); b.append(w); } }   // 표와 설명을 두 묶음으로: 아래에 뜬 창에서 나란히 놓인다
     const o = !one && mem[side]; if (o) { b.querySelectorAll('details').forEach((d, i) => { d.open = !!o.op[i]; }); b.scrollTop = o.top; } else b.scrollTop = 0;
     seen = key;
-    if (one && innerWidth <= 800 && (r = box()?.getBoundingClientRect())) { const d = r.bottom - (innerHeight - s.offsetHeight) + 16;   /* 올라오는 중이라 지금 자리로 재면 덜 올린다 */ if (d > 0) scrollBy({ top: d, behavior: 'instant' }); }   // 아래에서 뜬 칸에 누른 상자가 가리면 그만큼 올린다
+    if (one && low && (r = box()?.getBoundingClientRect())) { const d = r.bottom - (innerHeight - s.offsetHeight) + 16;   /* 올라오는 중이라 지금 자리로 재면 덜 올린다 */ if (d > 0) scrollBy({ top: d, behavior: 'instant' }); }   // 아래에서 뜬 칸에 누른 상자가 가리면 그만큼 올린다
   };
   let crsAt = null;   // [누른 줄, 창 폭, 왼쪽인가, 민 폭]. 칸 안에서 다른 과목으로 넘어갈 때는 띄운 쪽을 바꾸지 않는다
   const crsSide = one => {
@@ -191,7 +205,7 @@
     l.querySelectorAll('button[data-on]').forEach(e => e.removeAttribute('data-on'));
     if (!one) crsAt = null;
     else {
-      if (!crsAt || crsAt[0] !== opener || crsAt[1] !== innerWidth) { q.style.paddingLeft = ''; const r = row && row.getBoundingClientRect(), left = !!r && r.right > innerWidth - 400; crsAt = [opener, innerWidth, left, left && r.left < 408 && innerWidth > 800 ? 416 - r.left : 0]; }
+      if (!crsAt || crsAt[0] !== opener || crsAt[1] !== innerWidth) { q.style.paddingLeft = ''; const r = row && row.getBoundingClientRect(), left = !!r && r.right > innerWidth - 400; crsAt = [opener, innerWidth, left, left && r.left < 408 && !LOW6() ? 416 - r.left : 0]; }
       B.classList.toggle('lft', crsAt[2]); if (i >= 0 && row && row.dataset.pick === '' + i) row.setAttribute('data-on', '');   // 창의 과목이 지금 목록(검색 결과)에 없으면 아무 줄도 표시하지 않는다
     }
     if (q) q.style.paddingLeft = crsAt && crsAt[3] ? crsAt[3] + 'px' : '';
@@ -211,7 +225,7 @@
       let y = y0; if (!pin) { const r = t.getBoundingClientRect(), d = scrollY - y0, a = r.top + d, b = r.bottom + d, top = Math.max(0, ...['#top', '#tabs'].map(i => { const x = document.querySelector(i); return x && getComputedStyle(x).position === 'sticky' ? (parseFloat(getComputedStyle(x).top) || 0) + x.offsetHeight : 0; }), ...(t.closest('#cards') ? ['.yr', '.sm'].map(i => { const x = $('cards').querySelector(i), c = x && getComputedStyle(x); return c && c.position === 'sticky' ? (parseFloat(c.top) || 0) + x.offsetHeight : 0; }) : [])) + 12, end = innerHeight - 12;
         if (a < top) y = y0 + a - top; else if (b > end) y = y0 + Math.min(b - end, a - top); }
       if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' });
-      const s = PC && $('side'); if (s && !s.hidden && innerWidth > 800 && !s.contains(t) && B.dataset.v === 'map') { const r = t.getBoundingClientRect(), q = s.getBoundingClientRect(); if (r.width && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) { const L = B.classList.contains('lft'); if (L ? r.right < innerWidth - q.width : r.left > q.width) B.classList.toggle('lft'); } }
+      const s = PC && $('side'); if (s && !s.hidden && !LOW6() && !s.contains(t) && B.dataset.v === 'map') { const r = t.getBoundingClientRect(), q = s.getBoundingClientRect(); if (r.width && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) { const L = B.classList.contains('lft'); if (L ? r.right < innerWidth - q.width : r.left > q.width) B.classList.toggle('lft'); } }
     });
   }, true);
   const back = () => { const e = opener && (opener.isConnected ? opener : $('pane').querySelector(`[data-pick="${opener.dataset.pick}"]`)); opener = null; if (e) e.focus({ preventScroll: true }); };
@@ -344,21 +358,32 @@
     if (PC) { const mode = () => { const w = $('s-map').clientWidth; return w < 940 ? 0 : w < 1200 ? 1 : 2; };   /* 두 단, 좁은 한 줄(tight), 한 줄: 경계를 지나면 바로 바꾼다. 늦게 바꾸면 배치가 두 번 뛴다 (2026-12-28) */ let m0 = null, rt, w1 = 0;
       let hold = 0; addEventListener('scroll', () => { if (B.dataset.v !== 'map' || performance.now() < hold) return; ANC = null; if (scrollY < 40) return; for (const e of $('cards').querySelectorAll('.dc')) { const y = e.getBoundingClientRect().top; if (y > 150 && (!ANC || y < ANC.y)) ANC = { i: e.dataset.i, y }; } }, { passive: true });
       const back = () => { if (B.dataset.v !== 'map') return; hold = performance.now() + 400; const s = api.st.sel, e = $('cards').querySelector(s ? `[data-i="${api.C().indexOf(s)}"]` : ANC ? `[data-i="${ANC.i}"]` : 'none'), r = e && e.getBoundingClientRect(); if (!r) return;
-        const low6 = innerHeight - (innerWidth <= 800 && !$('side').hidden ? $('side').offsetHeight : 0) - 8;   // 좁은 창에서는 과목 창이 아래를 덮는다
+        const low6 = innerHeight - (LOW6() && !$('side').hidden ? $('side').offsetHeight : 0) - 8;   // 좁은 창에서는 과목 창이 아래를 덮는다
         if (s ? r.top < 150 || r.bottom > low6 : Math.abs(r.top - ANC.y) > 2) scrollTo({ top: scrollY + r.top - (s ? Math.min(innerHeight / 2, Math.max(150, low6 - r.height - 16)) : ANC.y), behavior: 'instant' }); };
       const last = () => { const w = (window.FL6 || 0) - performance.now(); if (w > 0) return void (rt = setTimeout(last, w)); if (MV.includes(B.dataset.v)) { if (w1 !== innerWidth + 'x' + innerHeight) { w1 = innerWidth + 'x' + innerHeight; fit(); api.render(); } if (B.dataset.v === 'map') { settle(); back(); } } };   // 방금 같은 폭으로 그렸으면 자리만 다시 맞춘다
-      addEventListener('resize', () => { hold = performance.now() + 1500; if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); back(); }); } else w1 = 0; m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
+      window.SEE6 = back; addEventListener('resize', () => { hold = performance.now() + 1500; if (B.dataset.v === 'map') { const m = mode(); if (m0 !== null && m !== m0) { w1 = innerWidth + 'x' + innerHeight; flip(() => { fit(); api.render(); back(); }); } else { w1 = 0; if (api.st.sel) back(); } m0 = m; } clearTimeout(rt); rt = setTimeout(last, 80); }); requestAnimationFrame(() => { m0 = mode(); }); }
     if (!PC) { let h = 0; new ResizeObserver(() => { const n = $('lgd').offsetHeight, X = window.CX6; if (!n || n === h) return; h = n; if (B.dataset.v === 'map' && X?.G7 && !X.F6.z && !X.F6.tz) { X.setF(); X.layF(); X.headF(); } else if (window.AV6) AV6.w = 1; }).observe($('lgd')); }
     qs = location.search; start();
-    if (rk) redo(a, rk); else carry(a);
+    if (rk) redo(a, rk); else { carry(a); seat(); }
     if (location.hash === '#course') { const i = a.C().findIndex(x => x.k === 'req' && a.R().links.some(l => l.a === x) && a.R().links.some(l => l.b === x)); if (i >= 0) setTimeout(() => a.pick(i), 300); }
   };
+  const spots = () => [...document.querySelectorAll('#pane :is(h2,h3,h4)')].filter(e => e.offsetWidth && !e.matches('.vh1')).map(e => [e.textContent.trim(), e.getBoundingClientRect().top + scrollY]);
+  const spot = () => { if (B.dataset.v === 'map' || scrollY < 60) return null; const H = spots(), y = scrollY + 130, i = H.findLastIndex(h => h[1] <= y); if (i < 0) return null; const e = H[i + 1]?.[1] ?? document.documentElement.scrollHeight; return [H[i][0], H.slice(0, i).filter(h => h[0] === H[i][0]).length, (y - H[i][1]) / Math.max(1, e - H[i][1])]; };
+  const spotY = ([t, n, f]) => { const H = spots(), i = H.findIndex(h => h[0] === t && !n--); if (i < 0) return null; const e = H[i + 1]?.[1] ?? document.documentElement.scrollHeight; return Math.max(0, H[i][1] + f * (e - H[i][1]) - 130); };
+  const settled = f => queueMicrotask(() => { f(); requestAnimationFrame(f); if (document.readyState !== 'complete') addEventListener('load', f, { once: true }); });   // 새로 연 화면은 맨 위로 올리는 일을 세 번(바로, 다음 그림, load) 한다. 그때마다 바로 뒤에 한다
+  const here = () => location.pathname.split('/').pop() + location.hash;
+  let seen0 = null;
+  addEventListener('resize', () => { if (W7.matches !== PC) seen0 ||= spot(); else seen0 = null; }, true);
+  addEventListener('pagehide', () => { if (seen0) try { sessionStorage.setItem('spot6', JSON.stringify({ pc: PC, u: here(), t: Date.now(), at: seen0 })); } catch {} });
+  const seat = () => { let k; try { k = JSON.parse(sessionStorage.getItem('spot6')); sessionStorage.removeItem('spot6'); } catch {} if (k && k.pc !== PC && k.u === here() && Date.now() - k.t < 8000) settled(() => { const y = spotY(k.at); if (y !== null && Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' }); }); };
+  const W7 = matchMedia('(min-width:701px)');
   let kept = null;
   let snap = null;
   const now = () => { const F = !PC && window.CX6 && CX6.F6; if (B.dataset.v === 'rules') op[B.dataset.k || ''] = [...document.querySelectorAll('#pane .ru details')].map(d => d.open);
     return { pc: PC, page: B.dataset.page, t: Date.now(), q: qC, i: api.st.sel ? api.C().indexOf(api.st.sel) : -1, z: PC ? kept?.z || 0 : +B.dataset.z || 0, p: PC ? kept?.p || 0 : F ? F.tp : 0, home: PC ? kept?.home ?? null : F ? F.home : null, fold: F ? { ...F.fold } : null, h: location.hash, op, y: scrollY, on: [...document.querySelectorAll('#pane button[aria-pressed]')].map(b => b.getAttribute('aria-pressed') === 'true') }; };
   const again = () => { try { const k = JSON.parse(sessionStorage.getItem('keep')); return performance.getEntriesByType('navigation')[0]?.type === 'reload' && k && k.pc === PC && k.page === B.dataset.page && k.h === location.hash && Date.now() - k.t < 20000 ? k : null; } catch { return null; } };
   const zoomTo = k => { if (!window.CX6 || !CX6.G7) return; const Z = window.ZOOM, F = CX6.F6; window.ZOOM = Object.assign(() => true, { on: () => true }); try { CX6.goF(k.z, k.p); } finally { window.ZOOM = Z; } F.ty = null; F.home = k.home; CX6.endF(); CX6.layF(); CX6.headF(); };
+  const quick = fn => { if (PC || !window.CX6 || !CX6.G7) return fn(); const Z = window.ZOOM, F = CX6.F6, z0 = F.tz; window.ZOOM = Object.assign(() => true, { on: () => false }); try { fn(); } finally { window.ZOOM = Z; } if (F.tz !== z0) { F.ty = null; CX6.endF(); CX6.layF(); CX6.headF(); } };
   const foldTo = k => { if (PC || !k.fold || !(k.fold[1] || k.fold[2]) || !window.CX6 || k.ci != null && k.ci !== api.st.ci) return; Object.assign(CX6.F6, { fold: { ...k.fold }, ci: api.st.ci }); if (B.dataset.v === 'map' && CX6.G7) { CX6.setF(); CX6.layF(); } };   // 접어 둔 트랙
   const redo = (a, k) => {
     try { sessionStorage.removeItem('keep'); } catch {}
@@ -367,17 +392,18 @@
     const at = () => { if (Math.abs(scrollY - k.y) > 1) scrollTo({ top: k.y, behavior: 'instant' }); }; at(); requestAnimationFrame(at);
     if (k.i >= 0 && !a.st.sel) requestAnimationFrame(() => requestAnimationFrame(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); if (PC) { at(); requestAnimationFrame(at); } }));
   };
-  addEventListener('resize', () => { if (api && innerWidth > 700 !== PC) { if (!snap) snap = now(); } else snap = null; }, true);
+  addEventListener('resize', () => { if (api && W7.matches !== PC) { if (!snap) snap = now(); } else snap = null; }, true);
   addEventListener('pagehide', () => { if (!api) return; try { sessionStorage.setItem('keep', JSON.stringify(snap ? { ...snap, t: Date.now() } : now())); } catch {} });
   const carry = a => {
     let k; try { k = JSON.parse(sessionStorage.getItem('keep')); sessionStorage.removeItem('keep'); } catch {}
     if (!k || k.pc === PC || k.page !== B.dataset.page || Date.now() - k.t > 8000) return;
     kept = k; if (k.q) { qC = k.q; if (B.dataset.v === 'crs') major('crs'); }
-    setTimeout(() => {
+    const E = document.documentElement; E.classList.add('now6', 'held6'); setTimeout(() => E.classList.remove('now6'), 400);   // 되살리는 동안은 움직임 없이. 전에는 0.3~0.8초 동안 과목이 닫힌 화면이 보였다 (2026-12-29 사용자 영상)
+    {
       if (!PC && k.z && B.dataset.v === 'map') zoomTo(k);
-      if (PC && k.z && B.dataset.v === 'map' && k.i < 0) { const g = $('cards').querySelectorAll('.grid'), n = k.z === 2 ? k.p >= 2 : k.p >= 1; if (n && g[1]) scrollTo({ top: scrollY + g[1].getBoundingClientRect().top - 50, behavior: 'instant' }); }   // 눕히면 보던 학년이 있는 단으로
-      if (k.i >= 0 && !a.st.sel) setTimeout(() => { hit = `[data-i="${k.i}"]`; a.pick(k.i); }, k.z && !PC ? 500 : 0);
-    }, 300);
+      if (PC && k.z && B.dataset.v === 'map' && k.i < 0) { const g = $('cards').querySelectorAll('.grid'), n = k.p >= 4; if (n && g[1]) settled(() => scrollTo({ top: scrollY + g[1].getBoundingClientRect().top - 50, behavior: 'instant' })); }   // 눕히면 보던 학년이 있는 단으로
+      if (k.i >= 0 && !a.st.sel) { hit = `[data-i="${k.i}"]`; quick(() => a.pick(k.i)); if (PC) settled(SEE6); }
+    }
   };
   const stay = b => { const f = () => { const x = document.activeElement; if (b.isConnected && (!x || x === B)) b.focus({ preventScroll: true }); }; setTimeout(f, 0); setTimeout(f, 60); };
   document.addEventListener('click', e => {
@@ -396,7 +422,7 @@
   });
   if (!PC && !home) document.addEventListener('click', e => { const h = !e.detail && !e.clientX && e.target.closest?.('#cards .fy'); if (!h) return; const s = +h.dataset.s; setTimeout(() => { const x = document.activeElement; if (x && x !== B && !x.closest('.fy')) return; const G = window.CX6 && CX6.G7, m = G && CX6.F6.tz && G.M.filter(m => !m.hid && m.c === s - G.s0).sort((a, b) => a.q1.r - b.q1.r)[0]; if (m) { const b = m.e.matches('button,[tabindex]') ? m.e : m.e.querySelector('button') || m.e; b.focus({ preventScroll: true }); } }, 420); }, true);
   if (!PC && !home) document.addEventListener('click', e => { const h = !e.detail && !e.clientX && e.target.closest?.('#cards [data-i]'); if (!h) return; const i = h.dataset.i; const f = n => { const x = document.activeElement; if (B.dataset.v !== 'map' || x && x !== B) return; const g = h.isConnected ? h : document.querySelector(`#cards [data-i="${i}"]`); if (g) g.focus({ preventScroll: true }); if (document.activeElement === B && n < 6) setTimeout(f, 80, n + 1); }; setTimeout(f, 300, 0); }, true);
-  if (home) { C = CONTENT(CM, null); start(); }
+  if (home) { C = CONTENT(CM, null); start(); seat(); }
 
   let mt = 0; const halt = () => { cancelAnimationFrame(mt); mt = 0; }; ['touchstart', 'wheel'].forEach(k => addEventListener(k, halt, { passive: true }));
   window.MT = y => { halt(); const a = scrollY, go = v => scrollTo({ top: v, behavior: 'instant' }); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return go(y); let t0 = 0; const f = t => { t0 = t0 || t - 16; const k = Math.min(1, (t - t0) / DUR.y); go(a + (y - a) * k * k * (3 - 2 * k)); mt = k < 1 ? requestAnimationFrame(f) : 0; }; mt = requestAnimationFrame(f); };

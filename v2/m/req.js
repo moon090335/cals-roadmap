@@ -33,7 +33,7 @@ window.PART_REQ = U => {
     : Q.length > 1 ? '입학하거나 전공에 진입한 해에 따라 기준이 다릅니다. 아래에서 내게 맞는 것을 고르세요.'
     : co().label ? `${co().label} 기준입니다. 그 전 학번은 학과 사무실에서 확인하세요.`
     : '이 전공은 학번에 따라 나눈 안내가 없습니다. 지금 신입생 기준이라 입학한 해에 따라 다를 수 있으니 학과 사무실에서 확인하세요.';
-  const head = (Q, jump) => `<p class="ask">학칙, 교과과정 해설, 농생대 규정을 정리한 안내입니다. ${law}</p>${Q.length ? `<p class="ask who">${esc(who(Q))}${jump ? ' <button class="jd" data-jd>학번에 따라 달라지는 점 보기</button>' : ''}</p>` : ''}${ASOF ? `<p class="mute">${esc(asof())}.</p>` : ''}`;
+  const head = (Q, jump) => `<p class="ask">졸업요건의 ${law}</p>${Q.length ? `<p class="ask who">${esc(who(Q))}${jump ? ' <button class="jd" data-jd>학번에 따라 달라지는 점 보기</button>' : ''}</p>` : ''}${ASOF ? `<p class="mute">${esc(asof())}.</p>` : ''}`;
   let RQ = null; window.SETRQ = n => { RQ = n; };
   const sw = (id, sides, at, legend, one, texts) => {
     const i = one ? 0 : at, v = sides[i][1], keys = [...new Set(sides.flatMap(x => Object.keys(x[1].seg)))];

@@ -56,7 +56,7 @@ window.CONTENT = (CM, api) => {
   const U = { CM, api, K, LAW, live, esc, by, D, st, co, SEM, KIND, full, nb, ul, more, law, chip, rows };
   const { req } = PART_REQ(U), { course, semester, crs } = PART_CRS(U), { G, ruleOf, about } = PART_RUL(U);
   G.forEach(g => g[1].forEach(x => { const h = x[2]; x[2] = () => TIE(h()); }));
-  return { esc, legend, course: (...a) => TIE(course(...a)), semester, req: () => TIE(req()), crs: (...a) => TIE(crs(...a)), G, ruleOf, about: about.map(([n, h]) => [n, TIE(h)]), majors, options, by, SEM };
+  return { esc, legend, course: (...a) => TIE(course(...a)), semester, req: () => TIE(req()), crs: (...a) => TIE(crs(...a)), G, ruleOf, law, about: about.map(([n, h]) => [n, TIE(h)]), majors, options, by, SEM };
 };
 document.addEventListener('click', e => {
   const c9 = e.target.closest('[data-ci]'), y9 = c9 && document.getElementById('yr');   // 적용할 규정 단추: 학번 칸을 바꾸는 것과 같다. 보던 높이와 초점은 그대로
